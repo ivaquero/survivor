@@ -135,7 +135,7 @@
         "salt"
       ],
       "key": "番茄先炒出沙，不加糖不加酱油",
-      "params": "盐 1 g",
+      "params": "盐 0.5 g",
       "nutrition": {
         "servings": 1,
         "servingG": 320,
@@ -780,7 +780,7 @@
         "olive-oil"
       ],
       "key": "90 秒 + 冰水",
-      "params": "水里少量盐，不影响钠摄入",
+      "params": "焯水盐 0.5 g，多数随水倒掉，仍按全量计",
       "nutrition": {
         "servings": 1,
         "servingG": 160,
@@ -1653,7 +1653,7 @@
         "chili-flakes"
       ],
       "key": "只用肉和配菜，酱包丢弃",
-      "params": "盐 0.8 g 重调",
+      "params": "盐 0.5 g 重调味，酱包丢弃",
       "nutrition": {
         "servings": 1,
         "servingG": 350,
@@ -1740,9 +1740,9 @@
     "line 枚举：raw（从原料做起）/ semi（半成品）",
     "seasoning 与 ingredients 均可引用 ingredients.items 或 ingredients.pantry，两者合并为一个命名空间",
     "portability 见 portabilityScale",
-    "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、盐按每道菜 1 g 计",
+    "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、钠按 sodium.json 的 dishSaltG 逐项累加（盐 0.5 g、生抽 5 ml 折 0.9 g 盐）",
     "servingG 为每份生重；含骨、含壳的食材按可食部计，整只烤鸡这类多餐菜用 servings 记份数",
     "ingredients[].g 是该行用量的生重克数，与 nutrition 同源，可直接用于算采购量",
-    "半成品自带的钠未计入 sodiumMg，只计自己加的那 1 g 盐"
+    "半成品自带的钠未计入 sodiumMg，这里只记自己另加的调味料；判据据此降级，不说「达标」而说「按标签补上后再判」"
   ]
 }

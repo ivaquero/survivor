@@ -72,9 +72,7 @@ def effective_days(item, b=None):
     low（干货、冷冻半成品）不打折，它们坏不坏跟排程无关。
     """
     bb = b or basis()
-    return max(
-        1, math.floor(shelf_days(item) * bb["riskFactor"][item["storage"]["risk"]])
-    )
+    return max(1, math.floor(shelf_days(item) * bb["riskFactor"][item["storage"]["risk"]]))
 
 
 def freezeable(item):
@@ -102,9 +100,7 @@ def check():
     window = b.get("weeklyWindowDays")
 
     if set(factors) != set(RISKS):
-        errs.append(
-            f"storageBasis.riskFactor 应恰好覆盖 {RISKS}，实为 {sorted(factors)}"
-        )
+        errs.append(f"storageBasis.riskFactor 应恰好覆盖 {RISKS}，实为 {sorted(factors)}")
     if not isinstance(window, int) or window < 1:
         errs.append("storageBasis.weeklyWindowDays 缺失或非正整数")
 
@@ -133,9 +129,7 @@ def check():
             if temp not in TEMPERATURES:
                 errs.append(f"{i}: afterOpen 温区非法 {temp!r}")
             elif shelf.get(temp) is not None and days > shelf[temp]:
-                errs.append(
-                    f"{i}: afterOpen.{temp}={days} 超过 shelfLife.{temp}={shelf[temp]}"
-                )
+                errs.append(f"{i}: afterOpen.{temp}={days} 超过 shelfLife.{temp}={shelf[temp]}")
 
     plan = query.load("plan.json")
     ids = {it["id"] for it in d["items"]}
@@ -158,9 +152,7 @@ def _crops(n, data, dishes=None, baseline=False):
     ing = data or load()
     if dishes or baseline:
         base = rules.baseline_items(ing) if baseline else None
-        crops = rules.purchase_of(
-            dishes or [], query.load("recipes.json"), ing, base
-        )
+        crops = rules.purchase_of(dishes or [], query.load("recipes.json"), ing, base)
         if not dishes:
             return "每周固定周转", crops
         return f"自选 {len(dishes)} 道菜", crops
@@ -256,11 +248,7 @@ def _table(head, cells, right=()):
     widths = [max(query.width(c[i]) for c in rows) for i in range(len(head))]
     out = []
     for k, c in enumerate(rows):
-        out.append(
-            "  ".join(
-                query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)
-            )
-        )
+        out.append("  ".join(query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)))
         if k == 0:
             out.append("  ".join("-" * w for w in widths))
     return out
@@ -306,9 +294,7 @@ def render_split(s):
         )
         for r in s["rows"]
     ]
-    out += _table(
-        ("食材", "数量", "总餐数", "有效", "冷冻上限"), cells, right=(1, 2, 3, 4)
-    )
+    out += _table(("食材", "数量", "总餐数", "有效", "冷冻上限"), cells, right=(1, 2, 3, 4))
     out += [
         "",
         "做法：按餐数分袋、压平排气、写上日期再冻。不写日期的袋子等于没有保鲜期——",
@@ -324,9 +310,7 @@ def main(argv=None):
 
     def common(sp):
         sp.add_argument("--week", type=int, default=1, help="第几周，默认 1")
-        sp.add_argument(
-            "--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）"
-        )
+        sp.add_argument("--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）")
         sp.add_argument(
             "--baseline",
             action="store_true",
@@ -356,9 +340,7 @@ def main(argv=None):
         quick = sum(1 for it in items if effective_days(it, b) <= 3)
         near = sum(1 for it in items if effective_days(it, b) <= window)
         need = [it for it in items if effective_days(it, b) < window and freezeable(it)]
-        risk_count = {
-            r: sum(1 for it in items if it["storage"]["risk"] == r) for r in RISKS
-        }
+        risk_count = {r: sum(1 for it in items if it["storage"]["risk"] == r) for r in RISKS}
         print(
             f"✓ {len(items)} 项保鲜期齐全，{len(TEMPERATURES)} 个温区与 {len(RISKS)} 档风险折价闭合"
         )
@@ -371,18 +353,10 @@ def main(argv=None):
         dishes = query.resolve(a.dishes.split(","), "recipe") if a.dishes else None
         if a.cmd == "week":
             res = week(a.week, dishes=dishes, baseline=a.baseline)
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_week(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_week(res))
         else:
             res = split(a.week, dishes=dishes, baseline=a.baseline)
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_split(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_split(res))
     except query.UsageError as e:
         print(e)
         return 2

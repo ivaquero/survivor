@@ -11,6 +11,6 @@
     "fmt": "oxfmt --ignore-path .oxfmtignore web/js",
     "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",
     "test": "uv run python server/test_api.py",
-    "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff check server && pnpm check && pnpm test"
+    "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff format --check meal-planner/scripts server && ruff check meal-planner/scripts server && pnpm check && pnpm test"
   }
 }

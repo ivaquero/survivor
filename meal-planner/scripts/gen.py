@@ -21,9 +21,7 @@ import rules
 def _args(argv=None):
     p = argparse.ArgumentParser(description="生成 data/*.json")
     p.add_argument("--out", help="写到别的目录，默认包内 data/")
-    p.add_argument(
-        "--check", action="store_true", help="不写盘，只比对现有 JSON 与生成结果"
-    )
+    p.add_argument("--check", action="store_true", help="不写盘，只比对现有 JSON 与生成结果")
     return p.parse_args(argv)
 
 
@@ -721,9 +719,7 @@ def build_storage(item_id, method, max_days):
 
     main = TEMP_OF_METHOD[method]
     if shelf[main] != max_days:
-        raise SystemExit(
-            f"{item_id}: shelfLife.{main}={shelf[main]} 与 maxDays={max_days} 不一致"
-        )
+        raise SystemExit(f"{item_id}: shelfLife.{main}={shelf[main]} 与 maxDays={max_days} 不一致")
 
     known = [v for v in (room, fridge, freezer) if v is not None]
     if known != sorted(known):
@@ -1292,12 +1288,8 @@ equipment = {
     "currency": "CNY",
     "batches": [{**b, "items": pack_equip(b["items"])} for b in EQUIP["batches"]],
     "alreadyOwned": pack_equip(EQUIP["alreadyOwned"]),
-    "consumables": [
-        {"id": i, "name": n, "role": r} for (i, n, r) in EQUIP["consumables"]
-    ],
-    "excluded": [
-        {"name": n, "reason": reason} for (_id, n, reason) in EQUIP["excluded"]
-    ],
+    "consumables": [{"id": i, "name": n, "role": r} for (i, n, r) in EQUIP["consumables"]],
+    "excluded": [{"name": n, "reason": reason} for (_id, n, reason) in EQUIP["excluded"]],
     "summary": EQUIP["summary"],
     "_notes": EQUIP["_notes"],
 }
@@ -1358,7 +1350,7 @@ R = [
         3,
         ["salt"],
         "番茄先炒出沙，不加糖不加酱油",
-        "盐 1 g",
+        "盐 0.5 g",
     ),
     (
         "scrambled-egg",
@@ -1583,7 +1575,7 @@ R = [
         3,
         ["salt", "olive-oil"],
         "90 秒 + 冰水",
-        "水里少量盐，不影响钠摄入",
+        "焯水盐 0.5 g，多数随水倒掉，仍按全量计",
     ),
     (
         "roast-veg-tray",
@@ -1873,7 +1865,7 @@ R = [
         2,
         ["salt", "garlic", "chili-flakes"],
         "只用肉和配菜，酱包丢弃",
-        "盐 0.8 g 重调",
+        "盐 0.5 g 重调味，酱包丢弃",
     ),
     (
         "semi-marinated-chicken",
@@ -1986,6 +1978,42 @@ OIL_KCAL_PER_ML = rules.OIL_KCAL_PER_ML
 OIL_FAT_PER_ML = rules.OIL_FAT_PER_ML
 SALT_G_PER_DISH = rules.DISH_SALT_G
 
+# 每种含钠调味料「下一次锅」用多少、折合多少盐。钠 = 折盐克数 × rules.SALT_TO_SODIUM。
+# 与 data/sodium.json 同源：那份表按一汤匙计量（生抽 10 ml、蚝油 10 g、豆瓣酱 15 g），
+# 是横向比较用的钠密度；这里的下锅量约为一汤匙的一半，括号里是换算依据。
+# 菜谱的 seasoning 只能出现下面两份名单里的 id——写别的会在 gen 阶段直接报错，
+# 不允许「不知道含不含钠」的调味料静默进账为 0。
+# (下锅量, 单位, 折合食盐 g, 约量)
+SEASONING = {
+    "salt": (SALT_G_PER_DISH, "g", SALT_G_PER_DISH, "2 g 平勺的四分之一"),
+    "light-soy": (5, "ml", 0.9, "半汤匙（表：10 ml → 1.8 g）"),
+    "dark-soy": (3, "ml", 0.4, "半汤匙，只上色（表：10 ml → 1.4 g）"),
+    "oyster-sauce": (5, "g", 0.55, "一小勺（表：10 g → 1.1 g）"),
+    "doubanjiang": (5, "g", 0.6, "一小勺（表：15 g → 1.8 g）"),
+    "chicken-bouillon": (1, "g", 0.5, "一小撮（表：3 g → 1.5 g），钠密度最高"),
+    "miso": (5, "g", 0.6, "一小勺（表：10 g → 1.2 g）"),
+    "parmesan": (5, "g", 0.15, "一小把（表：10 g → 0.3 g），鲜味密度最高"),
+}
+
+SEASONING_SALT_G = {k: v[2] for k, v in SEASONING.items()}
+
+# 不含钠的调味料与香辛料。单独列出来，是为了让「漏登记」与「确实无钠」可区分：
+# 新增调味料时若两边都没写，gen 会报错而不是记 0。
+NO_SODIUM_SEASONING = {
+    "olive-oil",
+    "black-pepper",
+    "dried-thyme",
+    "dried-oregano",
+    "dried-basil",
+    "paprika",
+    "cumin",
+    "ginger",
+    "chili-flakes",
+    "garlic",
+    "lemon",
+    "vinegar",
+}
+
 # 一份菜谱实际出几餐。大多数是 1，整只烤鸡拆三吃、整张披萨分两餐这类要说明。
 SERVINGS = {"semi-rotisserie": 3}
 
@@ -1994,7 +2022,15 @@ NUTRI_ALL |= {i: ((PANTRY_KCAL[i] or 0), *PANTRY_MACRO[i]) for i in PANTRY_KCAL}
 
 
 def recipe_nutrition(rid, ings, method, seasoning):
-    """按用量克数 × 每 100 g 宏量值折算；油与盐按统一规则估算，不逐菜手写。"""
+    """按用量克数 × 每 100 g 宏量值折算；油按做法、钠按调味料逐项折算，不逐菜手写。
+
+    钠不是「有没有 salt」一个开关：生抽、蚝油、豆瓣酱、味噌、鸡精、帕玛森都要各记一笔，
+    否则一道用生抽的菜会和一道只用盐的菜显示同样的钠。
+    """
+    unknown = set(seasoning) - SEASONING_SALT_G.keys() - NO_SODIUM_SEASONING
+    if unknown:
+        raise SystemExit(f"{rid}: 调味料 {sorted(unknown)} 未登记，无法判断含不含钠")
+
     grams = kcal = p = f = c = 0.0
     for iid, qty in ings:
         g = GRAMS.get((iid, qty))
@@ -2011,7 +2047,7 @@ def recipe_nutrition(rid, ings, method, seasoning):
     oil = OIL_ML[method]
     kcal += oil * OIL_KCAL_PER_ML
     f += oil * OIL_FAT_PER_ML
-    salt = SALT_G_PER_DISH if "salt" in seasoning else 0.0
+    salt = sum(SEASONING_SALT_G.get(s, 0.0) for s in seasoning)
     n = SERVINGS.get(rid, 1)
     return {
         "servings": n,
@@ -2020,7 +2056,7 @@ def recipe_nutrition(rid, ings, method, seasoning):
         "proteinG": round(p / n, 1),
         "fatG": round(f / n, 1),
         "carbG": round(c / n, 1),
-        "sodiumMg": round(salt * 400 / n),
+        "sodiumMg": round(salt * rules.SALT_TO_SODIUM / n),
         "oilMl": round(oil / n, 1),
     }
 
@@ -2033,9 +2069,7 @@ recipe_items: list[dict[str, Any]] = [
         "name": n,
         "line": line,
         "group": g,
-        "ingredients": [
-            {"id": iid, "qty": q, "g": GRAMS[(iid, q)]} for (iid, q) in ings
-        ],
+        "ingredients": [{"id": iid, "qty": q, "g": GRAMS[(iid, q)]} for (iid, q) in ings],
         "method": m,
         "minutes": mins,
         "portability": p,
@@ -2081,10 +2115,12 @@ recipes = {
         "line 枚举：raw（从原料做起）/ semi（半成品）",
         "seasoning 与 ingredients 均可引用 ingredients.items 或 ingredients.pantry，两者合并为一个命名空间",
         "portability 见 portabilityScale",
-        "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、盐按每道菜 1 g 计",
+        "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、"
+        "钠按 sodium.json 的 dishSaltG 逐项累加（盐 0.5 g、生抽 5 ml 折 0.9 g 盐）",
         "servingG 为每份生重；含骨、含壳的食材按可食部计，整只烤鸡这类多餐菜用 servings 记份数",
         "ingredients[].g 是该行用量的生重克数，与 nutrition 同源，可直接用于算采购量",
-        "半成品自带的钠未计入 sodiumMg，只计自己加的那 1 g 盐",
+        "半成品自带的钠未计入 sodiumMg，这里只记自己另加的调味料；判据据此降级，"
+        "不说「达标」而说「按标签补上后再判」",
     ],
 }
 
@@ -2582,8 +2618,7 @@ overseas = {
         ],
     },
     "constraints": [
-        {"id": i, "constraint": c, "impact": im, "mitigation": mg}
-        for (i, c, im, mg) in CONSTRAINTS
+        {"id": i, "constraint": c, "impact": im, "mitigation": mg} for (i, c, im, mg) in CONSTRAINTS
     ],
     "checklist": [{"id": i, "item": it} for (i, it) in CHECKLIST],
     "checklistNote": "第 5 条最难。解法不是多学菜谱，是把处理法而不是菜名记在脑子里"
@@ -2737,6 +2772,7 @@ def _sodium_item(i, zh, amt, unit, approx, mass, salt, pantry_id, overseas_id, n
     pct = [round(n / DAILY_SODIUM_LIMIT_MG * 100) for n in na]
     if tuple(pct) != EXPECTED_PCT[i]:
         raise SystemExit(f"{i}: 折算占比 {pct} 与 md 表 {EXPECTED_PCT[i]} 不符")
+    dose, dose_unit, dish_salt, dose_note = SEASONING[i]
     return {
         "id": i,
         "name": zh,
@@ -2744,6 +2780,9 @@ def _sodium_item(i, zh, amt, unit, approx, mass, salt, pantry_id, overseas_id, n
         "refMassG": [_num(mass[0]), _num(mass[1])],
         "saltEquivalentG": [_num(salt[0]), _num(salt[1])],
         "sodiumMg": na,
+        "dishDose": {"value": _num(dose), "unit": dose_unit, "approx": dose_note},
+        "dishSaltG": _num(dish_salt),
+        "dishSodiumMg": round(dish_salt * SALT_TO_SODIUM),
         "percentOfDailyLimit": pct,
         "sodiumMgPer100g": [
             _round100(na[0] / mass[0] * 100),
@@ -2755,6 +2794,13 @@ def _sodium_item(i, zh, amt, unit, approx, mass, salt, pantry_id, overseas_id, n
     }
 
 
+# 下锅量与对照表必须一一对应：少一项，sodium.json 就缺一行的实账，菜谱引用它会 KeyError；
+# 多一项，那项只有对照值、没有下锅量，等于告诉使用者「知道它咸，但没记账」。
+if set(SEASONING) != {row[0] for row in SODIUM}:
+    raise SystemExit(
+        f"SEASONING 与 SODIUM 的 id 不一致：{set(SEASONING) ^ {row[0] for row in SODIUM}}"
+    )
+
 sodium = {
     "schemaVersion": 1,
     "generatedFrom": ["references/seasoning.md"],
@@ -2765,13 +2811,18 @@ sodium = {
         "basis": "1 g 盐 = 400 mg 钠（NaCl 中钠的质量分数 39.3%，取整）；日上限取《中国居民膳食指南》5 g 盐",
     },
     "items": [_sodium_item(*row) for row in SODIUM],
+    "noSodiumSeasonings": sorted(NO_SODIUM_SEASONING),
     "_notes": [
         "sodiumMg 与 percentOfDailyLimit 均由 saltEquivalentG 折算，不单独手写",
+        "refAmount 是「一汤匙」的对照量，只用于横向比较；dishDose 才是菜谱里真的下锅量，"
+        "约为前者一半；dishSaltG / dishSodiumMg 是按 dishDose 折算的实账",
         "refMassG 为用量换算成质量的估计（生抽密度约 1.2 g/ml，老抽约 1.25），仅用于算 sodiumMgPer100g",
         "sodiumMgPer100g 是横向比较用的钠密度，取整到百位；它才反映「同样重量谁更咸」",
         "pantryId 指向 ingredients.json 的 pantry[]，可为 null（生抽、蚝油等不在常备清单里）",
         "overseasId 指向 overseas.json 的 seasonings[]，可为 null（帕玛森、味噌不在中外对照表）",
         "帕玛森实测产品约 1500–1600 mg 钠/100 g（10 g ≈ 150 mg），表内 0.3 g 盐为保守取整",
+        "noSodiumSeasonings 是不含钠的调味与香辛料名单；菜谱的 seasoning 必须落在 items 或这份名单里，"
+        "否则 gen 直接报错——「没登记」和「确实无钠」不能混为一谈",
     ],
 }
 dump("sodium.json", sodium)
@@ -3059,12 +3110,8 @@ market = {
     },
     "classes": CLASSES,
     "items": [{"id": i, "class": c, "price": p} for (i, c, p) in MARKET_BASE],
-    "channels": {
-        k: {"name": n, "factor": f, "note": note} for (k, n, f, note) in CHANNELS
-    },
-    "locations": {
-        k: {"name": n, "factor": f, "note": note} for (k, n, f, note) in LOCATIONS
-    },
+    "channels": {k: {"name": n, "factor": f, "note": note} for (k, n, f, note) in CHANNELS},
+    "locations": {k: {"name": n, "factor": f, "note": note} for (k, n, f, note) in LOCATIONS},
     "seasons": SEASONS,
     "weather": WEATHER,
     "waste": WASTE,
@@ -3320,11 +3367,7 @@ if ingredients["servingBasis"]["fruit_g"] != FRUIT_DAILY_G:
 
 # 每个月至少要有一个能买的骨架品种，否则 fruit.py 的组合在淡季无解
 for m in range(1, 13):
-    names = [
-        f[0]
-        for f in FRUIT
-        if f[11] == "backbone" and (f[2] == "yearRound" or m in f[3])
-    ]
+    names = [f[0] for f in FRUIT if f[11] == "backbone" and (f[2] == "yearRound" or m in f[3])]
     if not names:
         raise SystemExit(f"fruit: {m} 月没有可得的骨架品种")
 

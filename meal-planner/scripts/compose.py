@@ -227,9 +227,7 @@ def sodium_cell(r):
     return f"{r['nutrition']['sodiumMg']:>4} mg"
 
 
-def render(
-    dishes, t, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap, note, sauce=None
-):
+def render(dishes, t, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap, note, sauce=None):
     """一餐的表格 + 日账 + 供能比 + 一句判断。"""
     rows = [
         ("蛋白", dishes[0]),
@@ -305,9 +303,7 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
     if t["proteinG"] < protein_min:
         parts.append(f"蛋白差 {protein_min - t['proteinG']:.1f} g，补一枚蛋而不是补饭")
     if t["maxDishSodium"] > sodium_per_dish:
-        parts.append(
-            f"单菜钠 {t['maxDishSodium']} mg 超上限，按减油 → 换主食 → 减芝士调"
-        )
+        parts.append(f"单菜钠 {t['maxDishSodium']} mg 超上限，按减油 → 换主食 → 减芝士调")
     if e["fat"] > rules.FAT_ENERGY_MAX:
         # 脂肪贡献最大的那道，按「脂肪 kcal / 该菜 kcal」算，不按绝对克数——
         # 一份 300 kcal 的炒蛋比一份 400 kcal 的三文鱼更容易把比例拉上去
@@ -322,8 +318,7 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
     if not parts:
         if semi:
             parts.append(
-                f"热量与蛋白达标，但 {'、'.join(semi)} 的包装钠未计入，"
-                "按标签补上后再判是否超钠"
+                f"热量与蛋白达标，但 {'、'.join(semi)} 的包装钠未计入，按标签补上后再判是否超钠"
             )
         else:
             parts.append("热量在目标 15% 内、蛋白达标、单菜钠未超、供能比合格")
@@ -383,9 +378,7 @@ def main(argv=None):
         return 2
 
     target = a.kcal or default_target(a.allow_semi)
-    dishes, relax, t = compose(
-        target, a.protein, per_dish, meal_cap, a.minutes, have, a.allow_semi
-    )
+    dishes, relax, t = compose(target, a.protein, per_dish, meal_cap, a.minutes, have, a.allow_semi)
     if not dishes:
         print(f"凑不出一餐：{diagnose(have, a.allow_semi)}")
         return 1

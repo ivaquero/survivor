@@ -313,9 +313,7 @@ for b in BLOCKS:
         groups = [RECIPE[x]["group"] for x in part]
         dominant = max(set(groups), key=groups.count)
         theme = (
-            b["theme"]
-            if len(set(b["groups"])) == 1
-            else f"{b['theme']}（{GROUP_LABEL[dominant]}）"
+            b["theme"] if len(set(b["groups"])) == 1 else f"{b['theme']}（{GROUP_LABEL[dominant]}）"
         )
         weeks.append(
             {
@@ -326,8 +324,7 @@ for b in BLOCKS:
                 "equipmentBatches": [],
                 "acceptance": b["acceptance"],
                 "diagnostics": [
-                    {"symptom": s, "cause": c, "fix": f}
-                    for (s, c, f) in b["diagnostics"]
+                    {"symptom": s, "cause": c, "fix": f} for (s, c, f) in b["diagnostics"]
                 ],
             }
         )
@@ -335,17 +332,11 @@ for b in BLOCKS:
 # 半成品不得早于规则周次。用 SystemExit 而不是 assert：`python -O` 会把 assert 整条删掉，
 # 这条守卫就变成一句注释。
 first_semi = min(
-    (
-        w["week"]
-        for w in weeks
-        if any(RECIPE[r]["line"] == "semi" for r in w["recipes"])
-    ),
+    (w["week"] for w in weeks if any(RECIPE[r]["line"] == "semi" for r in w["recipes"])),
     default=None,
 )
 if first_semi is not None and first_semi < SEMI_FROM_WEEK:
-    raise SystemExit(
-        f"半成品最早出现在第 {first_semi} 周，早于规则的第 {SEMI_FROM_WEEK} 周"
-    )
+    raise SystemExit(f"半成品最早出现在第 {first_semi} 周，早于规则的第 {SEMI_FROM_WEEK} 周")
 
 
 # ---------------------------------------------------------------- 采购与统计
@@ -381,11 +372,7 @@ def stats_of(ids):
     if not ids:
         return None
     nuts = [RECIPE[x]["nutrition"] for x in ids]
-    weak = [
-        x
-        for x in ids
-        if RECIPE[x]["role"] == "main" and not RECIPE[x]["proteinAdequate"]
-    ]
+    weak = [x for x in ids if RECIPE[x]["role"] == "main" and not RECIPE[x]["proteinAdequate"]]
     return {
         "dishes": len(ids),
         "main": sum(1 for x in ids if RECIPE[x]["role"] == "main"),
@@ -405,14 +392,11 @@ for w in weeks:
     if w["purchase"] is None:
         # 基线层独立于当周菜谱：日常菜单当天随机生成，练习集只是「这周练这几道」，
         # 不是菜单，所以采购不能只由它推出来。
-        w["purchase"] = rules.purchase_of(
-            w["recipes"], rec, ing, ing["weeklyBaseline"]["items"]
-        )
+        w["purchase"] = rules.purchase_of(w["recipes"], rec, ing, ing["weeklyBaseline"]["items"])
     w["purchase"] = with_fruit(w["purchase"])
     w["stats"] = stats_of(w["recipes"])
     w["checks"] = {
-        "sodiumWithinBudget": (w["stats"] or {}).get("sodiumAvg", 0)
-        <= SODIUM_MAX_PER_DISH_MG,
+        "sodiumWithinBudget": (w["stats"] or {}).get("sodiumAvg", 0) <= SODIUM_MAX_PER_DISH_MG,
         "weakMains": (w["stats"] or {}).get("weakMains", 0),
         "semiAllowed": w["week"] >= SEMI_FROM_WEEK
         or not any(RECIPE[x]["line"] == "semi" for x in w["recipes"]),
@@ -469,9 +453,7 @@ plan = {
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="从 data/ 的 JSON 重建 plan.json")
-    p.add_argument(
-        "--check", action="store_true", help="不写盘，只比对现有 plan.json 与生成结果"
-    )
+    p.add_argument("--check", action="store_true", help="不写盘，只比对现有 plan.json 与生成结果")
     p.add_argument("--out", help="写到别的目录，默认包内 data/")
     a = p.parse_args(argv)
 

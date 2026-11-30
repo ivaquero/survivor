@@ -3,12 +3,13 @@
     python scripts/selfcheck.py
     python scripts/selfcheck.py --json
 
-八段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 价格表 → 保鲜期
-→ 水果表 → 重建一致。
+九段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 调味料账 → 价格表
+→ 保鲜期 → 水果表 → 重建一致。
 
-前三段在本文件里算（供能比调 `compose()` 真组几餐）；后五段分别调
-`price.check()`、`shelf.check()`、`fruit.check()`，以及起子进程跑 `gen.py --check`
-与 `build_plan.py --check`——判据写在各自脚本里，这里不复制一份，否则两处必然走样。
+前五段在本文件里算（供能比调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
+每道菜的钠）；后四段分别调 `price.check()`、`shelf.check()`、`fruit.check()`，
+以及起子进程跑 `gen.py --check` 与 `build_plan.py --check`——判据写在各自脚本里，
+这里不复制一份，否则两处必然走样。
 
 退出码：0 全过，1 有条目未过。改数据，不要改判据。
 """
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -156,9 +158,7 @@ def check_plan():
         chk = w.get("checks") or {}
         dishes = w.get("recipes") or []
 
-        errs.extend(
-            f"第 {n} 周缺 checks.{key}" for key in WEEK_CHECK_KEYS if key not in chk
-        )
+        errs.extend(f"第 {n} 周缺 checks.{key}" for key in WEEK_CHECK_KEYS if key not in chk)
         if chk.get("sodiumWithinBudget") is not True:
             errs.append(f"第 {n} 周有菜超过单菜钠上限 {std['sodiumMaxPerDishMg']} mg")
         if chk.get("semiAllowed") is not True:
@@ -166,20 +166,14 @@ def check_plan():
 
         weak = chk.get("weakMains")
         if not isinstance(weak, int) or weak < 0 or weak > len(dishes):
-            errs.append(
-                f"第 {n} 周 checks.weakMains={weak!r} 不是 0–{len(dishes)} 的整数"
-            )
+            errs.append(f"第 {n} 周 checks.weakMains={weak!r} 不是 0–{len(dishes)} 的整数")
 
         if len(dishes) > std["maxRecipesPerWeek"]:
-            errs.append(
-                f"第 {n} 周 {len(dishes)} 道菜，超过上限 {std['maxRecipesPerWeek']}"
-            )
+            errs.append(f"第 {n} 周 {len(dishes)} 道菜，超过上限 {std['maxRecipesPerWeek']}")
 
         stats = w.get("stats") or {}
         if stats and stats.get("dishes") != len(dishes):
-            errs.append(
-                f"第 {n} 周 stats.dishes={stats.get('dishes')} 与菜谱数 {len(dishes)} 不符"
-            )
+            errs.append(f"第 {n} 周 stats.dishes={stats.get('dishes')} 与菜谱数 {len(dishes)} 不符")
         if stats and stats.get("weakMains") != weak:
             errs.append(f"第 {n} 周 stats.weakMains 与 checks.weakMains 不符")
 
@@ -200,8 +194,7 @@ def check_plan():
                     "（基线独立于当周菜谱，不能只由练习集推出来）"
                 )
         errs.extend(
-            f"第 {n} 周 {row['item']} 的 units {row['units']} 小于基线 "
-            f"{row['baselineUnits']}"
+            f"第 {n} 周 {row['item']} 的 units {row['units']} 小于基线 {row['baselineUnits']}"
             for row in purchase
             if row.get("baselineUnits") and row["units"] < row["baselineUnits"]
         )
@@ -273,9 +266,7 @@ def check_sodium():
         for mg in (lo, hi):
             back = rules.sodium_to_salt(mg) * rules.SALT_TO_SODIUM
             if abs(back - mg) > SODIUM_TOLERANCE_MG:
-                errs.append(
-                    f"sodium[{it['id']}] 盐钠往返偏差：{mg} mg 折回 {back:.1f} mg"
-                )
+                errs.append(f"sodium[{it['id']}] 盐钠往返偏差：{mg} mg 折回 {back:.1f} mg")
 
     return (
         errs,
@@ -345,15 +336,11 @@ def check_rebuild():
             encoding="utf-8",
             check=False,
         )
-        lines = [
-            ln.strip() for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()
-        ]
+        lines = [ln.strip() for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()]
         if proc.returncode == 0:
             outs.append(lines[-1].removeprefix("✓ ") if lines else script)
         else:
-            errs.append(
-                f"{script} --check 未过（exit {proc.returncode}）：" + "；".join(lines)
-            )
+            errs.append(f"{script} --check 未过（exit {proc.returncode}）：" + "；".join(lines))
     if errs:
         return errs, "无法由脚本重建，先确认 JSON 不是手工改的"
     return errs, "；".join(outs)
@@ -387,7 +374,9 @@ def check_energy():
             45,
         )
         if not dishes:
-            errs.append(f"目标 {target} kcal 凑不出组合（蛋白 30 g / 单菜钠 {std['sodiumMaxPerDishMg']} mg）")
+            errs.append(
+                f"目标 {target} kcal 凑不出组合（蛋白 30 g / 单菜钠 {std['sodiumMaxPerDishMg']} mg）"
+            )
             continue
         t = compose.totals(dishes, compose.pick_sauce(dishes))
         e = rules.energy_ratio(t)
@@ -423,11 +412,86 @@ def check_energy():
     return errs, detail
 
 
+SALT_TEXT = re.compile(r"盐\s*([0-9]+(?:\.[0-9]+)?)\s*g")
+
+
+def check_seasoning():
+    """调味料的钠账：每道菜的钠必须等于它自己列的调味料折算。
+
+    这是「酱油的盐」这类问题的门禁。`recipe_nutrition` 只认 `seasoning` 里出现的 id，
+    任何没登记的调味料都会让钠静默为 0——一道用 5 ml 生抽的菜和一道只用盐的菜会显示
+    同样的钠，而实差 160 mg，且判断语会说它「达标」。
+
+    反算从 `sodium.json` 的 `dishSaltG` 出发，不 import `gen.py`：若两边都由同一份
+    表算，校验就成了「代码与自己一致」，改错了也一起错。
+    """
+    sodium = query.load("sodium.json")
+    recipes = query.load("recipes.json")
+    conv = rules.SALT_TO_SODIUM
+    by_id = {s["id"]: s for s in sodium["items"]}
+    neutral = set(sodium.get("noSodiumSeasonings") or [])
+    errs: list[str] = []
+
+    if not neutral:
+        errs.append(
+            "sodium.noSodiumSeasonings 为空：黑胡椒、柠檬这类无钠项无处安放，只能被当成漏登记"
+        )
+
+    for it in sodium["items"]:
+        salt = it.get("dishSaltG")
+        na = it.get("dishSodiumMg")
+        if not it.get("dishDose") or salt is None or na is None:
+            errs.append(
+                f"sodium[{it['id']}] 缺 dishDose / dishSaltG / dishSodiumMg，菜谱记不了它的账"
+            )
+            continue
+        if round(salt * conv) != na:
+            errs.append(
+                f"sodium[{it['id']}].dishSodiumMg={na}，按 {salt} g 盐应为 {round(salt * conv)}"
+            )
+        if salt > max(it["saltEquivalentG"]):
+            errs.append(
+                f"sodium[{it['id']}] 下锅折盐 {salt} g 超过一汤匙的 "
+                f"{max(it['saltEquivalentG'])} g：下锅量不该比对照量还咸"
+            )
+
+    for r in recipes["items"]:
+        unknown = set(r["seasoning"]) - by_id.keys() - neutral
+        if unknown:
+            errs.append(
+                f"recipes[{r['id']}] 的调味料 {sorted(unknown)} 不在 sodium.json，"
+                "也没登记为无钠——它的钠会被静默记为 0"
+            )
+            continue
+
+        want_salt = sum(by_id[s]["dishSaltG"] for s in r["seasoning"] if s in by_id)
+        want = round(want_salt * conv / r["nutrition"]["servings"])
+        got = r["nutrition"]["sodiumMg"]
+        if got != want:
+            errs.append(
+                f"recipes[{r['id']}] 钠 {got} mg，按调味料应为 {want} mg（折盐 {want_salt:g} g）"
+            )
+
+        # 文案里写了克数就要和账对上：写 1 g 记 0.5 g，照做的人会比账多吃一倍盐
+        m = SALT_TEXT.search(r.get("params") or "")
+        if m and abs(float(m.group(1)) - want_salt) > 1e-9:
+            errs.append(
+                f"recipes[{r['id']}].params 写「盐 {m.group(1)} g」，实际按 {want_salt:g} g 记账"
+            )
+
+    return (
+        errs,
+        f"{len(recipes['items'])} 道菜的钠按 {len(by_id)} 项调味料逐项反算，"
+        f"{len(neutral)} 项无钠调味料豁免",
+    )
+
+
 STAGES: tuple[tuple[str, Callable[[], tuple[list[str], str]]], ...] = (
     ("id 闭合", check_ids),
     ("计划不变式", check_plan),
     ("供能比", check_energy),
     ("钠折算", check_sodium),
+    ("调味料账", check_seasoning),
     ("价格表", check_price),
     ("保鲜期", check_shelf),
     ("水果表", check_fruit),
@@ -443,9 +507,7 @@ def main(argv=None):
     results: list[StageResult] = []
     for name, fn in STAGES:
         errs, detail = fn()
-        results.append(
-            {"stage": name, "ok": not errs, "detail": detail, "errors": errs}
-        )
+        results.append({"stage": name, "ok": not errs, "detail": detail, "errors": errs})
 
     ok = all(r["ok"] for r in results)
     if a.json:
@@ -455,9 +517,7 @@ def main(argv=None):
     label_w = max(query.width(r["stage"]) for r in results)
     for k, r in enumerate(results, 1):
         mark = "✓" if r["ok"] else "✗"
-        print(
-            f"[{k}/{len(results)}] {query.pad(r['stage'], label_w)}  {mark}  {r['detail']}"
-        )
+        print(f"[{k}/{len(results)}] {query.pad(r['stage'], label_w)}  {mark}  {r['detail']}")
         for e in r["errors"]:
             print(f"{' ' * (label_w + 10)}· {e}")
 

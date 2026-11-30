@@ -88,6 +88,12 @@ class Api(unittest.TestCase):
         status, data = self.json_of("/api/reference")
         self.assertEqual(status, 200)
         self.assertTrue(data["sodiumRank"])
+        # 下锅量与一汤匙的对照量是两个量纲：前者是菜谱的账，后者只用于比钠密度
+        salt = next(x for x in data["sodiumRank"] if x["id"] == "salt")
+        self.assertEqual(salt["dishSaltG"], 0.5)
+        self.assertEqual(salt["dishSodiumMg"], 200)
+        self.assertEqual(salt["refDose"], {"value": 1, "unit": "g"})
+        self.assertTrue(all(x["dishSodiumMg"] > 0 for x in data["sodiumRank"]))
 
     def test_04_convert(self) -> None:
         status, data = self.json_of("/api/convert?saltG=5")

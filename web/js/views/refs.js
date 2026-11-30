@@ -86,7 +86,7 @@ function sodiumCard(ref) {
   return `
   <section class="card">
     <h2>钠密度</h2>
-    <p class="sub">按每 100 g 计，与「单次用量」口径不同：鸡精密度高，但一次只用 3 g。</p>
+    <p class="sub">按每 100 g 计。密度高不等于吃得多：鸡精每 100 g 两万毫克，一次只放 1 g（200 mg）；生抽一次 5 ml（360 mg）。</p>
     ${ref.sodiumRank
       .map(
         (x) => `<div class="bar-row">

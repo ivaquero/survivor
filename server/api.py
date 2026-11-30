@@ -174,8 +174,7 @@ def catalog(_params: dict | None = None) -> dict:
         "priceBasis": market.get("priceBasis"),
         "currency": market.get("currency"),
         "channels": {
-            k: {"name": v["name"], "note": v.get("note", "")}
-            for k, v in market["channels"].items()
+            k: {"name": v["name"], "note": v.get("note", "")} for k, v in market["channels"].items()
         },
         "locations": {
             k: {"name": v["name"], "note": v.get("note", "")}
@@ -244,9 +243,7 @@ def compose_meal(payload: dict) -> dict:
     )
     if not dishes:
         # diagnose() 的原文是命令行口吻，把开关名换成界面上的说法
-        reason = meal.diagnose(have or None, allow_semi).replace(
-            "--sodium-max ", "单菜钠上限"
-        )
+        reason = meal.diagnose(have or None, allow_semi).replace("--sodium-max ", "单菜钠上限")
         return {"ok": False, "reason": reason, "targetKcal": target}
 
     note = {
@@ -364,9 +361,7 @@ def place(params: dict) -> dict:
     loc = m["locations"][r["location"]]
     r["locationName"] = loc["name"]
     r["locationNote"] = loc["note"]
-    r["weatherName"] = next(
-        (w["name"] for w in m["weather"] if w["id"] == r["kind"]), "未见异常"
-    )
+    r["weatherName"] = next((w["name"] for w in m["weather"] if w["id"] == r["kind"]), "未见异常")
     return r
 
 
@@ -385,9 +380,7 @@ def fruit_week(params: dict) -> dict:
 def reference(_params: dict | None = None) -> dict:
     ing = query_mod.load("ingredients.json")
     kcal = {i["id"]: i["nutrition"]["kcalPer100g"] for i in ing["items"]}
-    kcal |= {
-        p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]
-    }
+    kcal |= {p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]}
     ov = query_mod.load("overseas.json")
     rank = rules.sodium_rank()
     # 食盐（40000 mg/100 g）是基准而非「调味料」，拿它做刻度会让其余条全部贴地
@@ -406,7 +399,10 @@ def reference(_params: dict | None = None) -> dict:
                 "id": x.get("pantryId") or x.get("id"),
                 "name": x["name"],
                 "per100g": x["sodiumMgPer100g"],
-                "dose": x.get("dose"),
+                "refDose": {"value": x["refAmount"]["value"], "unit": x["refAmount"]["unit"]},
+                "dishDose": x.get("dishDose"),
+                "dishSaltG": x.get("dishSaltG"),
+                "dishSodiumMg": x.get("dishSodiumMg"),
                 "note": x.get("note", ""),
                 # 条形宽度也在后端算好，前端只画不算；食盐按满格截断
                 "barPct": min(100, round(x["sodiumMgPer100g"][1] / top * 100)),
@@ -414,8 +410,7 @@ def reference(_params: dict | None = None) -> dict:
             for x in rank
         ],
         "asian": [
-            {**row, "sharePct": round(row["asianStore"] / row["total"] * 100)}
-            for row in asian
+            {**row, "sharePct": round(row["asianStore"] / row["total"] * 100)} for row in asian
         ],
         "overseas": {
             "sourcingPrinciple": ov.get("sourcingPrinciple", ""),
@@ -486,8 +481,6 @@ def convert(params: dict) -> dict:
         out["fan"] = fan
         out["fanC"] = rules.oven_setting(c, fan=True)
         out["fahrenheit"] = (
-            round(c * 9 / 5 + 32)
-            if not fan
-            else round(rules.oven_setting(c, True) * 9 / 5 + 32)
+            round(c * 9 / 5 + 32) if not fan else round(rules.oven_setting(c, True) * 9 / 5 + 32)
         )
     return out

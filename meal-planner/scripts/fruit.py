@@ -118,22 +118,16 @@ def compose(month, days=None, d=None):
 
     vs = [v for v in dd["varieties"] if obtainable(v, month)]
     bb = [v for v in vs if v["role"] == "backbone"]
-    bb.sort(
-        key=lambda v: (-season_score(v, month), -v["shelfLife"]["room"], price_mid(v))
-    )
+    bb.sort(key=lambda v: (-season_score(v, month), -v["shelfLife"]["room"], price_mid(v)))
     bb = bb[:2]
 
     big = [
-        v
-        for v in vs
-        if v["role"] == "short" and mid(v["pieceG"]) >= 2000 and in_season(v, month)
+        v for v in vs if v["role"] == "short" and mid(v["pieceG"]) >= 2000 and in_season(v, month)
     ]
     sh = [v for v in vs if v["role"] == "short" and mid(v["pieceG"]) < 2000]
     sh.sort(key=lambda v: (-season_score(v, month), price_mid(v), -shelf_days(v)))
 
-    chosen: list[
-        tuple[dict[str, Any], float, float | None]
-    ] = []  # (品种, 可食部 g, 固定毛重)
+    chosen: list[tuple[dict[str, Any], float, float | None]] = []  # (品种, 可食部 g, 固定毛重)
     if big:
         v = big[0]
         # 大件最多占 60% 可食部，给骨架留出至少两种的余地。
@@ -306,9 +300,7 @@ def check():
         if not 1000 <= w["totalGrossG"] <= 3000:
             errs.append(f"{m} 月周毛重 {w['totalGrossG']} g 超出 1–3 kg 的合理区间")
         if w["targetEdibleG"] != b["weekG"]:
-            errs.append(
-                f"{m} 月可食部合计 {w['targetEdibleG']} 与周需求 {b['weekG']} 不符"
-            )
+            errs.append(f"{m} 月可食部合计 {w['targetEdibleG']} 与周需求 {b['weekG']} 不符")
 
     ratios.sort()
     median = ratios[len(ratios) // 2]
@@ -326,11 +318,7 @@ def _table(head, cells, right=()):
     widths = [max(query.width(c[i]) for c in rows) for i in range(len(head))]
     out = []
     for k, c in enumerate(rows):
-        out.append(
-            "  ".join(
-                query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)
-            )
-        )
+        out.append("  ".join(query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)))
         if k == 0:
             out.append("  ".join("-" * w for w in widths))
     return out
@@ -464,18 +452,10 @@ def main(argv=None):
             return 1
         if a.cmd == "week":
             res = compose(month, a.days)
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_week(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_week(res))
         else:
             res = pick(month)
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_pick(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_pick(res))
     except ValueError as e:
         print(f"参数不对：{e}")
         return 2

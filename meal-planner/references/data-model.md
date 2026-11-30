@@ -56,6 +56,12 @@ overseas.seasonings[].id         ←  sodium.items[].overseasId
 - `generatedFrom` 指回 `references/` 里的文件，说明数据从哪来。
 - **派生值不手写**：`nutrition.kcalPerMeal`、`sodiumMg`、`percentOfDailyLimit`、菜谱的 `role`
   与 `proteinAdequate` 都由脚本从上游字段折算，改上游就自动跟着变。
+- **`sodium.json` 有两个量纲，别混**：`refAmount` 是「一汤匙」的对照量（生抽 10 ml、
+  蚝油 10 g），只用于横向比较钠密度；`dishDose` 是菜谱真实的下锅量，约前者的半个，
+  `dishSaltG` / `dishSodiumMg` 由它折算。`recipes.json` 的 `nutrition.sodiumMg` 等于
+  `seasoning[]` 每一项 `dishSaltG` 之和 × 400 ÷ `servings`——`salt` 不是唯一钠源，
+  生抽、蚝油、豆瓣酱、味噌、鸡精、帕玛森各记一笔。`noSodiumSeasonings` 列出确实无钠的
+  调味与香辛料；菜谱引用两边都没有的 id，`gen.py` 直接报错，不允许静默记 0。
 
 ## 脚本分工
 

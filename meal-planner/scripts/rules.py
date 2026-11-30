@@ -35,7 +35,8 @@ DAILY_SALT_G = 5  # WHO 上限，克/天
 # 每道 1 g 就是 4 g，一天只剩 1 g 给另外两餐——这是「其余两餐不放盐」的由来，
 # 属于把日额度当单餐额度用。0.5 g/道 时四道合计 2 g，正好是日额度的 40%。
 DISH_SALT_G = 0.5
-DISH_SALT_G_HEAVY = 0.8  # 全天唯一一次「重味」可以用到这个数
+DISH_SALT_G_HEAVY = 0.8  # 重味那一餐的参考上限；菜谱一律按 DISH_SALT_G 记账，
+# 差额留给临场调味（蘸料、撒盐），不进 nutrition——否则「重味」会变成默认值
 SALT_SPOON_G = 2.0  # 2 g 平勺，一勺分四道菜
 
 # ---------------------------------------------------------------- 日的额度
@@ -195,9 +196,7 @@ def purchase_of(recipe_ids, recipes, ingredients, baseline=None):
         if iid not in item:
             raise KeyError(f"每周基线里的 {iid} 不在 ingredients.items 里")
         if not isinstance(b["units"], int) or b["units"] < 1:
-            raise KeyError(
-                f"每周基线 {iid} 的 units 必须是正整数，现在是 {b['units']!r}"
-            )
+            raise KeyError(f"每周基线 {iid} 的 units 必须是正整数，现在是 {b['units']!r}")
         base[iid] = b
 
     need: dict[str, float] = {}
@@ -256,7 +255,7 @@ def salt_budget():
         "spoonG": SALT_SPOON_G,
         "spoonNote": (
             f"2 g 平勺，一勺分四道菜（每道 {DISH_SALT_G:g} g）；"
-            "酱油、蚝油、豆瓣酱另按 sodium.json 计"
+            "生抽 5 ml 折 0.9 g 盐，用它就少放盐——两者同计，别叠着放"
         ),
         "mealCapMg": meal_sodium_cap(),
         "mealCapNote": (
@@ -376,8 +375,8 @@ def _load(name):
 
 
 def sodium_rank():
-    """按钠密度（mg/100 g）排序。与「单次用量」口径的结论不同：
-    鸡精是生抽的三倍多，因为鸡精一次只用 3 g。
+    """按钠密度（mg/100 g）排序。与「单次下锅量」口径的结论不同：
+    鸡精密度是生抽的三倍多，但一次只放 1 g（200 mg），生抽一次 5 ml（360 mg）。
     """
     items = _load("sodium.json")["items"]
     return sorted(items, key=lambda x: -x["sodiumMgPer100g"][1])
@@ -408,9 +407,7 @@ def asian_dependency():
 def report():
     ing = _load("ingredients.json")
     kcal = {i["id"]: i["nutrition"]["kcalPer100g"] for i in ing["items"]}
-    kcal |= {
-        p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]
-    }
+    kcal |= {p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]}
 
     a = meal_anchor(kcal)
     print(
@@ -418,10 +415,7 @@ def report():
         + " + ".join(f"{p['role']} {p['grams']} g（{p['kcal']}）" for p in a["parts"])
         + f" + 油 {a['oilMl']} ml（{a['oilKcal']}）"
     )
-    print(
-        "三个旋钮："
-        + "，".join(f"{k['action']} {k['deltaKcal']:+d}" for k in knobs(kcal))
-    )
+    print("三个旋钮：" + "，".join(f"{k['action']} {k['deltaKcal']:+d}" for k in knobs(kcal)))
 
     b = salt_budget()
     print(

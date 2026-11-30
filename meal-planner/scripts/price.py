@@ -73,9 +73,7 @@ def weather_factor(m, kind, cls):
     for w in m["weather"]:
         if w["id"] == kind:
             return w["factor"][cls]
-    raise KeyError(
-        f"没有这种天气：{kind}（可选 {' / '.join(w['id'] for w in m['weather'])}）"
-    )
+    raise KeyError(f"没有这种天气：{kind}（可选 {' / '.join(w['id'] for w in m['weather'])}）")
 
 
 def weather_name(m, kind):
@@ -173,9 +171,7 @@ def basket(
         label = f"第 {week} 周"
     rows: list[dict[str, Any]] = []
     for p in crops:
-        q = quote(
-            p["item"], month=month, channel=channel, location=location, weather=weather
-        )
+        q = quote(p["item"], month=month, channel=channel, location=location, weather=weather)
         units = p["units"]
         rows.append(
             {
@@ -269,9 +265,7 @@ def rank(month=None, location="tier1", weather=None):
                 "factor": [round(f[0], 2), round(f[1], 2)],
                 "mid": round(mid(f), 2),
                 "waste": m["waste"][cls],
-                "representatives": [r["id"] for r in m["items"] if r["class"] == cls][
-                    :3
-                ],
+                "representatives": [r["id"] for r in m["items"] if r["class"] == cls][:3],
                 "advice": advice(mid(f)),
             }
         )
@@ -299,11 +293,7 @@ def _table(head, cells, right=()):
     widths = [max(query.width(c[i]) for c in rows) for i in range(len(head))]
     out = []
     for k, c in enumerate(rows):
-        out.append(
-            "  ".join(
-                query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)
-            )
-        )
+        out.append("  ".join(query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)))
         if k == 0:
             out.append("  ".join("-" * w for w in widths))
     return out
@@ -334,8 +324,7 @@ def render_basket(b):
     head = ["品名", "件", "单包价", "小计", "到口小计"]
     cells = [
         [
-            r["name"]
-            + ("（固定）" if r.get("baselineUnits") and not r["fromRecipes"] else ""),
+            r["name"] + ("（固定）" if r.get("baselineUnits") and not r["fromRecipes"] else ""),
             str(r["units"]),
             _money(r["price"]),
             _money(r["subtotal"]),
@@ -352,17 +341,14 @@ def render_basket(b):
     out.append(
         f"合计 {b['units']} 件 / {b['items']} 个品项：{_money(b['total'])}，中位 ¥{b['mid']:.1f}"
     )
-    out.append(
-        f"摊掉损耗后的到口成本：{_money(b['effective'])}（差额就是买多烂掉的那部分）"
-    )
+    out.append(f"摊掉损耗后的到口成本：{_money(b['effective'])}（差额就是买多烂掉的那部分）")
     if b["baseline"]["units"]:
         out.append(
             f"其中固定周转 {b['baseline']['units']} 件 / {b['baseline']['items']} 个品项"
             f"（每周都买，与当天菜单无关）：中位 ¥{b['baseline']['mid']:.1f}"
         )
     out += [
-        f"  {v['name']}：{v['units']} 件，{_money(v['subtotal'])}"
-        for v in b["byChannel"].values()
+        f"  {v['name']}：{v['units']} 件，{_money(v['subtotal'])}" for v in b["byChannel"].values()
     ]
     if b["dishes"]:
         out += [
@@ -387,9 +373,7 @@ def render_rank(r):
     out = [f"{r['month']} 月 · 天气 {r['weatherName'] or '未报'}：按涨幅排品类", ""]
     out += _table(head, cells, right=(1, 2, 3))
     out.append("")
-    out.append(
-        "换 = 涨幅超过 1.25，改用同类耐储品；囤 = 跌价，多买一份分装；照常 = 不动菜单。"
-    )
+    out.append("换 = 涨幅超过 1.25，改用同类耐储品；囤 = 跌价，多买一份分装；照常 = 不动菜单。")
     return "\n".join(out)
 
 
@@ -415,15 +399,9 @@ def check():
     if classes - used:
         errs.append(f"品类 {sorted(classes - used)} 没有任何品项")
     if set(m["channels"]) != sources:
-        errs.append(
-            f"channels 与三家渠道不一致：{sorted(set(m['channels']) ^ sources)}"
-        )
+        errs.append(f"channels 与三家渠道不一致：{sorted(set(m['channels']) ^ sources)}")
 
-    errs += [
-        f"{n} 的品类与 classes 不一致"
-        for n in ("seasons", "waste")
-        if set(m[n]) != classes
-    ]
+    errs += [f"{n} 的品类与 classes 不一致" for n in ("seasons", "waste") if set(m[n]) != classes]
     errs += [
         f"seasons.{cls} 需要 12 个月，实际 {len(ms)}"
         for cls, ms in m["seasons"].items()
@@ -441,20 +419,10 @@ def check():
         for key, v in m[n].items()
         if not 0 < v["factor"][0] <= v["factor"][1]
     ]
+    errs += [f"weather.{w['id']} 的品类不全" for w in m["weather"] if set(w["factor"]) != classes]
+    errs += [f"weather.{w['id']} 的半衰期必须为正" for w in m["weather"] if w["halfLifeDays"] <= 0]
     errs += [
-        f"weather.{w['id']} 的品类不全"
-        for w in m["weather"]
-        if set(w["factor"]) != classes
-    ]
-    errs += [
-        f"weather.{w['id']} 的半衰期必须为正"
-        for w in m["weather"]
-        if w["halfLifeDays"] <= 0
-    ]
-    errs += [
-        f"waste.{cls} 不合法：{p}"
-        for cls, p in m["waste"].items()
-        if not 0 <= p[0] <= p[1] < 1
+        f"waste.{cls} 不合法：{p}" for cls, p in m["waste"].items() if not 0 <= p[0] <= p[1] < 1
     ]
     errs += [
         f"items.{r['id']} 价格区间不合法：{r['price']}"
@@ -466,9 +434,7 @@ def check():
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="按地点、季节与天气折算鲜食价格")
-    p.add_argument(
-        "--check", action="store_true", help="校验 market.json 与采购表是否闭合"
-    )
+    p.add_argument("--check", action="store_true", help="校验 market.json 与采购表是否闭合")
     sub = p.add_subparsers(dest="cmd")
 
     def common(sp):
@@ -495,9 +461,7 @@ def main(argv=None):
 
     b = sub.add_parser("basket", help="某一周或某几道菜的采购总额")
     b.add_argument("--week", type=int, default=1, help="第几周，默认 1")
-    b.add_argument(
-        "--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）"
-    )
+    b.add_argument("--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）")
     b.add_argument(
         "--baseline",
         action="store_true",
@@ -521,9 +485,7 @@ def main(argv=None):
         m, priced, _ = indexes()
         lo = min(r["price"][0] for r in priced.values())
         hi = max(r["price"][1] for r in priced.values())
-        print(
-            f"✓ {len(priced)} 项价格齐全，{len(m['classes'])} 个品类的季节 / 天气 / 损耗系数闭合"
-        )
+        print(f"✓ {len(priced)} 项价格齐全，{len(m['classes'])} 个品类的季节 / 天气 / 损耗系数闭合")
         print(f"✓ 单包价区间 {_money([lo, hi])}（一线、渠道中立）")
         return 0
 
@@ -536,11 +498,7 @@ def main(argv=None):
                 location=a.location,
                 weather=a.weather,
             )
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_quote(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_quote(res))
         elif a.cmd == "basket":
             res = basket(
                 a.week,
@@ -548,23 +506,13 @@ def main(argv=None):
                 channel=a.channel,
                 location=a.location,
                 weather=a.weather,
-                dishes=query.resolve(a.dishes.split(","), "recipe")
-                if a.dishes
-                else None,
+                dishes=query.resolve(a.dishes.split(","), "recipe") if a.dishes else None,
                 baseline=a.baseline,
             )
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_basket(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_basket(res))
         else:
             res = rank(month=a.month or None, location=a.location, weather=a.weather)
-            print(
-                json.dumps(res, ensure_ascii=False, indent=1)
-                if a.json
-                else render_rank(res)
-            )
+            print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else render_rank(res))
     except query.UsageError as e:
         print(e)
         return 2

@@ -39,7 +39,7 @@ pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
 pnpm test      # HTTP 层门禁：真起服务打 17 条断言
-pnpm verify    # selfcheck 八段 + ruff + pnpm check + pnpm test，发布前跑这个
+pnpm verify    # selfcheck 九段 + ruff + pnpm check + pnpm test，发布前跑这个
 ```
 
 **没有构建步骤是刻意的。** 四屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
@@ -102,7 +102,7 @@ survivor/
    「网页一份数、脚本一份数」，等于把 `selfcheck.py` 白做。
 2. **数据不复制。** `server/` 与 `web/` 不持有任何 JSON 副本，运行时读
    `meal-planner/data/`；整仓上传，天然单源。
-3. **发布前跑自检。** `python scripts/selfcheck.py` 八段全绿才发布。
+3. **发布前跑自检。** `python scripts/selfcheck.py` 九段全绿才发布。
 
 ## 营养判据：按天算，不按餐算
 
@@ -113,9 +113,19 @@ survivor/
 | 层 | 数字 | 出处 |
 | :--- | :--- | :--- |
 | 每道菜 | 0.5 g 盐 = 200 mg 钠 | `rules.DISH_SALT_G` |
-| 单菜上限 | 300 mg（留 100 给酱油蚝油） | `standards.sodiumMaxPerDishMg` |
+| 单菜上限 | 300 mg（≈ 0.75 g 盐当量） | `standards.sodiumMaxPerDishMg` |
 | 一餐合计 | 900 mg = 日额度的 45% | `rules.meal_sodium_cap()` |
 | 一天 | 钠 2000 mg、油 25 g、热量 2000 kcal | `rules.DAILY_*` |
+
+单菜上限不是「0.5 g 盐之外再白送 100 mg」，而是**一道菜的钠总量天花板**。所以放了
+5 ml 生抽（360 mg）的菜就超线了——要放酱油，得从盐里扣，`/api/refs` 的盐预算里写着
+「用它就少放盐，两者同计」。
+
+**钠不是「有没有盐」一个开关。** `recipes.json` 的 `nutrition.sodiumMg` 是 `seasoning[]`
+里每一项的累加：盐 200、生抽 5 ml 360、蚝油 5 g 220、豆瓣酱 5 g 240、味噌 5 g 240、
+鸡精 1 g 200、帕玛森 5 g 60。下锅量存在 `sodium.json` 的 `dishDose` / `dishSaltG`，
+与「一汤匙」的对照量（`refAmount`）分开——后者只用于比较钠密度，不是菜谱的账。
+菜谱引用一个两边都没登记的调味料，`gen.py` 直接报错，不允许静默记 0。
 
 `/api/compose` 除了这一餐的绝对值，还返回 `day`：钠、油、热量各占日额度的百分比与
 剩余量（热量含每天 250 g 水果，约 128 kcal）。前端只画宽度，不乘任何系数。
@@ -154,7 +164,7 @@ survivor/
 cd meal-planner
 uv run python scripts/gen.py
 uv run python scripts/build_plan.py
-uv run python scripts/selfcheck.py        # 八段全绿
+uv run python scripts/selfcheck.py        # 九段全绿
 ```
 
 网页刷新即生效——`api.py` 每次请求都重新读 `data/`，没有中间缓存，也不需要构建。
@@ -166,7 +176,7 @@ Python；零依赖所以不必先装任何东西）。服务监听 `PORT`、绑�
 单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
-发布前跑 `pnpm verify`（自检八段 + ruff + 前端 lint/格式 + HTTP 门禁）。
+发布前跑 `pnpm verify`（自检九段 + ruff + 前端 lint/格式 + HTTP 门禁）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。

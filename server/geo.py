@@ -267,7 +267,9 @@ def resolve(lat: float, lon: float, refresh: bool = False) -> dict:
         "month": int(first["date"][5:7]),
         "today": first["date"],
         "tempC": cur["tempC"] if cur["tempC"] is not None else first["tmax"],
-        "codeLabel": CODE_LABEL.get(cur["code"] if cur["code"] is not None else first["code"], "天气"),
+        "codeLabel": CODE_LABEL.get(
+            cur["code"] if cur["code"] is not None else first["code"], "天气"
+        ),
         "kind": weather["kind"],
         "reason": weather["reason"],
         "days": [
