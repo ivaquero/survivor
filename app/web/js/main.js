@@ -1,25 +1,28 @@
 import { api } from "./api.js";
+import { coords } from "./local.js";
 import { load as loadState, patch, state } from "./store.js";
 import { esc, skeleton } from "./ui.js";
 import * as today from "./views/today.js";
 import * as shop from "./views/shop.js";
-import * as weeks from "./views/weeks.js";
 import * as refs from "./views/refs.js";
 
-const VIEWS = { today, shop, weeks, refs };
-const ORDER = ["today", "shop", "weeks", "refs"];
-const NUM_BINDS = new Set(["proteinMin", "minutes", "sodiumMaxPerDish", "week", "month"]);
+const VIEWS = { today, shop, refs };
+const ORDER = ["today", "shop", "refs"];
+const NUM_BINDS = new Set(["proteinMin", "minutes", "sodiumMaxPerDish"]);
 
 const ctx = {
   state,
   catalog: null,
   recipeMap: {},
+  local: null, // 定位结果；null 且没报错 = 还在查
+  localError: "",
   data: { today: null, shop: null, refs: null },
-  busy: { today: false, shop: false, refs: false },
+  busy: { today: false, shop: false, refs: false, local: false },
   render,
   go,
   compose,
   loadShop,
+  retryLocal,
 };
 
 /* ---------------------------------------------------------------- 渲染 */
@@ -41,6 +44,47 @@ function go(tab) {
   if (tab === "today" && !ctx.data.today && !ctx.busy.today) compose();
   if (tab === "shop") loadShop();
   if (tab === "refs" && !ctx.data.refs && !ctx.busy.refs) loadRefs();
+}
+
+/* ---------------------------------------------------------------- 定位 */
+/**
+ * 报价要的三个维度（月份、天气、地点）全部来自定位；用户手动改过就用改的。
+ * 定位还没回来时按「本月、未报天气、一线基准价」先算，回来后自动重算一次。
+ */
+function priceInputs() {
+  const L = ctx.local;
+  return {
+    month: L?.month ?? new Date().getMonth() + 1,
+    weather: state.weatherOverride || (L && L.kind !== "none" ? L.kind : ""),
+    location: state.locationOverride || L?.location || "tier1",
+  };
+}
+
+async function locate(force = false) {
+  if (ctx.busy.local) return;
+  ctx.busy.local = true;
+  ctx.localError = "";
+  render();
+  try {
+    const c = await coords(force);
+    if (!c) {
+      ctx.localError = "浏览器没给坐标：定位授权被拒，IP 定位也没连上";
+    } else {
+      ctx.local = await api.local({ lat: c.lat, lon: c.lon, refresh: force ? 1 : "" });
+      ctx.local.source = c.source;
+    }
+  } catch (e) {
+    // 一次刷新失败不要打回默认值：保留上一次的定位结果，只在旁边报错
+    ctx.localError = e.message;
+  } finally {
+    ctx.busy.local = false;
+    render();
+    if (state.tab === "shop") loadShop();
+  }
+}
+
+function retryLocal() {
+  locate(true);
 }
 
 /* ---------------------------------------------------------------- 数据 */
@@ -72,34 +116,24 @@ function scheduleShop() {
 }
 
 async function loadShop() {
-  if (state.shopMode === "dishes" && !state.dishes.length) {
-    ctx.data.shop = { basket: null, shelf: null, split: null, fruit: null, error: "自选菜还是空的" };
-    render();
-    return;
-  }
   ctx.busy.shop = true;
   render();
 
-  const body = {
-    week: state.week,
-    month: state.month,
-    weather: state.weather,
-    location: state.location,
-    channel: state.channel,
-  };
-  if (state.shopMode === "dishes") body.dishes = state.dishes;
+  const body = { ...priceInputs(), channel: state.channel, baseline: true };
+  if (state.shopMode === "dishes" && state.dishes.length) body.dishes = state.dishes;
 
   const [b, sw, sp, fr] = await Promise.allSettled([
     api.basket(body),
     api.shelfWeek(body),
     api.shelfSplit(body),
-    api.fruit({ month: state.month }),
+    api.fruit({ month: body.month }),
   ]);
 
   const pick = (r) => (r.status === "fulfilled" ? r.value : null);
   const firstErr = [b, sw, sp, fr].find((r) => r.status === "rejected");
 
   ctx.data.shop = {
+    inputs: body,
     basket: pick(b),
     shelf: pick(sw),
     split: pick(sp),
@@ -213,10 +247,11 @@ async function boot() {
   }
 
   document.getElementById("foot-meta").textContent =
-    `${ctx.catalog.recipes.length} 道菜 · ${ctx.catalog.ingredients.length} 项食材 · ${ctx.catalog.weeks.length} 周`;
+    `${ctx.catalog.recipes.length} 道菜 · ${ctx.catalog.ingredients.length} 项食材 · 价格按定位实时折算`;
 
   render();
   go(state.tab);
+  locate(); // 后台查定位，不挡首屏；回来后自己重算
 }
 
 boot();

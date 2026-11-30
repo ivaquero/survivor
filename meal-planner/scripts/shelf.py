@@ -148,16 +148,21 @@ def check():
     return errs
 
 
-def _crops(n, data, dishes=None):
+def _crops(n, data, dishes=None, baseline=False):
     """要做时限分析的那批采购行，返回 (标题, 行)。
 
-    两条入口同一个下游：`--week` 读 `plan.json` 的周采购表，`--dishes` 用
-    `rules.purchase_of()` 从菜谱现算。所以「刚组出来的这一餐先吃哪个」不必等到
-    排进周计划之后才能问。
+    多条入口同一个下游：`--week` 读 `plan.json` 的周采购表，`--dishes` 用
+    `rules.purchase_of()` 从菜谱现算，`--baseline` 并入每周固定周转（也可只算它）。
+    所以「刚组出来的这一餐先吃哪个」不必等到排进周计划之后才能问。
     """
     ing = data or load()
-    if dishes:
-        crops = rules.purchase_of(dishes, query.load("recipes.json"), ing)
+    if dishes or baseline:
+        base = rules.baseline_items(ing) if baseline else None
+        crops = rules.purchase_of(
+            dishes or [], query.load("recipes.json"), ing, base
+        )
+        if not dishes:
+            return "每周固定周转", crops
         return f"自选 {len(dishes)} 道菜", crops
     plan = query.load("plan.json")
     w = next((x for x in plan["weeks"] if x["week"] == n), None)
@@ -166,12 +171,12 @@ def _crops(n, data, dishes=None):
     return f"第 {n} 周 · {w['theme']}", w.get("purchase") or []
 
 
-def week(n, data=None, dishes=None):
-    """某一周（或某几道菜）的处理时限，按紧迫度排序。"""
+def week(n=1, data=None, dishes=None, baseline=False):
+    """某一周（或某几道菜、或只按固定周转）的处理时限，按紧迫度排序。"""
     d = data or load()
     b = basis(d)
     items = {it["id"]: it for it in d["items"]}
-    label, crops = _crops(n, d, dishes)
+    label, crops = _crops(n, d, dishes, baseline)
 
     window = b["weeklyWindowDays"]
     rows = []
@@ -197,10 +202,15 @@ def week(n, data=None, dishes=None):
             }
         )
     rows.sort(key=lambda r: (r["effectiveDays"], r["name"]))
-    return {"week": n, "label": label, "window": window, "rows": rows}
+    return {
+        "week": None if (dishes or baseline) else n,
+        "label": label,
+        "window": window,
+        "rows": rows,
+    }
 
 
-def split(n, data=None, dishes=None):
+def split(n=1, data=None, dishes=None, baseline=False):
     """只列「有效天数撑不到下轮采购、且冻得住」的项，并给分装袋数。
 
     这是分装义务的可执行清单：不在表里的不用动，在表里的拆完再进冰箱。
@@ -208,7 +218,7 @@ def split(n, data=None, dishes=None):
     d = data or load()
     b = basis(d)
     items = {it["id"]: it for it in d["items"]}
-    label, crops = _crops(n, d, dishes)
+    label, crops = _crops(n, d, dishes, baseline)
 
     window = b["weeklyWindowDays"]
     rows = []
@@ -232,7 +242,12 @@ def split(n, data=None, dishes=None):
             }
         )
     rows.sort(key=lambda r: (r["effectiveDays"], r["name"]))
-    return {"week": n, "label": label, "window": window, "rows": rows}
+    return {
+        "week": None if (dishes or baseline) else n,
+        "label": label,
+        "window": window,
+        "rows": rows,
+    }
 
 
 def _table(head, cells, right=()):
@@ -312,6 +327,11 @@ def main(argv=None):
         sp.add_argument(
             "--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）"
         )
+        sp.add_argument(
+            "--baseline",
+            action="store_true",
+            help="并入每周固定周转；不给菜就只算固定周转",
+        )
         sp.add_argument("--json", action="store_true", help="打印 JSON")
 
     w = sub.add_parser("week", help="某一周采购的处理时限")
@@ -350,14 +370,14 @@ def main(argv=None):
     try:
         dishes = query.resolve(a.dishes.split(","), "recipe") if a.dishes else None
         if a.cmd == "week":
-            res = week(a.week, dishes=dishes)
+            res = week(a.week, dishes=dishes, baseline=a.baseline)
             print(
                 json.dumps(res, ensure_ascii=False, indent=1)
                 if a.json
                 else render_week(res)
             )
         else:
-            res = split(a.week, dishes=dishes)
+            res = split(a.week, dishes=dishes, baseline=a.baseline)
             print(
                 json.dumps(res, ensure_ascii=False, indent=1)
                 if a.json

@@ -46,6 +46,7 @@ export const api = {
   basket: (body) => call("/api/basket", { body }),
   shelfWeek: (body) => call("/api/shelf-week", { body }),
   shelfSplit: (body) => call("/api/shelf-split", { body }),
+  local: (params) => call("/api/local", { params }),
   fruit: (params) => call("/api/fruit", { params }),
   fruitPick: (params) => call("/api/fruit-pick", { params }),
   quote: (params) => call("/api/price-quote", { params }),

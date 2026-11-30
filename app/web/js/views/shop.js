@@ -4,22 +4,123 @@ import { empty, esc, money, money1, pair, skeleton, toast, urgencyTag } from "..
 export const id = "shop";
 export const label = "采购";
 
-const WEATHER_LABEL = { none: "未报天气", heat: "高温", rainstorm: "暴雨 / 台风", coldwave: "寒潮" };
-
 function recipeName(ctx, idOrName) {
   return ctx.recipeMap[idOrName]?.name || idOrName;
 }
 
-function controlCard(ctx) {
-  const weeks = ctx.catalog.weeks
-    .map(
-      (w) =>
-        `<option value="${w.week}" ${Number(state.week) === w.week ? "selected" : ""}>第 ${w.week} 周 · ${esc(
-          w.theme
-        )}</option>`
-    )
-    .join("");
+/* ---------------------------------------------------------------- 定位块 */
+/** 天气徽标的颜色：暴雨/高温要抢眼，寒潮次之，未报最弱。 */
+function weatherTag(kind, name) {
+  const cls = kind === "rainstorm" || kind === "heat" ? "hot" : kind === "coldwave" ? "" : "cool";
+  return `<span class="tag ${cls}">${esc(name)}</span>`;
+}
 
+function tunePanel(ctx, open) {
+  const locOpts = [
+    `<option value="">跟定位走</option>`,
+    ...Object.entries(ctx.catalog.locations).map(
+      ([k, v]) =>
+        `<option value="${k}" ${state.locationOverride === k ? "selected" : ""}>${esc(v.name)}</option>`
+    ),
+  ].join("");
+
+  const wxOpts = [
+    `<option value="">跟天气走</option>`,
+    `<option value="none" ${state.weatherOverride === "none" ? "selected" : ""}>不折算天气</option>`,
+    ...ctx.catalog.weather.map(
+      (w) =>
+        `<option value="${w.id}" ${state.weatherOverride === w.id ? "selected" : ""}>强制按${esc(
+          w.name
+        )}</option>`
+    ),
+  ].join("");
+
+  return `
+  <details class="tune" ${open ? "open" : ""}>
+    <summary>识别不对？手动指定</summary>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="field">
+        <div class="field-head"><label for="ov-location">价格档</label></div>
+        <select id="ov-location" data-bind="locationOverride">${locOpts}</select>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ov-weather">天气</label></div>
+        <select id="ov-weather" data-bind="weatherOverride">${wxOpts}</select>
+      </div>
+    </div>
+    <p class="sub" style="margin:0;font-size:11.5px">
+      价格档只改地区系数（一线 1.0 / 二线 0.88–0.96 / 产地 0.8–0.9）；天气只改生鲜的季节外溢价。
+    </p>
+  </details>`;
+}
+
+function locality(ctx) {
+  const L = ctx.local;
+
+  if (ctx.busy.local && !L) {
+    return `<div class="loc"><div class="loc-pending">
+      <span class="loc-pin" aria-hidden="true">◉</span>正在定位，顺便取当地天气…
+    </div></div>`;
+  }
+
+  if (!L) {
+    return `
+    <div class="loc">
+      <div class="note warn" style="margin-top:0">
+        <b>没拿到定位</b>：${esc(ctx.localError || "浏览器没有返回坐标")}。
+        下面按「本月 · 不折算天气 · 一线基准价」算，数字仍然可用。
+      </div>
+      ${tunePanel(ctx, true)}
+      <div class="loc-foot">
+        <button class="btn ghost small" data-act="relocal">再试一次定位</button>
+      </div>
+    </div>`;
+  }
+
+  const manual = state.locationOverride || state.weatherOverride;
+  const src = L.source === "ip" ? "IP 粗定位" : "";
+  const where = L.city
+    ? `<b>${esc(L.city)}</b><span class="loc-sub">${esc(
+        [L.region, `${L.month} 月`, manual ? "手动指定" : src || L.locationName]
+          .filter(Boolean)
+          .join(" · ")
+      )}</span>`
+    : `<b>已定位</b><span class="loc-sub">${esc(`${L.month} 月 · ${src || L.locationName}`)}</span>`;
+
+  return `
+  <div class="loc">
+    <div class="loc-top">
+      <span class="loc-pin" aria-hidden="true">◉</span>
+      <div class="loc-where">${where}</div>
+      <span class="loc-temp">${Math.round(L.tempC)} ℃<small>${esc(L.codeLabel)}</small></span>
+    </div>
+
+    <div class="loc-reason">
+      ${weatherTag(L.kind, L.weatherName)}<span>${esc(L.reason)}</span>
+    </div>
+
+    <div class="loc-foot">
+      <span class="hint" style="font-size:11px">
+        ${L.locationGuess ? esc(L.locationWhy) : `价格档 ${esc(L.locationName)}`}
+      </span>
+      <button class="btn ghost small" data-act="relocal" ${ctx.busy.local ? "disabled" : ""}>
+        ${ctx.busy.local ? "定位中…" : "重新定位"}
+      </button>
+    </div>
+
+    ${tunePanel(ctx, false)}
+    ${
+      ctx.localError
+        ? `<div class="note warn" style="margin-top:8px">这次刷新没成功：${esc(
+            ctx.localError
+          )}，下面沿用上一次的结果。</div>`
+        : ""
+    }
+  </div>`;
+}
+
+/* ---------------------------------------------------------------- 控制卡 */
+function controlCard(ctx) {
   const dishChips = state.dishes.length
     ? state.dishes
         .map(
@@ -30,21 +131,6 @@ function controlCard(ctx) {
         )
         .join("")
     : `<span class="hint" style="font-size:12px;color:var(--muted)">还没有自选菜。在「今晚吃什么」里组一餐点「加进采购」，或下面手动加。</span>`;
-
-  const monthOpts = Array.from({ length: 12 }, (_, i) => i + 1)
-    .map((m) => `<option value="${m}" ${Number(state.month) === m ? "selected" : ""}>${m} 月</option>`)
-    .join("");
-
-  const weatherOpts = Object.entries(WEATHER_LABEL)
-    .map(([k, v]) => `<option value="${k}" ${state.weather === k ? "selected" : ""}>${v}</option>`)
-    .join("");
-
-  const locOpts = Object.entries(ctx.catalog.locations)
-    .map(
-      ([k, v]) =>
-        `<option value="${k}" ${state.location === k ? "selected" : ""}>${esc(v.name)}</option>`
-    )
-    .join("");
 
   const chOpts = [
     `<option value="auto" ${state.channel === "auto" ? "selected" : ""}>按三家分工</option>`,
@@ -64,50 +150,37 @@ function controlCard(ctx) {
       <h2>采购</h2>
       <span class="hint">${esc(ctx.catalog.currency || "CNY")}</span>
     </div>
-    <p class="sub">采购只认固定周转，不认某一周菜谱。金额已含渠道、季节、天气与损耗折价。</p>
+    <p class="sub">每周固定周转是底价，与这周做哪几道菜无关；自选菜只在它之上补差额。金额已含渠道、季节、天气与损耗折价。</p>
 
     <div class="seg" role="group" aria-label="采购来源">
-      <button data-act="mode" data-mode="week" aria-pressed="${state.shopMode === "week"}">按周表</button>
-      <button data-act="mode" data-mode="dishes" aria-pressed="${state.shopMode === "dishes"}">自选菜</button>
+      <button data-act="mode" data-mode="baseline" aria-pressed="${state.shopMode === "baseline"}">固定周转</button>
+      <button data-act="mode" data-mode="dishes" aria-pressed="${state.shopMode === "dishes"}">加自选菜</button>
     </div>
 
     ${
-      state.shopMode === "week"
+      state.shopMode === "dishes"
         ? `<div class="field">
-             <div class="field-head"><label for="week">哪一周</label><span class="hint">周表是练习集，不是菜单</span></div>
-             <select id="week" data-bind="week">${weeks}</select>
-           </div>`
-        : `<div class="field">
-             <div class="field-head"><label for="dish-input">自选菜</label><span class="hint">这一餐买几盒，不含每周基线</span></div>
+             <div class="field-head"><label for="dish-input">自选菜</label><span class="hint">同一味料先求和再取整，不逐菜买</span></div>
              <div class="chips" id="dish-chips">${dishChips}</div>
              <input id="dish-input" type="text" list="dish-list" autocomplete="off"
                placeholder="输入菜名，回车加入" data-enter="dish" style="margin-top:8px" />
              <datalist id="dish-list">${dishNames}</datalist>
            </div>`
+        : `<p class="sub" style="margin:0 0 4px;font-size:12px">
+             固定周转共 ${ctx.catalog.weeklyBaseline?.items?.length ?? "—"} 项，每周都买、不随菜单变。想加菜就切到「加自选菜」。
+           </p>`
     }
 
-    <div class="grid-3">
-      <div class="field">
-        <div class="field-head"><label for="month">月份</label></div>
-        <select id="month" data-bind="month">${monthOpts}</select>
-      </div>
-      <div class="field">
-        <div class="field-head"><label for="weather">天气</label></div>
-        <select id="weather" data-bind="weather">${weatherOpts}</select>
-      </div>
-      <div class="field">
-        <div class="field-head"><label for="location">地点</label></div>
-        <select id="location" data-bind="location">${locOpts}</select>
-      </div>
-    </div>
+    ${locality(ctx)}
 
-    <div class="field">
+    <div class="field" style="margin-top:14px">
       <div class="field-head"><label for="channel">渠道</label><span class="hint">默认按品项分工，不是谁最便宜</span></div>
       <select id="channel" data-bind="channel">${chOpts}</select>
     </div>
   </section>`;
 }
 
+/* ---------------------------------------------------------------- 清单 */
 function groupByChannel(rows) {
   const out = new Map();
   for (const r of rows) {
@@ -128,16 +201,13 @@ function basketCards(ctx) {
   if (!d.basket) {
     return `<section class="card"><h2>清单</h2><div class="note warn">${esc(
       d.error || "这一份算不出来"
-    )}</div><p class="sub" style="margin-top:12px">${
-      state.shopMode === "dishes"
-        ? "先在「今晚吃什么」组一餐，或切到「按周表」。"
-        : "换一周试试，或检查数据是否完整。"
-    }</p></section>`;
+    )}</div></section>`;
   }
 
   const b = d.basket;
   const shelfMap = new Map((d.shelf?.rows || []).map((r) => [r.id, r]));
   const groups = groupByChannel(b.rows);
+  const noDish = state.shopMode === "dishes" && !state.dishes.length;
 
   const body = groups
     .map((g) => {
@@ -176,11 +246,9 @@ function basketCards(ctx) {
   <section class="card">
     <div class="row-between">
       <h2>${esc(b.label)}</h2>
-      <span class="hint">${b.month} 月 · ${esc(WEATHER_LABEL[state.weather] || "")}</span>
+      <span class="hint">${b.month} 月 · ${esc(b.weatherName || "未报天气")}</span>
     </div>
-    <p class="sub">${esc(b.locationName)}${b.weatherName ? ` · ${esc(b.weatherName)}` : ""} · ${
-    b.items
-  } 个品类 / ${b.units} 件</p>
+    <p class="sub">${esc(b.locationName)} · ${b.items} 个品类 / ${b.units} 件</p>
 
     ${body}
 
@@ -192,12 +260,17 @@ function basketCards(ctx) {
       <dt>折算到口成本</dt><dd>${money(b.effective)}</dd>
       ${
         b.baseline.items
-          ? `<dt>固定周转</dt><dd>${b.baseline.items} 项 · ${money1(b.baseline.mid)}</dd>`
+          ? `<dt>其中固定周转</dt><dd>${b.baseline.items} 项 · ${money1(b.baseline.mid)}</dd>`
           : ""
       }
     </dl>
+    ${
+      noDish
+        ? `<div class="note">还没选菜，这一份就是纯固定周转。要按菜单加量，先切到「加自选菜」。</div>`
+        : ""
+    }
     <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
-      「折算到口」把损耗摊进去；只看标价会误判「量大价低」。固定周转每周都买，与抽到哪几道菜无关。
+      「折算到口」把损耗摊进去；只看标价会误判「量大价低」。固定周转每周都买，加菜只补差额，不叠加。
     </div>
   </section>`;
 }
@@ -275,6 +348,10 @@ export function onAction(act, el, ctx) {
     patch({ shopMode: el.dataset.mode });
     ctx.render();
     ctx.loadShop();
+    return;
+  }
+  if (act === "relocal") {
+    ctx.retryLocal();
     return;
   }
   if (act === "rm-dish") {

@@ -3,6 +3,8 @@
     python scripts/price.py quote --item leafy-greens --month 12 --weather coldwave
     python scripts/price.py basket --week 3 --month 7 --location tier2
     python scripts/price.py basket --dishes 煎鸡胸,焯西兰花,拍黄瓜,米饭 --month 7
+    python scripts/price.py basket --baseline --dishes 煎鸡胸,焯西兰花 --month 7
+    python scripts/price.py basket --baseline --month 7      # 只算每周固定周转
     python scripts/price.py rank --month 7 --weather heat
     python scripts/price.py --check
 
@@ -10,8 +12,9 @@
 与 `rules.py` 的分工一致：换算式在脚本，数字在 JSON。价格只用于排序与预算区间，
 不是报价：同一把叶菜上下界能差三倍，回答「多少钱」没有意义，回答「这周该换什么」才有。
 
-`basket` 有两条入口：`--week` 读 `plan.json` 的周采购表，`--dishes` 现算。
-两条都走 `rules.purchase_of()`，所以「刚组出来的这一餐要买几盒」与「这周买几盒」
+`basket` 有三条入口：`--week` 读 `plan.json` 的周表，`--dishes` 现算，`--baseline`
+只算每周固定周转（可与 `--dishes` 合用来得到「固定周转 ∪ 这几道菜」）。
+三条都走 `rules.purchase_of()`，所以「刚组出来的这一餐要买几盒」与「这周买几盒」
 是同一套取整规则，不会各算一套。
 """
 
@@ -139,18 +142,28 @@ def quote(item_id, month=None, channel=None, location="tier1", weather=None):
 
 
 def basket(
-    week=1, month=None, channel=None, location="tier1", weather=None, dishes=None
+    week=None,
+    month=None,
+    channel=None,
+    location="tier1",
+    weather=None,
+    dishes=None,
+    baseline=False,
 ):
-    """一份采购表的总额：`--week` 读周表，`--dishes` 从菜谱现算。
+    """一份采购表的总额：`--dishes` 从菜谱现算，`--baseline` 只算固定周转，否则读周表。
 
     units 是包装单元数，而单价本身就是单包价，所以小计就是单价 × 包数。
     「现算」那条不含每日水果——水果不属于任何一道菜，另由 `fruit.py` 给。
+
+    `baseline=True` 时把每周固定周转并进来：它是采购的第一层，与这一顿做哪几道菜
+    无关（见 `rules.purchase_of`）。只给 `--baseline` 不给菜，得到的就是「什么都不做
+    菜也要买的那份」，日常采购的底价。
     """
-    if dishes:
-        crops = rules.purchase_of(
-            dishes, query.load("recipes.json"), query.load("ingredients.json")
-        )
-        label = f"自选 {len(dishes)} 道菜"
+    if dishes or baseline:
+        ing = query.load("ingredients.json")
+        base = rules.baseline_items(ing) if baseline else None
+        crops = rules.purchase_of(dishes or [], query.load("recipes.json"), ing, base)
+        label = f"自选 {len(dishes)} 道菜" if dishes else "每周固定周转"
     else:
         weeks = query.load("plan.json")["weeks"]
         w = next((x for x in weeks if x["week"] == week), None)
@@ -192,7 +205,7 @@ def basket(
         c["subtotal"][1] += r["subtotal"][1]
     fixed = [r for r in rows if r.get("baselineUnits")]
     return {
-        "week": None if dishes else week,
+        "week": None if (dishes or baseline) else week,
         "label": label,
         "dishes": dishes or [],
         "month": month or current_month(),
@@ -485,6 +498,11 @@ def main(argv=None):
     b.add_argument(
         "--dishes", help="按菜谱现算：菜名或 id，逗号分隔（与 --week 二选一）"
     )
+    b.add_argument(
+        "--baseline",
+        action="store_true",
+        help="并入每周固定周转；不给菜就只算固定周转",
+    )
     b.add_argument("--channel", help="强制渠道")
     common(b)
 
@@ -533,6 +551,7 @@ def main(argv=None):
                 dishes=query.resolve(a.dishes.split(","), "recipe")
                 if a.dishes
                 else None,
+                baseline=a.baseline,
             )
             print(
                 json.dumps(res, ensure_ascii=False, indent=1)

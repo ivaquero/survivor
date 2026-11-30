@@ -1,9 +1,12 @@
 /**
  * 本机状态。只存「条件」与「自选」，不存任何算出来的数字——
  * 数字每次都由后端重算，避免本地缓存与数据源不一致。
+ *
+ * 月份、天气、地点默认不落在这里：它们由定位结果推出来（见 main.js 的
+ * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-const KEY = "meal-planner/v1";
+const KEY = "meal-planner/v2";
 
 const DEFAULTS = {
   tab: "today",
@@ -15,13 +18,11 @@ const DEFAULTS = {
   allowSemi: false,
   have: [],
   // 采购
-  month: new Date().getMonth() + 1,
-  weather: "none",
-  location: "tier1",
   channel: "auto",
-  week: 1,
-  shopMode: "week",
+  shopMode: "baseline", // baseline = 每周固定周转，dishes = 另加自选菜
   dishes: [],
+  locationOverride: "", // 空 = 跟着定位走
+  weatherOverride: "", // 空 = 跟着天气走
   // 参考
   refItem: "leafy-greens",
 };
@@ -57,6 +58,6 @@ export function patch(next) {
 }
 
 export function reset() {
-  Object.assign(state, DEFAULTS, { month: new Date().getMonth() + 1 });
+  Object.assign(state, DEFAULTS);
   save();
 }

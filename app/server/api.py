@@ -20,12 +20,13 @@ SCRIPTS = PKG / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import compose as meal  # noqa: E402
-import fruit as fruit_mod  # noqa: E402
-import price as price_mod  # noqa: E402
-import query as query_mod  # noqa: E402
-import rules  # noqa: E402
-import shelf as shelf_mod  # noqa: E402
+import compose as meal
+import fruit as fruit_mod
+import local as local_mod
+import price as price_mod
+import query as query_mod
+import rules
+import shelf as shelf_mod
 
 WEATHERS = ("heat", "rainstorm", "coldwave")
 LOCATIONS = ("tier1", "tier2", "origin")
@@ -124,35 +125,18 @@ def _standards() -> dict:
 
 # ---------------------------------------------------------------- 目录
 def catalog() -> dict:
-    """前端一次拿齐：食材、菜谱、标准、酱汁、周表摘要、价格维度。
+    """前端一次拿齐：食材、菜谱、标准、酱汁、价格维度。
 
     UI 只做展示与筛选，不做推导——所有数值字段都由这里或 `/api/compose`
     之类的计算端点给出。
+
+    不再下发周表：周表是九周练习集，产品里只留「今晚吃什么 / 采购 / 参考」三屏。
+    采购要的数量由 `/api/basket` 按「固定周转 ∪ 自选菜」现算。
     """
     ing = query_mod.load("ingredients.json")
     rec = query_mod.load("recipes.json")
     plan = query_mod.load("plan.json")
     market = query_mod.load("market.json")
-
-    weeks = []
-    for w in plan["weeks"]:
-        purchase = w.get("purchase") or []
-        weeks.append(
-            {
-                "week": w["week"],
-                "theme": w["theme"],
-                "skills": w.get("skills", []),
-                "recipes": w.get("recipes", []),
-                "acceptance": w.get("acceptance", []),
-                "diagnostics": w.get("diagnostics", []),
-                "stats": w.get("stats", {}),
-                "checks": w.get("checks", {}),
-                "purchase": {
-                    "items": len(purchase),
-                    "units": sum(p.get("units", 0) for p in purchase),
-                },
-            }
-        )
 
     return {
         "standards": plan["standards"],
@@ -163,9 +147,7 @@ def catalog() -> dict:
         "weeklyBaseline": ing.get("weeklyBaseline"),
         "priceBasis": market.get("priceBasis"),
         "currency": market.get("currency"),
-        "channels": {
-            k: {"name": v["name"]} for k, v in market["channels"].items()
-        },
+        "channels": {k: {"name": v["name"]} for k, v in market["channels"].items()},
         "locations": {
             k: {"name": v["name"], "note": v.get("note", "")}
             for k, v in market["locations"].items()
@@ -174,7 +156,6 @@ def catalog() -> dict:
         "ingredients": ing["items"],
         "pantry": ing["pantry"],
         "recipes": rec["items"],
-        "weeks": weeks,
     }
 
 
@@ -215,7 +196,11 @@ def compose_meal(payload: dict) -> dict:
     allow_semi = bool(payload.get("allowSemi"))
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
     per_dish = _int(
-        payload.get("sodiumMaxPerDish"), std["sodiumMaxPerDishMg"], "单菜钠上限", 1, 5000
+        payload.get("sodiumMaxPerDish"),
+        std["sodiumMaxPerDishMg"],
+        "单菜钠上限",
+        1,
+        5000,
     )
     minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
     meal_cap = std["sodiumMgPerDay"]
@@ -283,11 +268,15 @@ def query_recipes(payload: dict) -> dict:
 
 # ---------------------------------------------------------------- 采购与保鲜
 def _basket_args(payload: dict):
+    """采购与保鲜共用的参数面。
+
+    `baseline` 默认开：采购永远是「每周固定周转 ∪ 当次要做的菜」。练习集取消后
+    没有周表可读，固定周转是唯一不随选菜变动的底价。
+    """
     dishes = _items(payload.get("dishes"), "recipe", "菜名")
-    week = _int(payload.get("week"), 1, "周", 0, 99)
     return {
         "dishes": dishes or None,
-        "week": week,
+        "baseline": bool(payload.get("baseline", True)),
         "month": _int(payload.get("month"), None, "月份", 1, 12),
         "channel": _channel(payload.get("channel")),
         "location": _location(payload.get("location")),
@@ -309,7 +298,7 @@ def basket(payload: dict) -> dict:
 def shelf_week(payload: dict) -> dict:
     args = _basket_args(payload)
     try:
-        w = shelf_mod.week(args["week"], dishes=args["dishes"])
+        w = shelf_mod.week(dishes=args["dishes"], baseline=args["baseline"])
     except KeyError as e:
         raise ApiError(str(e))
     return {"ok": True, **w}
@@ -318,10 +307,36 @@ def shelf_week(payload: dict) -> dict:
 def shelf_split(payload: dict) -> dict:
     args = _basket_args(payload)
     try:
-        s = shelf_mod.split(args["week"], dishes=args["dishes"])
+        s = shelf_mod.split(dishes=args["dishes"], baseline=args["baseline"])
     except KeyError as e:
         raise ApiError(str(e))
     return {"ok": True, **s}
+
+
+# ---------------------------------------------------------------- 定位与天气
+def local_at(params: dict) -> dict:
+    """坐标 → 城市 + 当季月份 + 天气事件 + 价格档。
+
+    坐标由浏览器给（定位授权或 IP 定位），服务端只做反查与折算，不落库。
+    档位名称、天气名称都从 `data/market.json` 补，前端不再自己拼词。
+    """
+    lat = _num(params.get("lat"), None, "纬度", -90, 90)
+    lon = _num(params.get("lon"), None, "经度", -180, 180)
+    if lat is None or lon is None:
+        raise ApiError("需要 lat 与 lon 两个坐标")
+    try:
+        r = local_mod.resolve(lat, lon, refresh=bool(params.get("refresh")))
+    except local_mod.LocalError as e:
+        raise ApiError(f"定位或天气服务不可用：{e}", 502)
+
+    m = query_mod.load("market.json")
+    loc = m["locations"][r["location"]]
+    r["locationName"] = loc["name"]
+    r["locationNote"] = loc["note"]
+    r["weatherName"] = next(
+        (w["name"] for w in m["weather"] if w["id"] == r["kind"]), "未见异常"
+    )
+    return r
 
 
 # ---------------------------------------------------------------- 水果
@@ -474,7 +489,9 @@ def convert(params: dict) -> dict:
         out["celsius"] = c
         out["fan"] = fan
         out["fanC"] = rules.oven_setting(c, fan=True)
-        out["fahrenheit"] = round(c * 9 / 5 + 32) if not fan else round(
-            rules.oven_setting(c, True) * 9 / 5 + 32
+        out["fahrenheit"] = (
+            round(c * 9 / 5 + 32)
+            if not fan
+            else round(rules.oven_setting(c, True) * 9 / 5 + 32)
         )
     return out

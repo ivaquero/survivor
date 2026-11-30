@@ -124,6 +124,18 @@ def knobs(kcal_by_id):
     ]
 
 
+def baseline_items(ingredients):
+    """每周固定周转（采购的第一层），从 `ingredients.weeklyBaseline` 取。
+
+    日常菜单是当天现组的，撑不起一周采购量，所以采购永远是「固定周转 ∪ 当次要做的菜」。
+    缺表就报错：静默当空表会让采购单少掉半页，而少掉的部分在成品里看不出来。
+    """
+    b = ingredients.get("weeklyBaseline")
+    if not isinstance(b, dict) or not isinstance(b.get("items"), list):
+        raise KeyError("ingredients.json 缺 weeklyBaseline.items")
+    return b["items"]
+
+
 def purchase_of(recipe_ids, recipes, ingredients, baseline=None):
     """把几道菜的配料聚合成采购行：需求克数 → 包装单元数。
 

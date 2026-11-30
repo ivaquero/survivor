@@ -53,6 +53,7 @@ ROUTES = {
     "/api/basket": (api.basket, "body"),
     "/api/shelf-week": (api.shelf_week, "body"),
     "/api/shelf-split": (api.shelf_split, "body"),
+    "/api/local": (api.local_at, "query"),
     "/api/fruit": (api.fruit_week, "query"),
     "/api/fruit-pick": (api.fruit_pick, "query"),
     "/api/price-quote": (api.price_quote, "query"),
