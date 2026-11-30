@@ -1,0 +1,458 @@
+"""meal-planner 的 JSON 接口层。
+
+规则与数字全部来自 `meal-planner/scripts`；本文件只做三件事：参数校验、异常翻译、
+字段裁剪。**不要在这里加算法**——要改判据改 `scripts/`，改完跑 `selfcheck.py`。
+
+一处刻意的重复：`compose` 的餐盘角色标注（蛋白 / 生菜 / 熟菜 / 主食）与酱汁选择
+在 `scripts/compose.py` 的 `render()` 里是打印格式，这里重新拼成结构化字段，
+判定仍调用 `compose.is_raw()` 与 `compose.pick_sauce()`，不另立规则。
+"""
+
+from __future__ import annotations
+
+import pathlib
+import sys
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PKG = ROOT / "meal-planner"
+SCRIPTS = PKG / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import compose as meal  # noqa: E402
+import fruit as fruit_mod  # noqa: E402
+import price as price_mod  # noqa: E402
+import query as query_mod  # noqa: E402
+import rules  # noqa: E402
+import shelf as shelf_mod  # noqa: E402
+
+WEATHERS = ("heat", "rainstorm", "coldwave")
+LOCATIONS = ("tier1", "tier2", "origin")
+CHANNELS = ("hemaxian", "taoxiaopang", "xianfeng")
+
+
+class ApiError(Exception):
+    """参数或数据问题，翻译成 4xx 给前端。"""
+
+    def __init__(self, message: str, status: int = 400) -> None:
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+# ---------------------------------------------------------------- 入参辅助
+def _int(val: Any, default=None, name="参数", lo=None, hi=None):
+    if val is None or val == "":
+        return default
+    try:
+        n = int(val)
+    except (TypeError, ValueError):
+        raise ApiError(f"{name} 必须是整数，收到 {val!r}")
+    if lo is not None and n < lo:
+        raise ApiError(f"{name} 不能小于 {lo}，收到 {n}")
+    if hi is not None and n > hi:
+        raise ApiError(f"{name} 不能大于 {hi}，收到 {n}")
+    return n
+
+
+def _num(val: Any, default=None, name="参数", lo=None, hi=None):
+    if val is None or val == "":
+        return default
+    try:
+        n = float(val)
+    except (TypeError, ValueError):
+        raise ApiError(f"{name} 必须是数字，收到 {val!r}")
+    if lo is not None and n < lo:
+        raise ApiError(f"{name} 不能小于 {lo}，收到 {n}")
+    if hi is not None and n > hi:
+        raise ApiError(f"{name} 不能大于 {hi}，收到 {n}")
+    return n
+
+
+def _tokens(raw: Any) -> list[str]:
+    """把 ['鸡蛋','西兰花'] 或 '鸡蛋,西兰花' 统一成去空白的列表。"""
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    return [str(x).strip() for x in raw if str(x).strip()]
+
+
+def _items(raw: Any, kind: str, label: str) -> list[str]:
+    """中文名或 id → id。解析不出就整批报错，不静默丢弃。"""
+    tokens = _tokens(raw)
+    if not tokens:
+        return []
+    try:
+        return query_mod.resolve(tokens, kind=kind)
+    except query_mod.UsageError as e:
+        raise ApiError(f"{label}解析失败：{e}")
+
+
+def _weather(val: Any):
+    if val in (None, "", "none"):
+        return None
+    if val not in WEATHERS:
+        raise ApiError(f"天气只能是 {' / '.join(WEATHERS)}，收到 {val!r}")
+    return val
+
+
+def _location(val: Any) -> str:
+    loc = val or "tier1"
+    if loc not in LOCATIONS:
+        raise ApiError(f"地点只能是 {' / '.join(LOCATIONS)}，收到 {loc!r}")
+    return loc
+
+
+def _channel(val: Any):
+    if val in (None, "", "auto"):
+        return None
+    if val not in CHANNELS:
+        raise ApiError(f"渠道只能是 {' / '.join(CHANNELS)}，收到 {val!r}")
+    return val
+
+
+def _standards() -> dict:
+    return query_mod.load("plan.json")["standards"]
+
+
+# ---------------------------------------------------------------- 目录
+def catalog() -> dict:
+    """前端一次拿齐：食材、菜谱、标准、酱汁、周表摘要、价格维度。
+
+    UI 只做展示与筛选，不做推导——所有数值字段都由这里或 `/api/compose`
+    之类的计算端点给出。
+    """
+    ing = query_mod.load("ingredients.json")
+    rec = query_mod.load("recipes.json")
+    plan = query_mod.load("plan.json")
+    market = query_mod.load("market.json")
+
+    weeks = []
+    for w in plan["weeks"]:
+        purchase = w.get("purchase") or []
+        weeks.append(
+            {
+                "week": w["week"],
+                "theme": w["theme"],
+                "skills": w.get("skills", []),
+                "recipes": w.get("recipes", []),
+                "acceptance": w.get("acceptance", []),
+                "diagnostics": w.get("diagnostics", []),
+                "stats": w.get("stats", {}),
+                "checks": w.get("checks", {}),
+                "purchase": {
+                    "items": len(purchase),
+                    "units": sum(p.get("units", 0) for p in purchase),
+                },
+            }
+        )
+
+    return {
+        "standards": plan["standards"],
+        "sauces": plan["sauces"],
+        "sources": ing.get("sources", []),
+        "servingBasis": ing.get("servingBasis"),
+        "storageBasis": ing.get("storageBasis"),
+        "weeklyBaseline": ing.get("weeklyBaseline"),
+        "priceBasis": market.get("priceBasis"),
+        "currency": market.get("currency"),
+        "channels": {
+            k: {"name": v["name"]} for k, v in market["channels"].items()
+        },
+        "locations": {
+            k: {"name": v["name"], "note": v.get("note", "")}
+            for k, v in market["locations"].items()
+        },
+        "weather": [{"id": w["id"], "name": w["name"]} for w in market["weather"]],
+        "ingredients": ing["items"],
+        "pantry": ing["pantry"],
+        "recipes": rec["items"],
+        "weeks": weeks,
+    }
+
+
+# ---------------------------------------------------------------- 组一餐
+def _plate_rows(dishes: list[dict]) -> list[dict]:
+    rows = []
+    for i, r in enumerate(dishes):
+        n = r["nutrition"]
+        if i == 0:
+            role = "蛋白"
+        elif i == 3:
+            role = "主食"
+        else:
+            role = "生菜" if meal.is_raw(r) else "熟菜"
+        rows.append(
+            {
+                "role": role,
+                "id": r["id"],
+                "name": r["name"],
+                "qty": "、".join(x["qty"] for x in r["ingredients"][:2]),
+                "minutes": r["minutes"],
+                "kcal": n["kcal"],
+                "proteinG": n["proteinG"],
+                "sodiumLabel": meal.sodium_cell(r).strip(),
+                "sodiumMg": n["sodiumMg"],
+                "line": r["line"],
+                "method": r["method"],
+                "params": r["params"],
+                "key": r["key"],
+                "portability": r["portability"],
+            }
+        )
+    return rows
+
+
+def compose_meal(payload: dict) -> dict:
+    std = _standards()
+    allow_semi = bool(payload.get("allowSemi"))
+    protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
+    per_dish = _int(
+        payload.get("sodiumMaxPerDish"), std["sodiumMaxPerDishMg"], "单菜钠上限", 1, 5000
+    )
+    minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
+    meal_cap = std["sodiumMgPerDay"]
+    kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
+    have = _items(payload.get("have"), "item", "冰箱食材")
+
+    target = kcal or meal.default_target(allow_semi)
+    dishes, relax, totals = meal.compose(
+        target, protein_min, per_dish, meal_cap, minutes, have or None, allow_semi
+    )
+    if not dishes:
+        return {
+            "ok": False,
+            "reason": meal.diagnose(have or None, allow_semi),
+            "targetKcal": target,
+        }
+
+    note = ""
+    if relax == "time":
+        note = "库里没有能按时做完的组合，已放宽用时，实际最长一道超了"
+
+    sauce = meal.pick_sauce(dishes)
+    return {
+        "ok": True,
+        "dishes": _plate_rows(dishes),
+        "totals": totals,
+        "relax": relax,
+        "targetKcal": target,
+        "note": note,
+        "judge": meal.judge(totals, dishes, target, protein_min, per_dish, meal_cap),
+        "sauce": sauce,
+        "semi": [r["name"] for r in dishes if r["line"] == "semi"],
+        # 展示用的两个百分比也由后端给，前端只格式化——避免界面自己再乘一遍
+        "derived": {
+            "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
+            "sodiumSharePct": round(totals["sodiumMg"] / meal_cap * 100),
+            "proteinShortG": round(max(0.0, protein_min - totals["proteinG"]), 1),
+        },
+        "limits": {
+            "proteinMin": protein_min,
+            "sodiumMaxPerDish": per_dish,
+            "minutes": minutes,
+            "sodiumMealCap": meal_cap,
+        },
+    }
+
+
+# ---------------------------------------------------------------- 筛菜
+def query_recipes(payload: dict) -> dict:
+    rows = query_mod.select(
+        minutes=_int(payload.get("minutes"), None, "最长用时", 1, 240),
+        portability=_int(payload.get("portability"), None, "可移植度", 1, 3),
+        kcal_min=_int(payload.get("kcalMin"), None, "热量下限", 0, 5000),
+        kcal_max=_int(payload.get("kcalMax"), None, "热量上限", 0, 5000),
+        protein_min=_num(payload.get("proteinMin"), None, "蛋白下限", 0, 200),
+        sodium_max=_int(payload.get("sodiumMax"), None, "钠上限", 0, 5000),
+        groups=_tokens(payload.get("group")) or None,
+        line=payload.get("line") or None,
+        role=payload.get("role") or None,
+        have=_items(payload.get("have"), "item", "冰箱食材") or None,
+        text=payload.get("q") or None,
+    )
+    return {"ok": True, "count": len(rows), "rows": rows}
+
+
+# ---------------------------------------------------------------- 采购与保鲜
+def _basket_args(payload: dict):
+    dishes = _items(payload.get("dishes"), "recipe", "菜名")
+    week = _int(payload.get("week"), 1, "周", 1, 99)
+    return {
+        "dishes": dishes or None,
+        "week": week,
+        "month": _int(payload.get("month"), None, "月份", 1, 12),
+        "channel": _channel(payload.get("channel")),
+        "location": _location(payload.get("location")),
+        "weather": _weather(payload.get("weather")),
+    }
+
+
+def basket(payload: dict) -> dict:
+    args = _basket_args(payload)
+    try:
+        b = price_mod.basket(**args)
+    except SystemExit as e:
+        raise ApiError(str(e.code) if e.code else "周表不存在")
+    except KeyError as e:
+        raise ApiError(f"查不到对应品项：{e}")
+    return {"ok": True, **b}
+
+
+def shelf_week(payload: dict) -> dict:
+    args = _basket_args(payload)
+    try:
+        w = shelf_mod.week(args["week"], dishes=args["dishes"])
+    except KeyError as e:
+        raise ApiError(str(e))
+    return {"ok": True, **w}
+
+
+def shelf_split(payload: dict) -> dict:
+    args = _basket_args(payload)
+    try:
+        s = shelf_mod.split(args["week"], dishes=args["dishes"])
+    except KeyError as e:
+        raise ApiError(str(e))
+    return {"ok": True, **s}
+
+
+# ---------------------------------------------------------------- 水果
+def fruit_week(params: dict) -> dict:
+    month = _int(params.get("month"), price_mod.current_month(), "月份", 1, 12)
+    days = _int(params.get("days"), None, "天数", 1, 31)
+    try:
+        w = fruit_mod.compose(month, days)
+    except ValueError as e:
+        raise ApiError(str(e))
+    return {"ok": True, **w}
+
+
+def fruit_pick(params: dict) -> dict:
+    month = _int(params.get("month"), price_mod.current_month(), "月份", 1, 12)
+    return {"ok": True, **fruit_mod.pick(month)}
+
+
+# ---------------------------------------------------------------- 价格
+def price_quote(params: dict) -> dict:
+    item = params.get("item")
+    if not item:
+        raise ApiError("缺少 item")
+    try:
+        q = price_mod.quote(
+            item,
+            month=_int(params.get("month"), None, "月份", 1, 12),
+            channel=_channel(params.get("channel")),
+            location=_location(params.get("location")),
+            weather=_weather(params.get("weather")),
+        )
+    except KeyError as e:
+        raise ApiError(str(e), 404)
+    return {"ok": True, **q}
+
+
+def price_rank(params: dict) -> dict:
+    try:
+        r = price_mod.rank(
+            month=_int(params.get("month"), None, "月份", 1, 12),
+            location=_location(params.get("location")),
+            weather=_weather(params.get("weather")),
+        )
+    except KeyError as e:
+        raise ApiError(str(e))
+    return {"ok": True, **r}
+
+
+# ---------------------------------------------------------------- 参考与换算
+def reference() -> dict:
+    ing = query_mod.load("ingredients.json")
+    kcal = {i["id"]: i["nutrition"]["kcalPer100g"] for i in ing["items"]}
+    kcal |= {
+        p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]
+    }
+    ov = query_mod.load("overseas.json")
+    return {
+        "ok": True,
+        "saltBudget": rules.salt_budget(),
+        "anchor": rules.meal_anchor(kcal),
+        "knobs": rules.knobs(kcal),
+        "pizza": rules.pizza_account(),
+        "oven": rules.oven_table(),
+        "sodiumRank": [
+            {
+                "id": x.get("pantryId") or x.get("id"),
+                "name": x["name"],
+                "per100g": x["sodiumMgPer100g"],
+                "dose": x.get("dose"),
+                "note": x.get("note", ""),
+            }
+            for x in rules.sodium_rank()
+        ],
+        "asian": rules.asian_dependency(),
+        "overseas": {
+            "ingredients": [
+                {
+                    "id": x["id"],
+                    "name": x["name"],
+                    "refId": x.get("refId"),
+                    "abroad": x.get("abroad"),
+                    "asianStore": x.get("asianStore"),
+                    "note": x.get("note", ""),
+                }
+                for x in ov["ingredients"]
+            ],
+            "seasonings": [
+                {
+                    "id": x["id"],
+                    "name": x["name"],
+                    "role": x["role"],
+                    "replacedBy": x.get("replacedBy", []),
+                    "note": x.get("note", ""),
+                }
+                for x in ov["seasonings"]
+            ],
+            "semiProducts": [
+                {
+                    "id": x["id"],
+                    "name": x["name"],
+                    "verdict": x.get("verdict"),
+                    "note": x.get("note", ""),
+                }
+                for x in ov.get("semiProducts", [])
+            ],
+        },
+    }
+
+
+def convert(params: dict) -> dict:
+    """四把换算器。输入哪几项就算哪几项，不给就跳过。"""
+    out: dict[str, Any] = {"ok": True}
+    salt = _num(params.get("saltG"), None, "盐（g）", 0, 100)
+    if salt is not None:
+        out["saltG"] = salt
+        out["sodiumMg"] = round(rules.salt_to_sodium(salt))
+    sodium = _num(params.get("sodiumMg"), None, "钠（mg）", 0, 40000)
+    if sodium is not None:
+        out["sodiumMgFromMg"] = round(sodium)
+        out["saltGFromMg"] = round(rules.sodium_to_salt(sodium), 2)
+    oil = _num(params.get("oilMl"), None, "油（ml）", 0, 500)
+    if oil is not None:
+        out["oilMl"] = oil
+        out["oilKcal"] = round(rules.oil_kcal(oil))
+        out["oilFatG"] = round(oil * rules.OIL_FAT_PER_ML, 1)
+    kj = _num(params.get("kj"), None, "能量（kJ）", 0, 20000)
+    if kj is not None:
+        out["kj"] = kj
+        out["kcal"] = round(rules.kj_to_kcal(kj))
+    c = _num(params.get("celsius"), None, "温度（℃）", 0, 400)
+    if c is not None:
+        fan = str(params.get("fan", "true")).lower() not in ("false", "0", "no")
+        out["celsius"] = c
+        out["fan"] = fan
+        out["fanC"] = rules.oven_setting(c, fan=True)
+        out["fahrenheit"] = round(c * 9 / 5 + 32) if not fan else round(
+            rules.oven_setting(c, True) * 9 / 5 + 32
+        )
+    return out
