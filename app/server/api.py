@@ -279,7 +279,7 @@ def query_recipes(payload: dict) -> dict:
 # ---------------------------------------------------------------- 采购与保鲜
 def _basket_args(payload: dict):
     dishes = _items(payload.get("dishes"), "recipe", "菜名")
-    week = _int(payload.get("week"), 1, "周", 1, 99)
+    week = _int(payload.get("week"), 1, "周", 0, 99)
     return {
         "dishes": dishes or None,
         "week": week,
@@ -373,6 +373,11 @@ def reference() -> dict:
         p["id"]: p["nutrition"]["kcalPer100g"] for p in ing["pantry"] if p["edible"]
     }
     ov = query_mod.load("overseas.json")
+    rank = rules.sodium_rank()
+    # 食盐（40000 mg/100 g）是基准而非「调味料」，拿它做刻度会让其余条全部贴地
+    others = [x["sodiumMgPer100g"][1] for x in rank if x["sodiumMgPer100g"][1] < 40000]
+    top = max(others, default=1) or 1
+    asian = rules.asian_dependency()
     return {
         "ok": True,
         "saltBudget": rules.salt_budget(),
@@ -387,18 +392,24 @@ def reference() -> dict:
                 "per100g": x["sodiumMgPer100g"],
                 "dose": x.get("dose"),
                 "note": x.get("note", ""),
+                # 条形宽度也在后端算好，前端只画不算；食盐按满格截断
+                "barPct": min(100, round(x["sodiumMgPer100g"][1] / top * 100)),
             }
-            for x in rules.sodium_rank()
+            for x in rank
         ],
-        "asian": rules.asian_dependency(),
+        "asian": [
+            {**row, "sharePct": round(row["asianStore"] / row["total"] * 100)}
+            for row in asian
+        ],
         "overseas": {
+            "sourcingPrinciple": ov.get("sourcingPrinciple", ""),
             "ingredients": [
                 {
                     "id": x["id"],
-                    "name": x["name"],
-                    "refId": x.get("refId"),
-                    "abroad": x.get("abroad"),
+                    "name": x.get("zh") or x["id"],
+                    "overseas": x.get("overseas", ""),
                     "asianStore": x.get("asianStore"),
+                    "refId": x.get("refId"),
                     "note": x.get("note", ""),
                 }
                 for x in ov["ingredients"]
@@ -406,8 +417,11 @@ def reference() -> dict:
             "seasonings": [
                 {
                     "id": x["id"],
-                    "name": x["name"],
-                    "role": x["role"],
+                    "name": x.get("zh") or x["id"],
+                    "overseas": x.get("overseas", ""),
+                    "conversion": x.get("conversion", ""),
+                    "role": x.get("role"),
+                    "asianStore": x.get("asianStore"),
                     "replacedBy": x.get("replacedBy", []),
                     "note": x.get("note", ""),
                 }
@@ -416,12 +430,15 @@ def reference() -> dict:
             "semiProducts": [
                 {
                     "id": x["id"],
-                    "name": x["name"],
-                    "verdict": x.get("verdict"),
+                    "name": x.get("zh") or x["id"],
+                    "overseas": x.get("overseas", ""),
+                    "mealsPerPack": x.get("mealsPerPack"),
                     "note": x.get("note", ""),
                 }
                 for x in ov.get("semiProducts", [])
             ],
+            "constraints": ov.get("constraints", []),
+            "checklist": ov.get("checklist", []),
         },
     }
 
