@@ -80,14 +80,19 @@ def _tokens(raw: Any) -> list[str]:
 
 
 def _items(raw: Any, kind: str, label: str) -> list[str]:
-    """中文名或 id → id。解析不出就整批报错，不静默丢弃。"""
+    """中文名或 id → id。解析不出就整批报错，不静默丢弃。
+
+    `scripts/` 的原文提示是给命令行看的（叫你跑 `--list`），网页上没这条命令，
+    所以只取前半句，后半句换成界面里的说法。
+    """
     tokens = _tokens(raw)
     if not tokens:
         return []
     try:
         return query_mod.resolve(tokens, kind=kind)
     except query_mod.UsageError as e:
-        raise ApiError(f"{label}解析失败：{e}")
+        head = str(e).split("。")[0]
+        raise ApiError(f"{label}没对上：{head}。输入框带候选，从里面挑一个。")
 
 
 def _weather(val: Any):
@@ -222,11 +227,11 @@ def compose_meal(payload: dict) -> dict:
         target, protein_min, per_dish, meal_cap, minutes, have or None, allow_semi
     )
     if not dishes:
-        return {
-            "ok": False,
-            "reason": meal.diagnose(have or None, allow_semi),
-            "targetKcal": target,
-        }
+        # diagnose() 的原文是命令行口吻，把开关名换成界面上的说法
+        reason = meal.diagnose(have or None, allow_semi).replace(
+            "--sodium-max ", "单菜钠上限"
+        )
+        return {"ok": False, "reason": reason, "targetKcal": target}
 
     note = ""
     if relax == "time":

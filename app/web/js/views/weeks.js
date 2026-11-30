@@ -61,7 +61,12 @@ function weekBlock(ctx, w, open) {
         <div class="w-title">${esc(w.theme)}</div>
         <div class="w-no">第 ${w.week} 周 · ${(w.recipes || []).length} 道菜 · ${w.purchase.items} 项采购</div>
       </div>
-      <span class="hint" style="font-size:11px">展开</span>
+      <span class="chev" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
     </summary>
     <div class="w-body">
       ${

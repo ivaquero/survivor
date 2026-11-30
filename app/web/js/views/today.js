@@ -172,11 +172,11 @@ function resultCard(ctx) {
 
     <div class="actions">
       <button class="btn" data-act="to-purchase">把这餐加进采购</button>
-      <button class="btn" data-act="compose" ${ctx.busy.today ? "disabled" : ""}>换一餐</button>
       <button class="btn ghost" data-act="copy-meal">复制成文本</button>
     </div>
     <p class="sub" style="margin:10px 0 0;font-size:12px">
-      偏差 ${dev > 0 ? "+" : ""}${dev}% · 单菜钠上限 ${r.limits.sodiumMaxPerDish} mg · 蛋白下限 ${r.limits.proteinMin} g
+      偏差 ${dev > 0 ? "+" : ""}${dev}% · 单菜钠上限 ${r.limits.sodiumMaxPerDish} mg · 蛋白下限 ${r.limits.proteinMin} g ·
+      同样的条件只会得到同一组菜，想换就改条件。
     </p>
   </section>`;
 }
@@ -186,7 +186,7 @@ export function template(ctx) {
 }
 
 export function onAction(act, el, ctx) {
-  if (act === "compose" || act === "again") {
+  if (act === "compose") {
     ctx.compose();
     return;
   }

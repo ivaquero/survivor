@@ -190,7 +190,11 @@ function basketCards(ctx) {
     </div>
     <dl class="kv" style="margin-top:10px">
       <dt>折算到口成本</dt><dd>${money(b.effective)}</dd>
-      <dt>固定周转</dt><dd>${b.baseline.items} 项 · ${money1(b.baseline.mid)}</dd>
+      ${
+        b.baseline.items
+          ? `<dt>固定周转</dt><dd>${b.baseline.items} 项 · ${money1(b.baseline.mid)}</dd>`
+          : ""
+      }
     </dl>
     <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
       「折算到口」把损耗摊进去；只看标价会误判「量大价低」。固定周转每周都买，与抽到哪几道菜无关。
@@ -209,15 +213,18 @@ function splitCard(ctx) {
     <h2>必须分装</h2>
     <p class="sub">保鲜期撑不到下轮采购、又冻得住的才拆。不在这张表里的不用动。</p>
     <table class="tbl">
-      <thead><tr><th>品名</th><th class="num">件数</th><th class="num">可吃餐数</th><th class="num">冻住天数</th></tr></thead>
+      <thead><tr><th>品名</th><th class="num">件数</th><th class="num">冻住</th></tr></thead>
       <tbody>
         ${s.rows
           .map(
             (r) => `<tr>
-              <td class="name">${esc(r.name)}<div class="meta" style="font-size:11.5px;color:var(--muted)">室温有效 ${r.effectiveDays} 天</div></td>
+              <td class="name">${esc(r.name)}
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  室温有效 ${r.effectiveDays} 天 · 可吃 ${pair(r.meals, " 餐")} · 建议 ${r.units} 件分袋
+                </div>
+              </td>
               <td class="num">${r.units}</td>
-              <td class="num">${pair(r.meals, " 餐")}</td>
-              <td class="num">${r.freezerDays ?? "—"}</td>
+              <td class="num">${r.freezerDays ?? "—"} 天</td>
             </tr>`
           )
           .join("")}

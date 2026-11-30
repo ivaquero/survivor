@@ -45,6 +45,9 @@ function converterCard() {
       </div>
     </div>
     <div id="conv-out" style="margin-top:4px">${convHint()}</div>
+    <p class="sub" style="margin:10px 0 0;font-size:11.5px">
+      ℉ 是精确换算；烤箱刻度盘取整档，实际设哪个见下面那张对照表。
+    </p>
   </section>`;
 }
 
@@ -59,8 +62,10 @@ function budgetCard(ref) {
       <dt>每天</dt><dd>${b.dailyG} g / ${b.dailyMg} mg</dd>
       <dt>每道菜</dt><dd>${b.dishG} g / ${b.dishMg} mg</dd>
       <dt>重味上限</dt><dd>${b.heavyDishG} g / ${b.heavyDishMg} mg</dd>
-      <dt>${esc(b.spoonNote)}</dt><dd></dd>
     </dl>
+    <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
+      ${esc(b.spoonNote)}。装进限盐勺就不要再凭手感抖。
+    </div>
     <h4 style="margin:16px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)">餐盘模型一餐 = ${a.kcal} kcal</h4>
     <dl class="kv" style="margin-top:6px">
       ${a.parts.map((p) => `<dt>${esc(p.role)} ${p.grams} g</dt><dd>${p.kcal} kcal</dd>`).join("")}
