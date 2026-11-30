@@ -24,12 +24,25 @@ import sys
 import query
 import rules
 
-PROTEIN_GROUPS = {"egg", "poultry", "red-meat", "fish"}
+# soy 与蛋/禽/红肉/鱼同为蛋白池：豆腐是唯一能压住钠、又不用开火的低脂蛋白，
+# 没有它，钠升序会把每一餐都选成水煮蛋（一天 5 枚，胆固醇 1000 mg）。
+PROTEIN_GROUPS = {"egg", "poultry", "red-meat", "fish", "soy"}
 
 # 蔬菜那两格到底有多少克，只能从配料反查——按「几道菜」数是数不出克数的。
 # 一天 520~1000 g 与一天 1260 g 在盘子上看不出区别，在采购单上差一整袋。
+# 薯类（土豆）在 ingredients 里归 vegetable 是采购与保鲜的语义，但营养上它是主食：
+# 77 kcal/100 g、碳水 17.5 g/100 g。烤蔬菜盘 355 g 里有 200 g 土豆，若全算蔬菜，
+# 「两格蔬菜 420 g 达标」里有近一半是淀粉，主食格又另有一份米——碳水两头进账。
+# 统计蔬菜克数时把薯类折出去，单列 starchG 让人看得见。
+STARCH_IDS = frozenset({"potato"})
 VEG_IDS = frozenset(
-    i["id"] for i in query.load("ingredients.json")["items"] if i["category"] == "vegetable"
+    i["id"]
+    for i in query.load("ingredients.json")["items"]
+    if i["category"] == "vegetable" and i["id"] not in STARCH_IDS
+)
+# 只约束蛋白主料重复：两格蔬菜、主食本来就天天吃，不算「重复」。
+PROTEIN_IDS = frozenset(
+    i["id"] for i in query.load("ingredients.json")["items"] if i["category"] == "protein"
 )
 
 
@@ -95,7 +108,14 @@ def totals(dishes, sauce=None):
     # 蔬菜只数配料里的蔬菜类食材，不按「几道菜」算：一份 355 g 的烤盘和一碟
     # 100 g 的抱子甘蓝都只算「一格」，但差 255 g。
     veg = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in VEG_IDS)
+    starch = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in STARCH_IDS)
     label = any(r["nutrition"].get("sodiumBasis") == "label" for r in dishes)
+    # 蛋白主料 id 进合计，日账才能知道「今天已经吃过哪些蛋白」——早餐那枚蛋
+    # 已经用掉了蛋类周额度的七分之一，正餐再选蛋就是一天 5 枚、胆固醇 1000 mg。
+    # 只记蛋白类：两格蔬菜与主食天天用，不算「重复」。
+    main_ids = sorted(
+        {it["id"] for r in dishes for it in r["ingredients"] if it["id"] in PROTEIN_IDS}
+    )
     if sauce and sauce.get("nutrition"):
         n = sauce["nutrition"]
         kcal += n["kcal"]
@@ -116,9 +136,11 @@ def totals(dishes, sauce=None):
         "sodiumBasis": "label" if label else "table",
         "servingG": sum(r["nutrition"]["servingG"] for r in dishes),
         "vegG": round(veg),
+        "starchG": round(starch),
         "oilMl": round(oil_ml, 1),
         "oilG": round(oil_ml * rules.OIL_FAT_PER_ML, 1),
         "minutes": max(r["minutes"] for r in dishes),
+        "mainIds": main_ids,
         "maxDishAddedSodium": max(r["nutrition"]["sodiumAddedMg"] for r in dishes),
         "maxDishSodium": max(r["nutrition"]["sodiumMg"] for r in dishes),
     }
@@ -140,6 +162,7 @@ def compose(
     have=None,
     allow_semi=False,
     oil_cap_ml=None,
+    exclude_ids=None,
 ):
     """返回 (最佳组合, 用了哪一档放宽, 统计)。
 
@@ -152,12 +175,21 @@ def compose(
     卡太死时后两档会让路，因为「今天油已经够了」通常意味着这一餐该改做法，
     而不是凑不出一餐。
 
-    单菜加盐上限这一条已经删掉：45 道菜按 0.15% 的密度给药，加盐落在 80~320 mg，
+    单菜加盐上限这一条已经删掉：每道菜按 0.15% 的密度给药，加盐落在 80~320 mg，
     一个固定的 300 mg 上限既拦不住大盘菜（0.8 g 盐 = 320 mg，密度只有 0.16%），
     又会冤枉小碟子。判据换成密度，写在 selfcheck 里。
+
+    `exclude_ids` 是今天已经吃过的蛋白主料（含早餐那枚蛋）。同一主料一天内不重复：
+    否则钠升序会把每一餐都挑成水煮蛋——每项判据都合格，一天却吃了 5 枚蛋。
     """
     protein, veg, staple = pools(allow_semi)
     stock = {i.lower() for i in have} if have else None
+    # 当天已经吃过的蛋白主料不再重复。早餐那枚蛋也在里面——指南蛋类
+    # 300~350 g/周（每天 1 枚），正餐再选蛋，一天就是 5 枚、胆固醇 1000 mg。
+    # 按配料含 excluded id 判断，连番茄炒蛋这类「蛋是配料」的菜也一起排掉。
+    excluded = set(exclude_ids or ())
+    if excluded:
+        protein = [r for r in protein if not any(it["id"] in excluded for it in r["ingredients"])]
     protein = [r for r in protein if stock_ok(r, stock)]
     veg = [r for r in veg if stock_ok(r, stock)]
     staple = [r for r in staple if stock_ok(r, stock)]
@@ -165,10 +197,14 @@ def compose(
     veg_lo, veg_hi = rules.VEG_PER_MEAL_G
 
     # (档名, 用时上限, 是否要求供能比合格, 是否要求蔬菜克数, 是否受当日剩油约束)
+    # 油与钠一样是日额度的硬约束，不能被「供能比放宽」顺手关掉。以前 energy 档
+    # oil_ok=False，去掉鸡蛋后组餐落到这一档，两餐用油 27.6 g 超日额度，
+    # 界面却显示放宽的是供能比——超油藏在放宽说明背后。现在只有最后一档 veg
+    # （纯兜底、本来就不保证任何营养判据）才关油。
     stages = (
         ("strict", max_minutes, True, True, True),
         ("time", None, True, True, True),
-        ("energy", None, False, True, False),
+        ("energy", None, False, True, True),
         ("veg", None, False, False, False),
     )
     best = None
@@ -181,6 +217,14 @@ def compose(
                 if mixed and is_raw(v1) == is_raw(v2):
                     continue
                 t = totals([p, v1, v2, s])
+                # 目标热量是日额度的剩余，不是可以随意越过的中位值。以前只把它
+                # 当排序键：strict 档里供能比合格的组合可能整体超目标 20%，
+                # 明明有低热量的组合，却因为蛋白供能略高被 strict 筛掉。
+                # 给一档留 5% 噪声、再加 100 kcal 的绝对余量（小目标下蔬菜 260 g
+                # 加 30 g 蛋白本身就接近下限，只按百分比会把 550 判成无解）。
+                # 超了就不进这一档，交给下一档放宽去找。
+                if t["kcal"] + sauce["kcal"] > max(target_kcal * 1.05, target_kcal + 100):
+                    continue
                 if minutes_cap is not None and t["minutes"] > minutes_cap:
                     continue
                 if t["sodiumMg"] + sauce["sodiumMg"] > sodium_meal_cap:
@@ -210,8 +254,17 @@ def compose(
                         or e["protein"] > rules.PROTEIN_ENERGY_MAX
                     ):
                         continue
+                # 先分「不超目标 / 超目标」，再比接近程度。以前只按绝对差排序，
+                # 第二餐只剩 653 kcal 时会挑 795 的菜（差 142），而库里其实有
+                # 570 的组合（差 83）——只差一点热量，一天却从 100% 顶到 107%。
+                # 目标热量是日额度的剩余，不是可以随意超过的中位值。
+                # 酱汁的热量要算进去再比：筛选时用了 sauce_budget 预留，出结果后
+                # 又并进实际酱汁，key 却只看四道菜——于是「700 ≤ 目标 701」的组合
+                # 加一勺油醋汁变成 744，日热量悄悄多 44 kcal。
+                kcal_with_sauce = t["kcal"] + sauce["kcal"]
                 key = (
-                    abs(t["kcal"] - target_kcal),
+                    kcal_with_sauce > target_kcal,
+                    abs(kcal_with_sauce - target_kcal),
                     t["sodiumMg"],
                     p["id"],
                     v1["id"],

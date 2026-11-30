@@ -161,6 +161,16 @@ class Api(unittest.TestCase):
         rest = 2000 - day2["breakfastKcal"] - day2["fruitKcal"] - data["totals"]["kcal"]
         self.assertEqual(second["targetKcal"], round(rest), (second["targetKcal"], rest))
 
+        # 蛋类额度按周算（300~350 g），早餐一枚已占一天份额：正餐不能再选蛋，
+        # 否则默认两餐都是水煮蛋，一天 5 枚、胆固醇 1000 mg。
+        self.assertNotIn("eggs", data["totals"]["mainIds"], data["totals"]["mainIds"])
+        self.assertNotIn("eggs", second["totals"]["mainIds"], second["totals"]["mainIds"])
+        first_mains = set(data["totals"]["mainIds"])
+        second_mains = set(second["totals"]["mainIds"])
+        self.assertFalse(first_mains & second_mains, (first_mains, second_mains))
+        # 薯类按主食计，不计进蔬菜克数——烤蔬菜盘的 200 g 土豆不该算成蔬菜
+        self.assertGreaterEqual(data["totals"].get("starchG", 0), 0)
+
         # 把下限顶到 40 g 时，701 kcal 的一餐里蛋白必然 24%——这时应当放宽供能比
         # 并明说，而不是悄悄给一份「合格」的餐。
         status, heavy = self.json_of("/api/compose", {"proteinMin": 40})

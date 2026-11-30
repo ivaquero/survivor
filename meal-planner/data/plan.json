@@ -112,15 +112,6 @@
           "note": "胡萝卜 1 袋"
         },
         {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
-        },
-        {
           "item": "chicken-breast",
           "needG": null,
           "units": 2,
@@ -323,15 +314,6 @@
           "note": "鸡蛋 1 盘：早餐与补蛋白"
         },
         {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
-        },
-        {
           "item": "ground-beef",
           "needG": null,
           "units": 1,
@@ -498,15 +480,6 @@
           "packNetG": [500, 1000],
           "baselineUnits": 1,
           "note": "胡萝卜 1 袋"
-        },
-        {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
         },
         {
           "item": "chicken-breast",
@@ -703,15 +676,6 @@
           "note": "鸡蛋 1 盘：早餐与补蛋白"
         },
         {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
-        },
-        {
           "item": "chicken-breast",
           "needG": null,
           "units": 2,
@@ -901,15 +865,6 @@
           "packNetG": [500, 600],
           "baselineUnits": 1,
           "note": "鸡蛋 1 盘：早餐与补蛋白"
-        },
-        {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
         },
         {
           "item": "chicken-breast",
@@ -1108,15 +1063,6 @@
           "packNetG": [500, 600],
           "baselineUnits": 1,
           "note": "鸡蛋 1 盘：早餐与补蛋白"
-        },
-        {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
         },
         {
           "item": "chicken-breast",
@@ -1345,15 +1291,6 @@
           "note": "胡萝卜 1 袋"
         },
         {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
-        },
-        {
           "item": "ground-beef",
           "needG": null,
           "units": 1,
@@ -1569,15 +1506,6 @@
           "packNetG": [500, 600],
           "baselineUnits": 1,
           "note": "鸡蛋 1 盘：早餐与补蛋白"
-        },
-        {
-          "item": "pork-shoulder",
-          "needG": null,
-          "units": 1,
-          "packUnit": "盒",
-          "packNetG": [300, 400],
-          "baselineUnits": 1,
-          "note": "猪前腿 1 盒，约 3 餐红肉"
         },
         {
           "item": "chicken-breast",

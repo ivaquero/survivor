@@ -117,9 +117,47 @@ def check_ids():
         if bid not in batch_ids
     )
 
+    # 采购↔菜单闭环：weeklyBaseline 每周固定买，若没有一道菜（或早餐）用它，
+    # 就是买了没处吃——豆腐曾经每周 2 块、0 道菜；猪前肉也曾如此。
+    # 调料（pantry）不需检查，它们本来就常备、不占基线。
+    ing, _, pantry_ids = _ingredients()
+    used = {g["id"] for r in recipes["items"] for g in r["ingredients"]}
+    used.update(iid for iid, _, _ in rules.BREAKFAST)
+    orphan = []
+    for b in (ing.get("weeklyBaseline") or {}).get("items") or []:
+        iid = b["item"]
+        if iid not in pantry_ids and iid not in used:
+            orphan.append(iid)
+            errs.append(
+                f"weeklyBaseline 每周买 {b.get('note') or iid}（{iid}），"
+                f"但早餐与 {len(recipe_ids)} 道菜里没有一道用它——买了没处吃"
+            )
+
+    # 薯类是主食，不是蔬菜：烤蔬菜盘 355 g 里 200 g 土豆，若全算蔬菜，
+    # 「两格蔬菜达标」里近一半是淀粉，主食格还另有米——碳水两头进账。
+    overlap = compose.STARCH_IDS & compose.VEG_IDS
+    if overlap:
+        errs.append(f"薯类 {'、'.join(sorted(overlap))} 同时算在蔬菜与淀粉里——碳水会两头进账")
+    tray = next((r for r in recipes["items"] if r["id"] == "roast-veg-tray"), None)
+    if tray:
+        veg_in = sum(g["g"] for g in tray["ingredients"] if g["id"] in compose.VEG_IDS)
+        starch_in = sum(g["g"] for g in tray["ingredients"] if g["id"] in compose.STARCH_IDS)
+        got = compose.totals([tray])
+        if got["vegG"] != veg_in or got["starchG"] != starch_in:
+            errs.append(
+                f"烤蔬菜盘的蔬菜/淀粉拆错：账上 {got['vegG']}/{got['starchG']} g，"
+                f"配料应是 {veg_in}/{starch_in} g"
+            )
+
     detail = (
         f"{len(items)} 项食材 + {len(pantry)} 项调料、"
-        f"{len(recipe_ids)} 道菜、{len(plan['weeks'])} 周采购，已逐条回查"
+        f"{len(recipe_ids)} 道菜、{len(plan['weeks'])} 周采购，已逐条回查；"
+        + (
+            "周基线有 " + "、".join(orphan) + " 无消费路径"
+            if orphan
+            else "周基线每项都有菜或早餐消费"
+        )
+        + "；薯类已从蔬菜克数折出"
     )
     return errs, detail
 
@@ -353,7 +391,7 @@ def check_energy():
     """一餐的供能比：脂肪 ≤ 30%、碳水 ≥ 40%。
 
     按**一餐**算，不按单道菜算。一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为
-    65%——那是「一道菜只占餐盘四分之一」的结果，不是菜错了；按单菜判，45 道菜
+    65%——那是「一道菜只占餐盘四分之一」的结果，不是菜错了；按单菜判，几乎所有菜
     没有一道能过，判据就成了摆设。
 
     做法是用 `compose()` 跑五个热量目标，看它真能组出什么。这比逐菜算更贴近用户：
@@ -367,15 +405,19 @@ def check_energy():
     rows: list[str] = []
     # 目标覆盖真实会出现的区间：日额度倒推的 701 上下各一档，外加两端的极端
     for target in (550, 650, 701, 900, 1050):
+        # 默认蛋白下限 30 g 是按日目标 701 kcal 定的；550 这种小目标若照样
+        # 强塞 30 g，蛋白供能必然顶到 21%，与 20% 上限打架。按目标热量同比例
+        # 缩放下限，测的才是「这个热量点库里有没有合格组合」。
+        pmin = min(30.0, round(target * 30 / rules.meal_kcal_target(), 1))
         dishes, relax, _ = compose.compose(
             target,
-            30.0,
+            pmin,
             rules.meal_sodium_cap(),
             45,
         )
         if not dishes:
             errs.append(
-                f"目标 {target} kcal 凑不出组合（蛋白 30 g / 一餐钠 {rules.meal_sodium_cap()} mg）"
+                f"目标 {target} kcal 凑不出组合（蛋白 {pmin} g / 一餐钠 {rules.meal_sodium_cap()} mg）"
             )
             continue
         t = compose.totals(dishes, compose.pick_sauce(dishes))
@@ -413,12 +455,51 @@ def check_energy():
                 f"{veg_lo}~{veg_hi} g 内：{'、'.join(r['name'] for r in dishes)}"
             )
 
+    # 蛋白组覆盖：指南要鱼每周 2 次、畜禽肉 300~500 g，还要豆制品替代。
+    # 库里如果只剩蛋能组出合格的一餐，菜单就会天天是蛋——每项判据都过，
+    # 结构上却失衡。逐组把其他组的主料排除，看每一组在 701 档能否组出。
+    protein_pool, _, _ = compose.pools(False)
+    group_of = {r["id"]: r["group"] for r in protein_pool}
+    present = sorted(set(group_of.values()))
+    covered = []
+    for g in present:
+        target_ids = {
+            it["id"]
+            for r in protein_pool
+            if group_of[r["id"]] == g
+            for it in r["ingredients"]
+            if it["id"] in compose.PROTEIN_IDS
+        }
+        # 共享主料（鸡蛋既在 egg 组、也在 red-meat 的肉末蒸蛋里）不能被排除，
+        # 否则目标组自己的菜也一起被赶出池子。
+        others = {
+            it["id"]
+            for r in protein_pool
+            if group_of[r["id"]] != g
+            for it in r["ingredients"]
+            if it["id"] in compose.PROTEIN_IDS and it["id"] not in target_ids
+        }
+        d, _, _ = compose.compose(
+            rules.meal_kcal_target(),
+            30.0,
+            rules.meal_sodium_cap(),
+            45,
+            exclude_ids=others,
+        )
+        if d:
+            covered.append(g)
+        else:
+            errs.append(
+                f"蛋白组 {g} 在日目标 {rules.meal_kcal_target()} kcal 下凑不出一餐——轮换会缺这一格"
+            )
+
     greasy = [
         r["name"]
         for r in query.load("recipes.json")["items"]
         if (rules.energy_ratio(r["nutrition"])["fat"] > rules.DISH_FAT_WARN)
     ]
     detail = "；".join(rows)
+    detail += f"；蛋白组 {len(covered)}/{len(present)} 可组（{'、'.join(covered)}）"
     if greasy:
         detail += f"；单菜脂肪 >{rules.DISH_FAT_WARN:.0%} 的 {len(greasy)} 道（配餐时优先排除）"
     return errs, detail
@@ -571,10 +652,10 @@ def check_day():
     `day_budget()` 以前只收一餐，两餐各按上限组、各自合格，一天能到 145%；
     改完只看一餐的日账也一样——两餐制的第二餐在模型里没有位置。
 
-    这里真组两餐（第二餐按「剩余 ÷ 剩余餐数」定热量与钠），再用日账收口。
-    两项都要过：「收得全」（账上两餐之和等于逐餐再求一遍），以及「没超额度」——
-    钠、油、热量三项。只查钠的话，「照目标吃一天 107%」会继续被放行；只查超没超
-    的话，少算一餐的账（原来的 bug）永远显示不超，照样放行。
+    这里真组两餐（第二餐按「剩余 ÷ 剩余餐数」定热量与钠，且排除当天已吃过的主料），
+    再用日账收口。三项都要过：「收得全」（账上两餐之和等于逐餐再求一遍）、「没超额度」
+    （钠、油、热量）、「不重复」（同一主料一天内不出现两次，早餐那枚蛋也不在正餐）。
+    只查超没超的话，少算一餐的账（原来的 bug）永远显示不超，照样放行。
     """
     errs: list[str] = []
     meals: list[dict] = []
@@ -590,6 +671,7 @@ def check_day():
             cap,
             45,
             oil_cap_ml=budget["oil"]["left"] / rules.OIL_FAT_PER_ML,
+            exclude_ids=budget["usedMainIds"],
         )
         if not dishes:
             errs.append(
@@ -617,6 +699,18 @@ def check_day():
         )
     if day["mealCount"] != len(meals):
         errs.append(f"日账记了 {day['mealCount']} 餐，实际组了 {len(meals)} 餐")
+    # 蛋类周额度 300~350 g（每天 1 枚），早餐那枚已经用掉七分之一。正餐再选蛋
+    # 就是一天 5 枚、胆固醇 1000 mg——每项判据都合格，加起来却超了指南 3 倍。
+    # 同一主料一天内不重复，且早餐的蛋不能出现在正餐。
+    seen: set[str] = set()
+    for i, m in enumerate(meals, 1):
+        mains = set(m.get("mainIds") or ())
+        if "eggs" in mains:
+            errs.append(f"第 {i} 餐主料含鸡蛋——早餐已经有一枚，再吃就超蛋类周额度")
+        repeat = mains & seen
+        if repeat:
+            errs.append(f"第 {i} 餐重复了前面吃过的主料 {'、'.join(sorted(repeat))}")
+        seen.update(mains)
     kc_parts = round(sum(m.get("kcal", 0) for m in meals) + day["breakfastKcal"] + day["fruitKcal"])
     if abs(day["kcal"]["used"] - kc_parts) > 1:
         errs.append(

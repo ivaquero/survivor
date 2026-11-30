@@ -204,6 +204,125 @@
       "proteinAdequate": false
     },
     {
+      "id": "pan-tofu",
+      "name": "香煎豆腐",
+      "line": "raw",
+      "group": "soy",
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": "1 块",
+          "g": 275
+        }
+      ],
+      "method": "煎",
+      "minutes": 12,
+      "portability": 3,
+      "seasoning": [
+        "salt"
+      ],
+      "key": "压水 10 分钟再下锅，两面煎到金黄",
+      "params": "少油，一整块分两餐也行",
+      "nutrition": {
+        "servings": 1,
+        "servingG": 275,
+        "kcal": 314,
+        "proteinG": 23.4,
+        "fatG": 21.1,
+        "carbG": 5.5,
+        "sodiumAddedMg": 160,
+        "sodiumNaturalMg": 19,
+        "sodiumMg": 179,
+        "sodiumBasis": "table",
+        "oilMl": 5.0
+      },
+      "role": "main",
+      "proteinAdequate": true
+    },
+    {
+      "id": "braised-tofu",
+      "name": "家常炖豆腐",
+      "line": "raw",
+      "group": "soy",
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": "1 块",
+          "g": 275
+        },
+        {
+          "id": "tomato",
+          "qty": "1 个",
+          "g": 110
+        }
+      ],
+      "method": "炖",
+      "minutes": 18,
+      "portability": 3,
+      "seasoning": [
+        "salt"
+      ],
+      "key": "番茄先炒出汁再下豆腐，小火炖 8 分钟",
+      "params": "盐后放，豆腐入味即可",
+      "nutrition": {
+        "servings": 1,
+        "servingG": 385,
+        "kcal": 336,
+        "proteinG": 24.4,
+        "fatG": 21.3,
+        "carbG": 9.9,
+        "sodiumAddedMg": 240,
+        "sodiumNaturalMg": 25,
+        "sodiumMg": 265,
+        "sodiumBasis": "table",
+        "oilMl": 5.0
+      },
+      "role": "main",
+      "proteinAdequate": true
+    },
+    {
+      "id": "cold-tofu",
+      "name": "凉拌豆腐",
+      "line": "raw",
+      "group": "soy",
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": "1 块",
+          "g": 275
+        },
+        {
+          "id": "cucumber",
+          "qty": "1 根",
+          "g": 200
+        }
+      ],
+      "method": "生拌",
+      "minutes": 6,
+      "portability": 3,
+      "seasoning": [
+        "salt",
+        "lemon"
+      ],
+      "key": "豆腐压水切块，黄瓜拍碎，拌匀即食",
+      "params": "最低钠最低油的一格蛋白，替代水煮蛋的免开火选项",
+      "nutrition": {
+        "servings": 1,
+        "servingG": 475,
+        "kcal": 302,
+        "proteinG": 24.8,
+        "fatG": 16.7,
+        "carbG": 11.5,
+        "sodiumAddedMg": 280,
+        "sodiumNaturalMg": 29,
+        "sodiumMg": 309,
+        "sodiumBasis": "table",
+        "oilMl": 0.0
+      },
+      "role": "main",
+      "proteinAdequate": true
+    },
+    {
       "id": "pan-chicken-breast",
       "name": "煎鸡胸",
       "line": "raw",

@@ -46,7 +46,10 @@ SALT_SPOON_G = 2.0  # 2 g 平勺，约分四道 200 g 的菜
 
 # ---------------------------------------------------------------- 日的额度
 # 指南按天定判据，不按餐定。这三项是一餐折算进日额度的分母。
-DAILY_OIL_G = 25  # 烹调油 25~30 g/天，取下限
+# 烹调油 25~30 g/天，取区间中位 28 而不是下限 25。原来取 25 时，去掉鸡蛋后
+# 两餐（蒜香虾 + 猪排）的油够用、热量却压不进 2000：油上限逼组餐器选更肥的菜，
+# 日热量顶到 107%。取 28 后同样两餐是 100% 热量、油 92%，都能落在额度内。
+DAILY_OIL_G = 28
 DAILY_KCAL = 2000  # 轻体力成年人的中性值；不是个人目标，只用来算占比
 # 一天两顿正餐（午餐、晚餐），早餐单独记一段。组餐器一次只组一顿，所以「下一餐
 # 的目标」= 日额度里剩的 ÷ 还剩几顿。以前没有这个除法，两餐各自按「一餐的目标」
@@ -72,7 +75,7 @@ BREAKFAST = (
 # ---------------------------------------------------------------- 供能比
 # 中国居民膳食指南：脂肪 20%~30%，碳水 50%~65%。判据按**一餐**算，不按单道菜算：
 # 一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为 65%——那不是菜做得不对，
-# 是「一道菜只占餐盘四分之一」这个事实。把单菜当判据，45 道菜没有一道能过。
+# 是「一道菜只占餐盘四分之一」这个事实。把单菜当判据，几乎没有一道菜能过。
 #
 # 碳水下限对单餐取 40% 而不是全日的 50%：一餐的碳水几乎全来自主食那一格，
 # 主食占一餐热量四成时，单人一餐的碳水占比就在 40% 上下。全日口径仍是 50%~65%，
@@ -448,6 +451,13 @@ def day_budget(meals, fruit_kcal=None, morning=None):
     kcal = sum(m.get("kcal", 0) for m in meals) + bf["kcal"] + fruit_kcal
     protein = sum(m.get("proteinG", 0) for m in meals) + bf["proteinG"]
     veg = sum(m.get("vegG", 0) for m in meals)
+    # 早餐固定一枚蛋（BREAKFAST 里的 eggs），它已经占掉蛋类周额度 300~350 g
+    # 的七分之一。把它算进「今天已用的主料」，正餐再按钠升序挑时就不会又是蛋。
+    # 只记蛋：酸奶、坚果、燕麦是另外的额度，不受「同一主料一天不重复」约束。
+    # 已吃各餐的蛋白主料由 compose.totals() 写进 mainIds。
+    used_main = {"eggs"}
+    for m in meals:
+        used_main.update(m.get("mainIds") or [])
 
     def part(used, limit):
         return {
@@ -486,6 +496,7 @@ def day_budget(meals, fruit_kcal=None, morning=None):
         },
         "mealCount": len(meals),
         "mealsLeft": max(0, MEALS_PER_DAY - len(meals)),
+        "usedMainIds": sorted(used_main),
         "fruitKcal": round(fruit_kcal),
         "breakfastKcal": bf["kcal"],
         "breakfast": bf,

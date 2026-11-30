@@ -290,6 +290,9 @@ def compose_meal(payload: dict) -> dict:
         have or None,
         allow_semi,
         oil_cap_ml=oil_cap_ml,
+        # 早餐那枚蛋 + 今天已记各餐的主料都不再重复：指南蛋类 300~350 g/周，
+        # 早餐一天一枚已经用掉七分之一，正餐再选蛋就是一天 5 枚。
+        exclude_ids=budget["usedMainIds"],
     )
     if not dishes:
         # diagnose() 的原文是命令行口吻，把开关名换成界面上的说法
