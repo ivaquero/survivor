@@ -8,6 +8,9 @@
     PORT=3000 python server/main.py
 
 约束（发布沙箱要求）：监听 `PORT`、绑定 `0.0.0.0`、单端口供前端与接口。
+
+防护分两层，都在 `guard.py`：并发闸门 32 个槽、`/api/place` 每 IP 60 次/分钟。
+它们挡的是误用与轻量滥用，挡不住真正的 DDoS——那要在平台或反代上做。
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import mimetypes
 import os
 import pathlib
 import sys
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -27,6 +31,11 @@ WEB = ROOT / "web"
 sys.path.insert(0, str(HERE))
 
 import api  # scripts/ 已入 sys.path，必须在此导入
+import guard
+
+MAX_BODY = 64 * 1024  # 请求体上限；十个端点里最大的 body 也不到 1 KB
+PLACE_LIMIT = 60  # 每 IP 每分钟的定位请求数
+PLACE_WINDOW = 60.0
 
 # 路径 → (处理函数, 允许的方法)。函数统一收一个 dict：GET 取查询串，POST 取 JSON 体。
 ROUTES = {
@@ -43,18 +52,33 @@ ROUTES = {
 }
 
 
+def _client_ip(handler) -> str:
+    """反代后真实 IP 在 XFF 首段；直连时用它自己。取不到就归到同一个桶。"""
+    fwd = (handler.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    return fwd or handler.client_address[0]
+
+
 def _payload(handler) -> dict:
-    length = int(handler.headers.get("Content-Length") or 0)
-    if not length:
-        return {}
-    raw = handler.rfile.read(length)
+    raw = handler.headers.get("Content-Length") or "0"
     try:
-        body = json.loads(raw.decode("utf-8"))
+        length = int(raw)
+    except ValueError:
+        raise api.ApiError("Content-Length 不是整数")
+    if length <= 0:
+        return {}
+    if length > MAX_BODY:
+        # 体不读走，残留字节会被当成下一个请求，必须断连——否则 keep-alive
+        # 会把剩下的内容当请求行解析。
+        handler.close_connection = True
+        raise api.ApiError(f"请求体上限 {MAX_BODY // 1024} KB", 413)
+    body = handler.rfile.read(length)
+    try:
+        data = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise api.ApiError("请求体必须是 UTF-8 编码的 JSON")
-    if not isinstance(body, dict):
+    if not isinstance(data, dict):
         raise api.ApiError("请求体必须是 JSON 对象")
-    return body
+    return data
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,35 +86,42 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     # ---------------------------------------------------------------- 输出
-    def _body(self, status: int, body: bytes, ctype: str) -> None:
+    def _body(self, status: int, body: bytes, ctype: str, etag=None, extra=None) -> None:
         accepts = (self.headers.get("Accept-Encoding") or "").lower()
         gz = "gzip" in accepts and len(body) > 1024
-        if gz:
-            body = gzip.compress(body, 6)
+        payload = gzip.compress(body, 6) if gz else body
         self.send_response(status)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(payload)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        if etag:
+            self.send_header("ETag", etag)
         if gz:
             self.send_header("Content-Encoding", "gzip")
         if ctype.startswith("application/json"):
             self.send_header("Cache-Control", "no-store")
-        elif ctype.startswith("text/html"):
-            self.send_header("Cache-Control", "no-cache")
         else:
-            self.send_header("Cache-Control", "public, max-age=3600")
+            # 静态资源文件名不带 hash，只能协商缓存：发布后下一次请求就拿到新版，
+            # 没改动时回 304 不传实体。Vary 必须有，否则 gzip 与非 gzip 共享同一个
+            # 弱 ETag，中间层会缓存错编码。
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Vary", "Accept-Encoding")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        self.wfile.write(payload)
 
-    def _json(self, status: int, payload: dict) -> None:
+    def _json(self, status: int, payload: dict, extra=None) -> None:
         self._body(
             status,
             json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             "application/json; charset=utf-8",
+            extra=extra,
         )
 
-    def _fail(self, status: int, message: str) -> None:
-        self._json(status, {"ok": False, "error": message})
+    def _fail(self, status: int, message: str, retry: int | None = None) -> None:
+        extra = {"Retry-After": str(retry)} if retry else None
+        self._json(status, {"ok": False, "error": message}, extra=extra)
 
     # ---------------------------------------------------------------- 路由
     def do_GET(self) -> None:
@@ -100,6 +131,7 @@ class Handler(BaseHTTPRequestHandler):
         self._dispatch("POST")
 
     def _dispatch(self, method: str) -> None:
+        self._t0 = time.perf_counter()
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         route = ROUTES.get(path)
@@ -113,6 +145,9 @@ class Handler(BaseHTTPRequestHandler):
         fn, allow = route
         if allow != method:
             return self._fail(405, f"{path} 只接受 {allow}")
+        # 定位要出网，是唯一「一次请求换两次外部调用」的端点，单独计数
+        if path == "/api/place" and not guard.allow(_client_ip(self), PLACE_LIMIT, PLACE_WINDOW):
+            return self._fail(503, "定位请求太频繁，请一分钟后再试", retry=30)
         if method == "GET":
             params = {k: v[-1] for k, v in urllib.parse.parse_qs(parsed.query).items()}
         else:
@@ -120,7 +155,12 @@ class Handler(BaseHTTPRequestHandler):
                 params = _payload(self)
             except api.ApiError as e:
                 return self._fail(e.status, e.message)
-        self._run(fn, params)
+        if not guard.acquire():
+            return self._fail(503, "服务正忙，请稍后重试", retry=5)
+        try:
+            self._run(fn, params)
+        finally:
+            guard.release()
 
     def _run(self, fn, params: dict) -> None:
         try:
@@ -142,16 +182,28 @@ class Handler(BaseHTTPRequestHandler):
         target = (WEB / path.lstrip("/")).resolve()
         if not target.is_relative_to(WEB.resolve()) or not target.is_file():
             return self._fail(404, "没有这个文件")
+        st = target.stat()
+        # 弱 ETag：同一份原字节在 gzip 与非 gzip 下实体不同，强 ETag 会与 Vary 打架
+        etag = f'W/"{st.st_mtime_ns:x}-{st.st_size:x}"'
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Vary", "Accept-Encoding")
+            self.end_headers()
+            return
         ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in (
             "application/javascript",
             "application/json",
         ):
             ctype += "; charset=utf-8"
-        self._body(200, target.read_bytes(), ctype)
+        self._body(200, target.read_bytes(), ctype, etag=etag)
 
     def log_message(self, fmt: str, *args) -> None:
-        sys.stderr.write(f"{self.address_string()} {fmt % args}\n")
+        t0 = getattr(self, "_t0", None)
+        ms = (time.perf_counter() - t0) * 1000 if t0 else 0.0
+        sys.stderr.write(f"{self.address_string()} {fmt % args} {ms:.0f}ms\n")
 
 
 def main() -> None:

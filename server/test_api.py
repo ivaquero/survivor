@@ -1,0 +1,176 @@
+"""HTTP 层门禁：真起一个服务，发真请求。
+
+    uv run python server/test_api.py     # 或 pnpm test
+
+只测「路由 + 参数 + 错误翻译 + 静态缓存」，不测算法——数字的正确性归
+`selfcheck.py`，两边不重复。端口取 0 由系统分配，不占 8000，也不会和 dev 撞。
+"""
+
+from __future__ import annotations
+
+import json
+import socket
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import main
+
+
+class Api(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), main.Handler)
+        cls.port = cls.httpd.server_address[1]
+        cls.base = f"http://127.0.0.1:{cls.port}"
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        # 访问日志在这里只是噪音（限流用例会打 60 条），跑完恢复
+        cls._log = main.Handler.log_message
+        main.Handler.log_message = lambda *a, **k: None
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        main.Handler.log_message = cls._log
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.thread.join(timeout=5)
+
+    # ---------------------------------------------------------------- 辅助
+    def call(self, path: str, body=None, headers=None):
+        """返回 (状态码, 首部, 原始响应体)。4xx/5xx 不抛异常——状态码本身是被测对象。"""
+        data, hdrs = None, dict(headers or {})
+        if body is not None:
+            data = body if isinstance(body, bytes) else json.dumps(body).encode()
+            hdrs.setdefault("Content-Type", "application/json")
+        req = urllib.request.Request(self.base + path, data=data, headers=hdrs)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, r.headers, r.read()
+        except urllib.error.HTTPError as e:
+            try:
+                return e.code, e.headers, e.read()
+            finally:
+                e.close()
+
+    def json_of(self, path: str, body=None):
+        status, _, raw = self.call(path, body)
+        return status, json.loads(raw)
+
+    def raw_status(self, request_line: str) -> str:
+        """发原始请求行：urllib 会把 `../` 规范化掉，测不到路径穿越。"""
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as s:
+            s.sendall(request_line.encode() + b"\r\nHost: test\r\nConnection: close\r\n\r\n")
+            buf = b""
+            while b"\r\n" not in buf:
+                chunk = s.recv(4096)
+                if not chunk:
+                    break
+                buf += chunk
+        return buf.split(b"\r\n")[0].decode()
+
+    # ---------------------------------------------------------------- 正常路径
+    def test_01_health(self) -> None:
+        status, data = self.json_of("/api/health")
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertGreater(data["recipes"], 0)
+
+    def test_02_catalog(self) -> None:
+        status, data = self.json_of("/api/catalog")
+        self.assertEqual(status, 200)
+        for key in ("ingredients", "recipes", "standards", "channels"):
+            self.assertIn(key, data)
+
+    def test_03_reference(self) -> None:
+        status, data = self.json_of("/api/reference")
+        self.assertEqual(status, 200)
+        self.assertTrue(data["sodiumRank"])
+
+    def test_04_convert(self) -> None:
+        status, data = self.json_of("/api/convert?saltG=5")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["sodiumMg"], 2000)  # 盐 5 g ≈ 钠 2000 mg
+
+    def test_05_compose(self) -> None:
+        status, data = self.json_of("/api/compose", {"proteinMin": 40})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"], data.get("reason"))
+        self.assertTrue(data["dishes"])
+
+    def test_06_basket(self) -> None:
+        status, data = self.json_of("/api/basket", {})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+
+    def test_07_shelf(self) -> None:
+        for path in ("/api/shelf-week", "/api/shelf-split"):
+            status, data = self.json_of(path, {})
+            self.assertEqual(status, 200, path)
+            self.assertTrue(data["ok"], path)
+
+    def test_08_fruit(self) -> None:
+        status, data = self.json_of("/api/fruit?month=7&days=7")
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+
+    # ---------------------------------------------------------------- 错误路径
+    def test_09_unknown_endpoint(self) -> None:
+        status, data = self.json_of("/api/nope")
+        self.assertEqual(status, 404)
+        self.assertFalse(data["ok"])
+
+    def test_10_method_mismatch(self) -> None:
+        self.assertEqual(self.call("/api/compose")[0], 405, "GET 打 POST 端点")
+        self.assertEqual(self.call("/api/catalog", {})[0], 405, "POST 打 GET 端点")
+        self.assertEqual(self.call("/app.css", b"{}")[0], 405, "POST 打静态资源")
+
+    def test_11_place_needs_coords(self) -> None:
+        status, data = self.json_of("/api/place")
+        self.assertEqual(status, 400)
+        self.assertIn("lat", data["error"])
+
+    def test_12_bad_json(self) -> None:
+        status, data = self.json_of("/api/compose", b"{not json")
+        self.assertEqual(status, 400)
+        self.assertFalse(data["ok"])
+
+    def test_13_body_too_large(self) -> None:
+        status, _, _ = self.call("/api/compose", b"{" + b"a" * (main.MAX_BODY + 10) + b"}")
+        self.assertEqual(status, 413)
+
+    def test_14_traversal(self) -> None:
+        self.assertIn("404", self.raw_status("GET /../meal-planner/data/plan.json HTTP/1.1"))
+        self.assertIn("404", self.raw_status("GET /..\\..\\meal-planner\\data\\plan.json HTTP/1.1"))
+
+    # ---------------------------------------------------------------- 静态资源
+    def test_15_static_etag(self) -> None:
+        status, headers, _ = self.call("/app.css")
+        self.assertEqual(status, 200)
+        self.assertIn("no-cache", headers["Cache-Control"])
+        etag = headers["ETag"]
+        self.assertTrue(etag)
+        again = self.call("/app.css", headers={"If-None-Match": etag})
+        self.assertEqual(again[0], 304)
+        self.assertEqual(again[2], b"")
+
+    def test_16_index(self) -> None:
+        status, headers, body = self.call("/")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["Content-Type"])
+        self.assertIn(b"<html", body)
+
+    def test_17_place_rate_limit(self) -> None:
+        main.guard._HITS.clear()  # 前一条用例也打过 place，先清窗
+        last = None
+        for _ in range(main.PLACE_LIMIT):
+            self.assertEqual(self.call("/api/place")[0], 400, "限内应过闸门，卡在参数校验")
+        last = self.call("/api/place")
+        self.assertEqual(last[0], 503)
+        self.assertIn("Retry-After", last[1])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

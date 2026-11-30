@@ -110,7 +110,9 @@ function locality(ctx) {
     <div class="loc-top">
       <span class="loc-pin" aria-hidden="true">◉</span>
       <div class="loc-where">${where}</div>
-      <span class="loc-temp">${Math.round(L.tempC)} ℃<small>${esc(L.codeLabel)}</small></span>
+      <span class="loc-temp">${
+        L.tempC == null ? "—" : `${Math.round(L.tempC)} ℃`
+      }<small>${esc(L.codeLabel)}</small></span>
     </div>
 
     <div class="loc-reason">

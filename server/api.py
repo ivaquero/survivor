@@ -24,7 +24,7 @@ if str(SCRIPTS) not in sys.path:
 
 import compose as meal
 import fruit as fruit_mod
-import place as place_mod
+import geo
 import price as price_mod
 import query as query_mod
 import rules
@@ -96,6 +96,16 @@ def _items(raw: Any, kind: str, label: str) -> list[str]:
     except query_mod.UsageError as e:
         head = str(e).split("。")[0]
         raise ApiError(f"{label}没对上：{head}。输入框带候选，从里面挑一个。")
+
+
+def _truthy(val: Any, default: bool = False) -> bool:
+    """查询串里的布尔：`?refresh=0` 必须真的是「不刷新」。
+
+    直接用 `bool()` 会把字符串 `"0"` 读成真，语义正好反过来。
+    """
+    if val is None:
+        return default
+    return str(val).strip().lower() not in ("", "0", "false", "no", "off")
 
 
 def _weather(val: Any):
@@ -326,8 +336,8 @@ def place(params: dict) -> dict:
     if lat is None or lon is None:
         raise ApiError("需要 lat 与 lon 两个坐标")
     try:
-        r = place_mod.resolve(lat, lon, refresh=bool(params.get("refresh")))
-    except place_mod.PlaceError as e:
+        r = geo.resolve(lat, lon, refresh=_truthy(params.get("refresh")))
+    except geo.PlaceError as e:
         raise ApiError(f"定位或天气服务不可用：{e}", 502)
 
     m = query_mod.load("market.json")
@@ -451,7 +461,7 @@ def convert(params: dict) -> dict:
         out["kcal"] = round(rules.kj_to_kcal(kj))
     c = _num(params.get("celsius"), None, "温度（℃）", 0, 400)
     if c is not None:
-        fan = str(params.get("fan", "true")).lower() not in ("false", "0", "no")
+        fan = _truthy(params.get("fan"), True)
         out["celsius"] = c
         out["fan"] = fan
         out["fanC"] = rules.oven_setting(c, fan=True)

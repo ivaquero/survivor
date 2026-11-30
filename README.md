@@ -8,14 +8,12 @@
 ## 跑起来
 
 ```bash
-uv sync                        # 建 .venv（运行时零依赖，只是把解释器钉到 3.12）
-pnpm install                   # 只装 eslint；格式化器用系统的 oxfmt
-pnpm dev                       # = uv run server/main.py
+uv sync                        # 建 .venv（运行时零依赖，只是把解释器钉到 3.14）
+pnpm dev                       # = uv run server/main.py；前端无依赖，不必 install
 PORT=8123 uv run server/main.py
 ```
 
-打开 `http://localhost:8000`。标准库 `http.server` 直接起，没有安装依赖这一步；
-`requirements.txt` 由 `uv export` 生成，目前是空表。
+打开 `http://localhost:8000`。标准库 `http.server` 直接起，没有安装依赖这一步。
 
 ## 工具链
 
@@ -25,29 +23,38 @@ PORT=8123 uv run server/main.py
 | :--- | :--- | :--- | :--- |
 | 后端 | **uv** | `pyproject.toml` / `uv.lock` / `.python-version` | 建虚拟环境、锁 Python 版本、`uv run` 启动 |
 | 后端 | ruff（系统装） | `pyproject.toml` 的 `[tool.ruff]` | 静态检查，不进项目依赖 |
-| 前端 | **pnpm** | `package.json` / `pnpm-lock.yaml` | 只装 eslint，前端仍无构建 |
-| 前端 | oxfmt（系统装） | `.oxfmtrc.json` / `.oxfmtignore` | 格式化，Rust 实现，不进 node_modules |
+| 前端 | **pnpm** | `package.json` / `pnpm-lock.yaml` | 任务入口（`dev/lint/fmt/check`），不装第三方依赖 |
+| 前端 | oxlint（系统装） | `.oxlintrc.json` | 静态检查，Rust 实现 |
+| 前端 | oxfmt（系统装） | `.oxfmtrc.json` / `.oxfmtignore` | 格式化，Rust 实现 |
 
-`.python-version` 钉 3.12 而不是本机的 3.14：代码下界是 3.11（`is_relative_to`、`X | None`），
-钉在 3.12 能让本地与常见托管镜像的差异小一点，同时不必为了跑起来去下一个新解释器。
+`.python-version` 钉 3.14，与 `requires-python = ">=3.14"`、ruff 的 `target-version = "py314"`
+三处一致。发布沙箱只用 `python server/main.py`、不装依赖，所以线上的实际下界比这低
+（`datetime.UTC` 要 3.11，`Path.is_relative_to` 要 3.9）；本地统一在 3.14 上跑，避免出现
+「本机能跑、线上不行」这种只有发布时才暴露的差异。
 
 前端脚本：
 
 ```bash
-pnpm lint      # eslint：未定义名、未用变量、重复键、不可达代码
+pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代码
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
+pnpm test      # HTTP 层门禁：真起服务打 17 条断言
+pnpm verify    # selfcheck 七段 + ruff + pnpm check + pnpm test，发布前跑这个
 ```
 
 **没有构建步骤是刻意的。** 四屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
 省掉反向代理的 `allowedHosts` 问题、上传体积保持在一百多 KB。代价是失去编译期检查，
-所以用 eslint 补上——它只查正确性，不管风格，风格归 oxfmt。
+所以用 oxlint 补上——它只查正确性，不管风格，风格归 oxfmt。
 
-格式化器用系统的 `oxfmt`（`scoop install oxfmt`）而不是 prettier：一个 Rust 二进制
-跑 8 个文件 8 ms，既不必进 `node_modules`，也不必为它维护版本。配置口径与 prettier
-一致（100 列、双引号、分号、`trailingComma: es5`），现有代码在两者下产出相同——
-换过去没有产生任何新 diff。`web/app.css` 与 `index.html` 写进 `.oxfmtignore`，
-紧凑的单行规则是刻意的写法。
+检查和格式化都用 oxc 的 Rust 二进制（`scoop install oxlint oxfmt`），不进
+`node_modules`，也不为它们维护版本：`node_modules` 因此是空的，`pnpm install`
+可以直接跳过。8 个文件，oxlint 10 ms、oxfmt 7 ms。
+
+两处迁移细节值得记：oxlint 默认只开 `correctness`，`no-undef` 因为面向 TypeScript
+而默认关闭，纯 JS 项目必须在 `.oxlintrc.json` 里显式打开并配 `env.browser`；oxfmt 的
+配置口径与 prettier 一致（100 列、双引号、分号、`trailingComma: es5`），现有代码在两者
+下产出相同，换过去没有产生任何新 diff。`web/app.css` 与 `index.html` 写进
+`.oxfmtignore`，紧凑的单行规则是刻意的写法。
 
 ## 结构
 
@@ -55,9 +62,9 @@ pnpm check     # lint + 格式检查，提交前跑这个
 survivor/
 ├── pyproject.toml         # uv：Python 版本、零依赖声明、ruff 配置
 ├── uv.lock
-├── package.json           # pnpm：只装 eslint，无构建
+├── package.json           # pnpm：任务入口，无第三方依赖
 ├── pnpm-lock.yaml
-├── eslint.config.js       # 扁平配置，只查正确性
+├── .oxlintrc.json         # 规则：correctness + no-undef / no-var
 ├── .oxfmtrc.json          # 格式化口径（与 prettier 一致）
 ├── .oxfmtignore           # 排除 css / html / md
 ├── meal-planner/          # 规则 + 数据 + 命令行脚本（唯一真源）
@@ -65,10 +72,12 @@ survivor/
 │   ├── data/              # 7 份 JSON，全部由 scripts/gen.py 生成
 │   ├── scripts/           # 排餐、报价、保鲜、自检
 │   └── references/        # 技能文档
-├── server/                # 后端：三件事各一个文件
-│   ├── main.py            # 入口：路由表 + 静态资源，单端口
+├── server/                # 后端：四件事各一个文件
+│   ├── main.py            # 入口：路由表 + 静态资源（ETag / gzip）+ 单端口
 │   ├── api.py             # 端点：参数校验、异常翻译、字段裁剪
-│   └── place.py           # 坐标 → 城市 / 月份 / 天气事件 / 价格档（外部两个免费接口）
+│   ├── geo.py             # 坐标 → 城市 / 月份 / 天气事件 / 价格档（外部两个免费接口）
+│   ├── guard.py           # 并发闸门与按 IP 计数：防误用，不是安全边界
+│   └── test_api.py        # HTTP 层门禁：真起服务，17 条断言
 └── web/                   # 前端：原生 ES modules，无构建
     ├── index.html
     ├── app.css
@@ -82,8 +91,9 @@ survivor/
 ```
 
 每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；换 FastAPI 只改 `main.py`
-的路由表。`server/` 与 `web/` 的模块名不重复：一个叫 `place.py`（反查地点），
-一个叫 `coords.js`（取坐标），避免同名不同义。
+的路由表。`server/` 下的模块名刻意不与 `meal-planner/scripts/` 重名：两个目录同时在
+`sys.path` 上，同名会让 import 静默指向另一边，所以地理折算叫 `geo.py`——`place.py`
+这个名字留着，等哪天 `scripts/` 下也出现同名模块，就成了「改了不生效」的坑。
 
 ## 三条硬约束
 
@@ -97,7 +107,7 @@ survivor/
 ## 定位与天气：为什么在服务端
 
 浏览器只提供坐标（`navigator.geolocation`，被拒就退回 `ipwho.is` 的 IP 粗定位）。
-往后三件事全在 `server/place.py` 做，前端只显示结果：
+往后三件事全在 `server/geo.py` 做，前端只显示结果：
 
 1. 坐标 → 城市：BigDataCloud 反向地理编码（`localityLanguage=zh-Hans`，用 `zh` 会返回繁体）。
 2. 坐标 → 未来三天预报：Open-Meteo（`wind_speed_unit=ms`，默认 km/h 会把 8 级风读成台风）。
@@ -131,12 +141,23 @@ Python；零依赖所以不必先装任何东西）。服务监听 `PORT`、绑�
 单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
+发布前跑 `pnpm verify`（自检七段 + ruff + 前端 lint/格式 + HTTP 门禁）。
+
+静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
+未改动时回 304、不传实体。文件名不带 hash 也不用改构建。
+
+进程内有两层防护：并发闸门 32 个槽（拿不到槽 1 秒后回 503），`/api/place`
+每 IP 每分钟 60 次（超出回 503 + `Retry-After`）。它们挡的是误用与轻量滥用；
+连接级限速与真正的 DDoS 不归它管——线程在 accept 之后就已经创建了，
+那类防护只能放在平台或反向代理上。
+
 ## 边界
 
 - 不做登录：团队共用一条链接，各人各存自己的条件。
 - 不接实时菜价：价格按「系数 × 季节 × 天气」推，菜价靠 `market.json` 回填。
 - 天气只取「事件类型」，不取逐时数据：采购要的是「这几天叶菜贵不贵」。
 - 坐标不落库：只用来查天气，服务端内存缓存 30 分钟后自然过期。
+- 不做 DDoS 防护：只有进程内的并发闸门与计数，挡不住连接层的洪泛。
 - 不生成菜谱：库里有 45 道菜，没有就说没有，不按印象编。
 - 没有周计划/练习集：九周课程是技能里的教学内容，不是产品功能；采购只按
   「每周固定周转 ∪ 自选菜」算。

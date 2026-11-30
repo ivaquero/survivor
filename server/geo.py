@@ -186,6 +186,11 @@ def forecast(lat: float, lon: float) -> dict:
     }
 
 
+def _deg(v: float | None) -> str:
+    """温度措辞：缺值（个别格点返回 null）不参与判据，也不能在 f-string 里炸掉。"""
+    return f"{v:.0f} ℃" if v is not None else "—"
+
+
 def classify(fc: dict) -> dict:
     """预报 → 三种天气事件之一，附一句为什么。
 
@@ -197,8 +202,9 @@ def classify(fc: dict) -> dict:
     codes = [d["code"] for d in days] + ([cur["code"]] if cur["code"] is not None else [])
     heaviest = max(days, key=lambda d: d["precip"] or 0)
     gust = cur["gustMs"] or 0
-    tmin = min(d["tmin"] for d in days)
-    cold_day = min(days, key=lambda d: d["tmin"])
+    # 逐日极值可能缺项；缺项的那天不进温度判据，其余照样判
+    temps = [d for d in days if d["tmin"] is not None and d["tmax"] is not None]
+    tmin = min((d["tmin"] for d in temps), default=None)
     hot = [d for d in days[:HEAT_DAYS] if (d["tmax"] or -99) >= HEAT_C]
 
     if (heaviest["precip"] or 0) >= RAIN_MM:
@@ -210,7 +216,8 @@ def classify(fc: dict) -> dict:
         return {"kind": "rainstorm", "reason": f"当前阵风 {gust:.0f} m/s，按台风外围计"}
     if STORM_CODES & {c for c in codes if c is not None}:
         return {"kind": "rainstorm", "reason": "预报有雷暴或大暴雨，按暴雨计"}
-    if tmin <= COLD_C:
+    if tmin is not None and tmin <= COLD_C:
+        cold_day = min(temps, key=lambda d: d["tmin"])
         return {"kind": "coldwave", "reason": f"{cold_day['date']} 最低 {tmin:.0f} ℃，按寒潮计"}
     if SNOW_CODES & {c for c in codes if c is not None}:
         return {"kind": "coldwave", "reason": "预报有降雪，按寒潮计"}
@@ -220,11 +227,12 @@ def classify(fc: dict) -> dict:
             "kind": "heat",
             "reason": f"连续 {HEAT_DAYS} 天 ≥ {HEAT_C:.0f} ℃（最高 {peak:.0f} ℃）",
         }
+    tmax = max((d["tmax"] for d in temps), default=None)
     return {
         "kind": "none",
         "reason": (
-            f"三天最高 {max(d['tmax'] for d in days):.0f} ℃、"
-            f"最低 {tmin:.0f} ℃、降水最多 {heaviest['precip'] or 0:.0f} mm，都没到门槛"
+            f"三天最高 {_deg(tmax)}、最低 {_deg(tmin)}、"
+            f"降水最多 {heaviest['precip'] or 0:.0f} mm，都没到门槛"
         ),
     }
 

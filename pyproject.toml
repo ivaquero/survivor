@@ -1,18 +1,72 @@
 [project]
 name = "survivor"
 version = "0.1.0"
-description = "一人食排餐：约束前置、数字到克的组餐、采购与保鲜工具"
+description = "一人食排餐"
 readme = "README.md"
-requires-python = ">=3.11"
-# 运行时零第三方依赖：服务端只用标准库，规则层只用 data/ 里的 JSON。
-# 加依赖前先问一句「标准库真做不了吗」，这个项目至今的答案是「能」。
+requires-python = ">=3.14"
 dependencies = []
 
-[tool.uv]
-# 虚拟项目：不作为包安装，`uv run server/main.py` 直接跑源码，
-# 省掉 build backend，也就省掉一次联网装 hatchling。
-package = false
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
 
 [tool.ruff]
+fix = true
+fix-only = true
 line-length = 100
-target-version = "py312"
+target-version = "py314"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = [
+  "DTZ",
+  "E",
+  "F",
+  "I",
+  "ISC",
+  "NPY",
+  "PERF",
+  "RUF",
+  "S",
+  "SIM",
+  "TID",
+  "UP",
+  "W",
+]
+fixable = ["ALL"]
+ignore = [
+  "RUF001",
+  "RUF002",
+  "RUF003",
+  "E501",
+  "S101",
+  "S310",
+  "S603",
+]
+unfixable = []
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.isort]
+case-sensitive = true
+combine-as-imports = true
+force-wrap-aliases = true
+
+[tool.ruff.lint.per-file-ignores]
+# 两个文件先把 server/ 与 scripts/ 注入 sys.path 再 import，E402 是这条设计的必然结果
+"server/main.py" = ["E402", "S104"]  # S104：发布沙箱要求绑 0.0.0.0
+"server/api.py" = ["E402"]
+
+[tool.setuptools]
+packages = []
+
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
+
+[tool.uv]
+package = false
