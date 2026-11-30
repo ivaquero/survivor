@@ -368,18 +368,22 @@ def fruit_daily_kcal():
     水果不参与菜谱营养核算（`fruit.json` 的 `_notes` 明写），但它是当天真吃下去的。
     日账里不记这一项，等于每天少算约 130 kcal——对一个管体重的工具，这是漏账。
     """
-    global _FRUIT_KCAL
-    if _FRUIT_KCAL is None:
+    global _FRUIT_KCAL, _FRUIT_STAMP
+    stamp = data_stamp("fruit.json")
+    if _FRUIT_KCAL is None or stamp != _FRUIT_STAMP:
         d = _load("fruit.json")
         grams = sum(d["dailyBasisG"]) / 2
         vals = [v["kcalPer100g"] for v in d["varieties"] if v.get("kcalPer100g")]
         _FRUIT_KCAL = round(grams * (sum(vals) / len(vals)) / 100) if vals else 0
+        _FRUIT_STAMP = stamp
     return _FRUIT_KCAL
 
 
 _FRUIT_KCAL: int | None = None
+_FRUIT_STAMP: tuple[int, int] | None = None
 
 _BREAKFAST: dict | None = None
+_BREAKFAST_STAMP: tuple[int, int] | None = None
 
 
 def breakfast():
@@ -389,8 +393,9 @@ def breakfast():
     这一餐买得到（`weeklyBaseline` 里有），以前却只进采购、不进核算：日账因此
     少掉约 470 kcal 与 150 mg 钠，「今天还剩」从第一餐起就是虚的。
     """
-    global _BREAKFAST
-    if _BREAKFAST is None:
+    global _BREAKFAST, _BREAKFAST_STAMP
+    stamp = data_stamp("ingredients.json")
+    if _BREAKFAST is None or stamp != _BREAKFAST_STAMP:
         nut = {i["id"]: i["nutrition"] for i in _load("ingredients.json")["items"]}
         rows: list[dict] = []
         k = p = f = c = na = 0.0
@@ -418,6 +423,7 @@ def breakfast():
             "carbG": round(c, 1),
             "sodiumMg": round(na),
         }
+        _BREAKFAST_STAMP = stamp
     return _BREAKFAST
 
 
@@ -604,6 +610,16 @@ def oven_table():
 # ---------------------------------------------------------------- 需要原始数据的统计
 def _load(name):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def data_stamp(name):
+    """数据文件的轻量指纹（mtime_ns + size），给派生缓存判失效用。
+
+    README 承诺「改 data/ 后刷新即生效」。进程内缓存不能比文件还长寿——
+    早餐、水果热量与食材分类都按这个指纹重算，不动文件就还是一次 stat。
+    """
+    st = (DATA / name).stat()
+    return (st.st_mtime_ns, st.st_size)
 
 
 def sodium_rank():

@@ -105,6 +105,14 @@ class Api(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"], data.get("reason"))
         self.assertTrue(data["dishes"])
+        # 角色来自菜自身而非数组位置：位置一变就错标，这条断言按 id 回查菜谱
+        role_of = {r["id"]: r["role"] for r in self.json_of("/api/catalog")[1]["recipes"]}
+        for d in data["dishes"]:
+            src = role_of[d["id"]]
+            if src in ("main", "staple"):
+                self.assertEqual(d["role"], "蛋白" if src == "main" else "主食", d)
+            else:
+                self.assertIn(d["role"], ("生菜", "熟菜"), d)
 
         # 契约：一餐必须带得动「今天」这一层。判据按天定，
         # 只返回一餐的绝对值，界面就没法回答「还剩多少」。
@@ -275,6 +283,21 @@ class Api(unittest.TestCase):
         last = self.call("/api/place")
         self.assertEqual(last[0], 503)
         self.assertIn("Retry-After", last[1])
+
+    def test_18_nonfinite_params(self) -> None:
+        """NaN/Inf 不得绕过判据，也不得写出浏览器解析不了的 JSON。"""
+        for raw in ("nan", "inf", "-inf"):
+            status, data = self.json_of("/api/compose", {"proteinMin": raw})
+            self.assertEqual(status, 400, raw)
+            self.assertFalse(data["ok"], raw)
+        # body 里的 JSON 字面量走同一条校验：Python 的 json.loads 默认收 NaN
+        status, data = self.json_of("/api/compose", {"proteinMin": float("nan")})
+        self.assertEqual(status, 400)
+        # int(float("inf")) 抛 OverflowError，原来会漏成 500
+        status, data = self.json_of("/api/compose", {"minutes": float("inf")})
+        self.assertEqual(status, 400)
+        status, data = self.json_of("/api/convert?saltG=nan")
+        self.assertEqual(status, 400)
 
 
 if __name__ == "__main__":

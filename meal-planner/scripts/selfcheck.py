@@ -135,12 +135,12 @@ def check_ids():
 
     # 薯类是主食，不是蔬菜：烤蔬菜盘 355 g 里 200 g 土豆，若全算蔬菜，
     # 「两格蔬菜达标」里近一半是淀粉，主食格还另有米——碳水两头进账。
-    overlap = compose.STARCH_IDS & compose.VEG_IDS
+    overlap = compose.STARCH_IDS & compose.veg_ids()
     if overlap:
         errs.append(f"薯类 {'、'.join(sorted(overlap))} 同时算在蔬菜与淀粉里——碳水会两头进账")
     tray = next((r for r in recipes["items"] if r["id"] == "roast-veg-tray"), None)
     if tray:
-        veg_in = sum(g["g"] for g in tray["ingredients"] if g["id"] in compose.VEG_IDS)
+        veg_in = sum(g["g"] for g in tray["ingredients"] if g["id"] in compose.veg_ids())
         starch_in = sum(g["g"] for g in tray["ingredients"] if g["id"] in compose.STARCH_IDS)
         got = compose.totals([tray])
         if got["vegG"] != veg_in or got["starchG"] != starch_in:
@@ -468,7 +468,7 @@ def check_energy():
             for r in protein_pool
             if group_of[r["id"]] == g
             for it in r["ingredients"]
-            if it["id"] in compose.PROTEIN_IDS
+            if it["id"] in compose.protein_ids()
         }
         # 共享主料（鸡蛋既在 egg 组、也在 red-meat 的肉末蒸蛋里）不能被排除，
         # 否则目标组自己的菜也一起被赶出池子。
@@ -477,7 +477,7 @@ def check_energy():
             for r in protein_pool
             if group_of[r["id"]] != g
             for it in r["ingredients"]
-            if it["id"] in compose.PROTEIN_IDS and it["id"] not in target_ids
+            if it["id"] in compose.protein_ids() and it["id"] not in target_ids
         }
         d, _, _ = compose.compose(
             rules.meal_kcal_target(),

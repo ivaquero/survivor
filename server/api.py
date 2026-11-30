@@ -4,8 +4,9 @@
 字段裁剪。**不要在这里加算法**——要改判据改 `scripts/`，改完跑 `selfcheck.py`。
 
 一处刻意的重复：`compose` 的餐盘角色标注（蛋白 / 生菜 / 熟菜 / 主食）与酱汁选择
-在 `scripts/compose.py` 的 `render()` 里是打印格式，这里重新拼成结构化字段，
-判定仍调用 `compose.is_raw()` 与 `compose.pick_sauce()`，不另立规则。
+在 `scripts/compose.py` 的 `render()` 里是打印格式，这里重新拼成结构化字段。
+角色从菜自身的 `role` 取，不靠它在结果数组里的下标；生/熟判定仍调用
+`compose.is_raw()`，酱汁仍调用 `compose.pick_sauce()`，不另立规则。
 
 每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；`main.py` 只负责把查询串
 或 JSON 体塞进去。没有返回体的辅助函数以下划线开头。
@@ -13,6 +14,7 @@
 
 from __future__ import annotations
 
+import math
 import pathlib
 import sys
 from typing import Any
@@ -48,9 +50,13 @@ class ApiError(Exception):
 def _int(val: Any, default=None, name="参数", lo=None, hi=None):
     if val is None or val == "":
         return default
+    # JSON 允许 NaN / Infinity 字面量（Python 的 json.loads 会收），而
+    # int(float("inf")) 抛的是 OverflowError——不拦就漏成 500。
+    if isinstance(val, float) and not math.isfinite(val):
+        raise ApiError(f"{name} 必须是有限整数，收到 {val!r}")
     try:
         n = int(val)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ApiError(f"{name} 必须是整数，收到 {val!r}")
     if lo is not None and n < lo:
         raise ApiError(f"{name} 不能小于 {lo}，收到 {n}")
@@ -66,6 +72,10 @@ def _num(val: Any, default=None, name="参数", lo=None, hi=None):
         n = float(val)
     except (TypeError, ValueError):
         raise ApiError(f"{name} 必须是数字，收到 {val!r}")
+    # NaN 与任何数比较都为 False，lo/hi 夹不住它：蛋白下限一旦是 nan，
+    # 判据被静默绕过，json.dumps 还会写出浏览器不认的 NaN token。
+    if not math.isfinite(n):
+        raise ApiError(f"{name} 必须是有限数字，收到 {val!r}")
     if lo is not None and n < lo:
         raise ApiError(f"{name} 不能小于 {lo}，收到 {n}")
     if hi is not None and n > hi:
@@ -184,19 +194,22 @@ def catalog(_params: dict | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- 组一餐
+def _plate_role(r):
+    """餐盘角色从菜自身的 role 取——数组多一格、换一格都不会静默错标。"""
+    if r["role"] == "main":
+        return "蛋白"
+    if r["role"] == "staple":
+        return "主食"
+    return "生菜" if meal.is_raw(r) else "熟菜"
+
+
 def _plate_rows(dishes: list[dict]) -> list[dict]:
     rows = []
-    for i, r in enumerate(dishes):
+    for r in dishes:
         n = r["nutrition"]
-        if i == 0:
-            role = "蛋白"
-        elif i == 3:
-            role = "主食"
-        else:
-            role = "生菜" if meal.is_raw(r) else "熟菜"
         rows.append(
             {
-                "role": role,
+                "role": _plate_role(r),
                 "id": r["id"],
                 "name": r["name"],
                 "qty": "、".join(x["qty"] for x in r["ingredients"][:2]),
@@ -272,7 +285,7 @@ def _semi_blocked() -> list[dict]:
 def compose_meal(payload: dict) -> dict:
     allow_semi = bool(payload.get("allowSemi"))
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
-    minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
+    minutes = _int(payload.get("minutes"), 25, "最长用时", 1, 240)
     kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
     have = _items(payload.get("have"), "item", "冰箱食材")
 

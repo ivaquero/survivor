@@ -30,7 +30,7 @@ function formCard(ctx) {
     <div class="field">
       <div class="field-head">
         <label for="kcal">目标热量</label>
-        <span class="hint">留空则按菜库中位组合推导</span>
+        <span class="hint">留空则按日额度倒推（约 701 kcal）</span>
       </div>
       <input id="kcal" type="number" inputmode="numeric" min="100" max="3000" step="10"
         placeholder="自动" value="${esc(state.kcal)}" data-bind="kcal" />
@@ -178,12 +178,12 @@ function weekCard(week) {
   const eggNote =
     e.mealG > 0
       ? `正餐另有 ${e.mealG} g 蛋，一周 ${e.usedG} g 已超 ${e.limitG} g 上限。`
-      : `蛋的 ${e.approxCount} 枚全来自每日早餐：一周 ${e.usedG} g 正好用满 ${e.limitG} g 上限，正餐因此不排蛋。`;
+      : `蛋的 ${e.approxCount} 枚按完整一周的每日早餐计（7 × 50 g），一周 ${e.usedG} g 用满 ${e.limitG} g 上限，正餐因此不排蛋；与记录了几天无关。`;
   return `
   <div class="week">
     <div class="row-between">
       <b>这一周</b>
-      <span class="hint">最近 ${week.daysRecorded} 天有记录 · 按指南周额度</span>
+      <span class="hint">最近 ${week.daysRecorded} 天有记录 · 蛋按完整一周基线计</span>
     </div>
     <div class="week-grid">
       <div><span>蛋</span><b>${e.approxCount} 枚</b><small>早餐 ${e.breakfastG} g + 正餐 ${e.mealG} g / ${e.limitG} g</small></div>
@@ -208,7 +208,7 @@ function resultCard(ctx) {
   }
 
   if (!r) {
-    return `<section class="card"><h2>这一餐</h2><p class="sub">点「组一餐」，会先按单菜钠、蛋白、用时三个硬条件筛，再挑热量最接近的。</p><div class="empty">还没有结果</div></section>`;
+    return `<section class="card"><h2>这一餐</h2><p class="sub">点「组一餐」，会按单餐钠、蛋白下限与用时筛选，再挑热量最接近目标的。</p><div class="empty">还没有结果</div></section>`;
   }
 
   if (r.ok === false) {

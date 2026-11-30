@@ -67,9 +67,12 @@ def _payload(handler) -> dict:
     if length <= 0:
         return {}
     if length > MAX_BODY:
-        # 体不读走，残留字节会被当成下一个请求，必须断连——否则 keep-alive
-        # 会把剩下的内容当请求行解析。
-        handler.close_connection = True
+        # 先把声明的体读掉（最多两倍上限）：留着未读字节不仅会在 keep-alive 里
+        # 被当成下一个请求行，socket 在 Windows 上关闭时还会发 RST，413 送不到。
+        # 真读不完才断连——那时响应已经不重要了。
+        drained = handler.rfile.read(min(length, MAX_BODY * 2))
+        if len(drained) < length:
+            handler.close_connection = True
         raise api.ApiError(f"请求体上限 {MAX_BODY // 1024} KB", 413)
     body = handler.rfile.read(length)
     try:
@@ -114,7 +117,8 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict, extra=None) -> None:
         self._body(
             status,
-            json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            # 兜底：漏过来的非有限值在序列化时报错，而不是写出浏览器解析不了的 JSON。
+            json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8"),
             "application/json; charset=utf-8",
             extra=extra,
         )
@@ -148,16 +152,18 @@ class Handler(BaseHTTPRequestHandler):
         # 定位要出网，是唯一「一次请求换两次外部调用」的端点，单独计数
         if path == "/api/place" and not guard.allow(_client_ip(self), PLACE_LIMIT, PLACE_WINDOW):
             return self._fail(503, "定位请求太频繁，请一分钟后再试", retry=30)
-        if method == "GET":
-            params = {k: v[-1] for k, v in urllib.parse.parse_qs(parsed.query).items()}
-        else:
-            try:
-                params = _payload(self)
-            except api.ApiError as e:
-                return self._fail(e.status, e.message)
+        # 闸门要在读请求体之前：慢客户端可以长期占着 rfile.read，
+        # 32 个槽管不到已经 accept、但还没进闸门的连接。
         if not guard.acquire():
             return self._fail(503, "服务正忙，请稍后重试", retry=5)
         try:
+            if method == "GET":
+                params = {k: v[-1] for k, v in urllib.parse.parse_qs(parsed.query).items()}
+            else:
+                try:
+                    params = _payload(self)
+                except api.ApiError as e:
+                    return self._fail(e.status, e.message)
             self._run(fn, params)
         finally:
             guard.release()

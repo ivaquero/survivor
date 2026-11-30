@@ -1,7 +1,7 @@
 [project]
 name = "survivor"
 version = "0.1.0"
-description = "一人食排餐"
+description = "求生助手"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

@@ -8,8 +8,9 @@
 主料里已经带蛋白的 staple（如烤盘鸡腿蔬菜）不参与拼餐——它本身就是一餐，
 再拼一份蛋白就是两顿饭的量。判定靠 ingredients 的 category，不靠菜名。
 
-`--kcal` 不给时按菜库的中位组合定目标（`default_target()`），不给死 565：
-565 是餐盘模型的锚点，库里每份菜的份量比它大，拿它当目标等于每次都判超标。
+`--kcal` 不给时由 `default_target()` 按日额度倒推：2000 − 早餐 − 水果，再按两餐
+均分，约 701 kcal。不给死 565：那是餐盘模型的锚点，库里每份菜的份量比它大，
+拿它当目标等于每次都判超标。菜库中位组合只用来说明份量偏差，不参与判据。
 """
 
 from __future__ import annotations
@@ -35,15 +36,39 @@ PROTEIN_GROUPS = {"egg", "poultry", "red-meat", "fish", "soy"}
 # 「两格蔬菜 420 g 达标」里有近一半是淀粉，主食格又另有一份米——碳水两头进账。
 # 统计蔬菜克数时把薯类折出去，单列 starchG 让人看得见。
 STARCH_IDS = frozenset({"potato"})
-VEG_IDS = frozenset(
-    i["id"]
-    for i in query.load("ingredients.json")["items"]
-    if i["category"] == "vegetable" and i["id"] not in STARCH_IDS
-)
-# 只约束蛋白主料重复：两格蔬菜、主食本来就天天吃，不算「重复」。
-PROTEIN_IDS = frozenset(
-    i["id"] for i in query.load("ingredients.json")["items"] if i["category"] == "protein"
-)
+
+# 分类集合不再在导入时算一次就锁死：改了 ingredients.json 的分类，刷新页面就该生效。
+# 按文件指纹缓存，命中时只有一次 stat；selfcheck 也走这两个函数，与运行时同口径。
+_IDS_CACHE: dict[str, tuple[tuple[int, int], frozenset[str]]] = {}
+
+
+def _ids(kind):
+    stamp = rules.data_stamp("ingredients.json")
+    hit = _IDS_CACHE.get(kind)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    items = query.load("ingredients.json")["items"]
+    if kind == "veg":
+        ids = frozenset(
+            i["id"] for i in items if i["category"] == "vegetable" and i["id"] not in STARCH_IDS
+        )
+    elif kind == "protein":
+        # 只约束蛋白主料重复：两格蔬菜、主食本来就天天吃，不算「重复」。
+        ids = frozenset(i["id"] for i in items if i["category"] == "protein")
+    else:
+        raise KeyError(kind)
+    _IDS_CACHE[kind] = (stamp, ids)
+    return ids
+
+
+def veg_ids():
+    """蔬菜类食材 id（薯类折出去，单列 starchG）。"""
+    return _ids("veg")
+
+
+def protein_ids():
+    """蛋白类食材 id，用于「同一主料一天不重复」。"""
+    return _ids("protein")
 
 
 def pools(allow_semi=False):
@@ -107,14 +132,14 @@ def totals(dishes, sauce=None):
     added = sum(r["nutrition"]["sodiumAddedMg"] for r in dishes)
     # 蔬菜只数配料里的蔬菜类食材，不按「几道菜」算：一份 355 g 的烤盘和一碟
     # 100 g 的抱子甘蓝都只算「一格」，但差 255 g。
-    veg = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in VEG_IDS)
+    veg = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in veg_ids())
     starch = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in STARCH_IDS)
     label = any(r["nutrition"].get("sodiumBasis") == "label" for r in dishes)
     # 蛋白主料 id 进合计，日账才能知道「今天已经吃过哪些蛋白」——早餐那枚蛋
     # 已经用掉了蛋类周额度的七分之一，正餐再选蛋就是一天 5 枚、胆固醇 1000 mg。
     # 只记蛋白类：两格蔬菜与主食天天用，不算「重复」。
     main_ids = sorted(
-        {it["id"] for r in dishes for it in r["ingredients"] if it["id"] in PROTEIN_IDS}
+        {it["id"] for r in dishes for it in r["ingredients"] if it["id"] in protein_ids()}
     )
     # 同类主料的克数进合计，周账才知道「这周鱼吃了几次、肉吃了多少克」。
     # 按菜的 group 归类：一道菜可能含两种蛋白（如肉末蒸蛋），以它登记的主组为准。
@@ -122,7 +147,7 @@ def totals(dishes, sauce=None):
     for r in dishes:
         if r["group"] not in PROTEIN_GROUPS:
             continue
-        grams = sum(it["g"] for it in r["ingredients"] if it["id"] in PROTEIN_IDS)
+        grams = sum(it["g"] for it in r["ingredients"] if it["id"] in protein_ids())
         group_g[r["group"]] = group_g.get(r["group"], 0) + grams
     group_g = {k: round(v) for k, v in group_g.items()}
     if sauce and sauce.get("nutrition"):
@@ -506,7 +531,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="组一餐并核算")
     p.add_argument("--kcal", type=int, help="目标热量；不给则按日额度倒推（约 701）")
     p.add_argument("--protein", type=float, default=30, help="蛋白下限（g），默认 30")
-    p.add_argument("--minutes", type=int, default=30, help="最长单菜用时，默认 30")
+    p.add_argument("--minutes", type=int, default=25, help="最长单菜用时，默认 25（与网页一致）")
     p.add_argument("--have", help="冰箱里有的食材：id 或中文名，逗号分隔")
     p.add_argument("--allow-semi", action="store_true", help="允许半成品当蛋白项")
     p.add_argument("--json", action="store_true", help="打印 JSON")

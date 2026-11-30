@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.25.1",
-  "description": "一人食排餐的前端静态资源（原生 ES modules，无构建步骤）",
+  "description": "求生助手的前端静态资源（原生 ES modules，无构建步骤）",
   "scripts": {
     "dev": "uv run server/main.py",
     "lint": "oxlint -c .oxlintrc.json web/js",
