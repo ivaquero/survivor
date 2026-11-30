@@ -152,7 +152,7 @@ function overseasCard(ref) {
     <div class="chips" style="margin-bottom:10px">${dep}</div>
 
     <details class="week">
-      <summary><div class="w-title">食材对照</div><span class="hint" style="font-size:11px">${o.ingredients.length} 项</span></summary>
+      <summary><div class="w-title">食材对照</div><span class="hint" style="font-size:11px">${o.ingredients.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
         ${rows(
           o.ingredients
@@ -171,7 +171,7 @@ function overseasCard(ref) {
     </details>
 
     <details class="week">
-      <summary><div class="w-title">调料对照</div><span class="hint" style="font-size:11px">${o.seasonings.length} 项</span></summary>
+      <summary><div class="w-title">调料对照</div><span class="hint" style="font-size:11px">${o.seasonings.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
         ${rows(
           o.seasonings
@@ -191,7 +191,7 @@ function overseasCard(ref) {
     </details>
 
     <details class="week">
-      <summary><div class="w-title">半成品</div><span class="hint" style="font-size:11px">${o.semiProducts.length} 项</span></summary>
+      <summary><div class="w-title">半成品</div><span class="hint" style="font-size:11px">${o.semiProducts.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
         ${rows(
           o.semiProducts
@@ -212,7 +212,7 @@ function overseasCard(ref) {
     ${
       o.constraints?.length
         ? `<details class="week">
-             <summary><div class="w-title">灶具物理约束</div><span class="hint" style="font-size:11px">${o.constraints.length} 条</span></summary>
+             <summary><div class="w-title">灶具物理约束</div><span class="hint" style="font-size:11px">${o.constraints.length} 条</span><span class="chev" aria-hidden="true">▾</span></summary>
              <div class="w-body">
                ${o.constraints
                  .map(

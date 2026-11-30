@@ -61,11 +61,11 @@ function formCard(ctx) {
     <div class="field">
       <div class="field-head">
         <label>盐怎么放</label>
-        <span class="hint" id="salt-hint">按菜量 0.15%：100 g 的碟子 0.2 g、220 g 的炒青菜 0.3 g</span>
+        <span class="hint">按菜量给，不按道</span>
       </div>
       <p class="sub fine">
-        盐跟着菜量走，不按「每道 0.3 g」发。大盘菜照小碟的盐量会淡，淡了必补——
-        补的那一撮不在账上。这一项不给调，改了就不是这道菜了。
+        100 g 的碟子 0.2 g、220 g 的炒青菜 0.3 g——盐跟着菜量走，不按「每道 0.3 g」发。
+        大盘菜照小碟的盐量会淡，淡了必补——补的那一撮不在账上。这一项不给调，改了就不是这道菜了。
       </p>
     </div>
 

@@ -11,6 +11,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff]
+fix = true
+fix-only = true
+line-length = 100
 target-version = "py311"
 
 [tool.ruff.format]

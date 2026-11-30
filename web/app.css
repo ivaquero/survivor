@@ -336,7 +336,7 @@ body::after {
 .hint { font-size: 11.5px; color: var(--muted); }
 
 /* ---------------------------------------------------------------- 表单 */
-.field { display: grid; gap: 6px; margin-bottom: 15px; }
+.field { display: grid; gap: 8px; margin-bottom: 15px; }
 .field:last-child { margin-bottom: 0; }
 
 .field-head {
@@ -542,8 +542,8 @@ select {
 
 .btn.small {
   font-size: 12.5px;
-  padding: 6px 10px;
-  min-height: 32px;
+  padding: 8px 12px;
+  min-height: 40px;
   border-radius: 2px;
 }
 
@@ -826,12 +826,14 @@ select {
   padding: 11px 13px;
   list-style: none;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 10px;
   background: var(--surface);
   transition: background 160ms ease-out;
 }
+/* 计数推到最右，箭头跟在它后面：三者挨着，不会被 space-between 拆散 */
+.week summary .hint { margin-left: auto; }
 .week summary::-webkit-details-marker { display: none; }
 .week summary:hover { background: var(--surface-2); }
 .week[open] summary { border-bottom: 1px solid var(--line); }
@@ -846,18 +848,27 @@ select {
   font-size: 11.5px;
   color: var(--muted);
 }
+/* 展开箭头：不用「▾」字符——它在不同字体下会掉进一个方框里，看着像下拉框 */
 .week .chev {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   color: var(--muted);
-  border-radius: 2px;
-  border: 1px solid var(--line-strong);
-  transition: transform 220ms var(--ease), color 160ms ease-out, border-color 160ms ease-out;
+  font-size: 0;
+  transition: transform 220ms var(--ease), color 160ms ease-out;
 }
-.week[open] .chev { transform: rotate(180deg); color: var(--accent); border-color: var(--accent); }
+.week .chev::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+}
+.week summary:hover .chev { color: var(--ink); }
+.week[open] .chev { transform: rotate(180deg); color: var(--accent); }
 .week .w-body { padding: 12px 13px 13px; background: var(--surface); }
 .week ul {
   margin: 6px 0 0;
@@ -1221,14 +1232,10 @@ select {
     white-space: normal;
   }
   .dish .nums br { display: none; }
-  /* 长提示一律换行左对齐：右对齐的长句会和正文错位，看着像两段不同的东西 */
-  .field-head .hint {
-    flex: 1 1 100%;
-    margin-left: 0;
-    text-align: left;
-  }
   .bar-row { grid-template-columns: 64px minmax(0, 1fr) 56px; }
   .tab + .tab { margin-left: 18px; }
+  /* 触摸屏：小按钮也补到 44 px 命中区 */
+  .btn.small { min-height: 44px; }
 }
 
 @media (max-width: 360px) {
