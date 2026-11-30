@@ -26,7 +26,7 @@ ROOT = HERE.parent
 WEB = ROOT / "web"
 sys.path.insert(0, str(HERE))
 
-import api  # noqa: E402
+import api  # scripts/ 已入 sys.path，必须在此导入
 
 # 路径 → (处理函数, 允许的方法)。函数统一收一个 dict：GET 取查询串，POST 取 JSON 体。
 ROUTES = {
@@ -93,10 +93,10 @@ class Handler(BaseHTTPRequestHandler):
         self._json(status, {"ok": False, "error": message})
 
     # ---------------------------------------------------------------- 路由
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         self._dispatch("GET")
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         self._dispatch("POST")
 
     def _dispatch(self, method: str) -> None:
@@ -151,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
         self._body(200, target.read_bytes(), ctype)
 
     def log_message(self, fmt: str, *args) -> None:
-        sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+        sys.stderr.write(f"{self.address_string()} {fmt % args}\n")
 
 
 def main() -> None:

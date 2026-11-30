@@ -1,8 +1,9 @@
 /** 展示层小工具：转义、金额区间格式化、提示条。只做格式化，不做算术。 */
 
 export function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+  return String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
 }
 
@@ -36,9 +37,12 @@ export function toast(msg, kind = "info") {
   el.dataset.kind = kind;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.hidden = true;
-  }, kind === "err" ? 4200 : 2400);
+  toastTimer = setTimeout(
+    () => {
+      el.hidden = true;
+    },
+    kind === "err" ? 4200 : 2400
+  );
 }
 
 export function skeleton(lines = 4) {

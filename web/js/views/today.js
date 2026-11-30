@@ -1,7 +1,6 @@
 import { patch, state } from "../store.js";
-import { esc, money, skeleton, toast } from "../ui.js";
+import { esc, skeleton, toast } from "../ui.js";
 
-export const id = "today";
 export const label = "今晚吃什么";
 
 const SODIUM_OPTS = [400, 600, 800, 1000];
@@ -103,8 +102,8 @@ function dishRow(d) {
     <div>
       <div class="name">${esc(d.name)}</div>
       <div class="meta">${esc(d.qty)} · ${esc(d.method)} ${esc(d.params)} · ${d.minutes} 分${
-    d.line === "semi" ? " · 半成品" : ""
-  }</div>
+        d.line === "semi" ? " · 半成品" : ""
+      }</div>
       <div class="meta">${esc(d.key)}</div>
     </div>
     <div class="nums">
@@ -150,8 +149,8 @@ function resultCard(ctx) {
       <span class="hint">目标 ${r.targetKcal} kcal</span>
     </div>
     <p class="sub">${r.dishes.length} 道 · 最长 ${t.minutes} 分钟 · ${
-    r.relax === "time" ? "已放宽用时" : "按时做完"
-  } · 共 ${t.servingG} g</p>
+      r.relax === "time" ? "已放宽用时" : "按时做完"
+    } · 共 ${t.servingG} g</p>
 
     ${r.dishes.map(dishRow).join("")}
 
@@ -225,7 +224,8 @@ export function onAction(act, el, ctx) {
     const lines = [
       `这一餐（目标 ${r.targetKcal} kcal）`,
       ...r.dishes.map(
-        (d) => `- ${d.role}｜${d.name}｜${d.qty}｜${d.method} ${d.params}｜${d.kcal} kcal｜蛋白 ${d.proteinG} g｜钠 ${d.sodiumLabel}`
+        (d) =>
+          `- ${d.role}｜${d.name}｜${d.qty}｜${d.method} ${d.params}｜${d.kcal} kcal｜蛋白 ${d.proteinG} g｜钠 ${d.sodiumLabel}`
       ),
       `酱汁：${r.sauce.name}：${r.sauce.ratio}`,
       `合计 ${r.totals.kcal} kcal / 蛋白 ${r.totals.proteinG} g / 钠 ${r.totals.sodiumMg} mg（日限 ${r.derived.sodiumSharePct}%）`,

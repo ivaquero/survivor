@@ -1,0 +1,16 @@
+{
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-undef": "error",
+    "no-var": "error",
+    "eqeqeq": "warn",
+    "prefer-const": "warn"
+  },
+  "ignorePatterns": ["node_modules/**", "meal-planner/**"]
+}

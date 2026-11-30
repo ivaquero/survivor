@@ -7,7 +7,8 @@ import * as shop from "./views/shop.js";
 import * as refs from "./views/refs.js";
 
 const VIEWS = { today, shop, refs };
-const ORDER = ["today", "shop", "refs"];
+// 顺序即数据源的书写顺序：VIEWS 里的键就是标签页顺序
+const ORDER = Object.keys(VIEWS);
 const NUM_BINDS = new Set(["proteinMin", "minutes", "sodiumMaxPerDish"]);
 
 const ctx = {
@@ -164,7 +165,8 @@ function applyBind(el) {
   const key = el.dataset.bind;
   let value;
   if (el.type === "checkbox") value = el.checked;
-  else if (el.type === "number" || el.type === "range") value = el.value === "" ? "" : Number(el.value);
+  else if (el.type === "number" || el.type === "range")
+    value = el.value === "" ? "" : Number(el.value);
   else if (NUM_BINDS.has(key)) value = Number(el.value);
   else value = el.value;
 

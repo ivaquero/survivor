@@ -1,7 +1,6 @@
 import { patch, state } from "../store.js";
 import { empty, esc, money, money1, pair, skeleton, toast, urgencyTag } from "../ui.js";
 
-export const id = "shop";
 export const label = "采购";
 
 function recipeName(ctx, idOrName) {
@@ -85,16 +84,14 @@ function locality(ctx) {
   }
 
   // 手动指定优先：徽标与说明必须跟着「实际用于算价的」走，否则会和下面的清单打架
-  const ovLoc = state.locationOverride
-    ? ctx.catalog.locations[state.locationOverride]?.name
-    : "";
+  const ovLoc = state.locationOverride ? ctx.catalog.locations[state.locationOverride]?.name : "";
   const ovWxId = state.weatherOverride;
   const ovWx =
     ovWxId === "none"
       ? "不折算天气"
       : ovWxId
-      ? ctx.catalog.weather.find((w) => w.id === ovWxId)?.name
-      : "";
+        ? ctx.catalog.weather.find((w) => w.id === ovWxId)?.name
+        : "";
   const manual = [ovLoc, ovWx].filter(Boolean).join(" / ");
   const kind = ovWxId && ovWxId !== "none" ? ovWxId : ovWxId === "none" ? "none" : L.kind;
   const weatherName = ovWx || L.weatherName;
@@ -153,13 +150,19 @@ function controlCard(ctx) {
         .join("")
     : `<span class="hint" style="font-size:12px;color:var(--muted)">还没有自选菜。在「今晚吃什么」里组一餐点「加进采购」，或下面手动加。</span>`;
 
+  // 超市：三家分开列，最后一项不是店，是「按品项分工」的报价规则
   const chOpts = [
-    `<option value="auto" ${state.channel === "auto" ? "selected" : ""}>按三家分工</option>`,
     ...Object.entries(ctx.catalog.channels).map(
       ([k, v]) =>
         `<option value="${k}" ${state.channel === k ? "selected" : ""}>${esc(v.name)}</option>`
     ),
+    `<option value="auto" ${state.channel === "auto" ? "selected" : ""}>按品项分工（三家混买）</option>`,
   ].join("");
+
+  const chNote =
+    state.channel === "auto"
+      ? "每项去它该去的店，清单按店拆开；总价最低，但要跑三家。"
+      : ctx.catalog.channels[state.channel]?.note || "";
 
   const dishNames = ctx.catalog.recipes
     .map((r) => `<option value="${esc(r.name)}"></option>`)
@@ -171,7 +174,7 @@ function controlCard(ctx) {
       <h2>采购</h2>
       <span class="hint">${esc(ctx.catalog.currency || "CNY")}</span>
     </div>
-    <p class="sub">每周固定周转是底价，与这周做哪几道菜无关；自选菜只在它之上补差额。金额已含渠道、季节、天气与损耗折价。</p>
+    <p class="sub">每周固定周转是底价，与这周做哪几道菜无关；自选菜只在它之上补差额。金额按所选超市的挂牌价算，已含季节、天气与损耗折价。</p>
 
     <div class="seg" role="group" aria-label="采购来源">
       <button data-act="mode" data-mode="baseline" aria-pressed="${state.shopMode === "baseline"}">固定周转</button>
@@ -195,7 +198,7 @@ function controlCard(ctx) {
     ${locality(ctx)}
 
     <div class="field" style="margin-top:14px">
-      <div class="field-head"><label for="channel">渠道</label><span class="hint">默认按品项分工，不是谁最便宜</span></div>
+      <div class="field-head"><label for="channel">超市</label><span class="hint">${esc(chNote)}</span></div>
       <select id="channel" data-bind="channel">${chOpts}</select>
     </div>
   </section>`;
@@ -267,7 +270,7 @@ function basketCards(ctx) {
   <section class="card">
     <div class="row-between">
       <h2>${esc(b.label)}</h2>
-      <span class="hint">${b.month} 月 · ${esc(b.weatherName || "未报天气")}</span>
+      <span class="hint">${b.month} 月 · ${esc(b.weatherName || (ctx.local ? "未见异常" : "未报天气"))}</span>
     </div>
     <p class="sub">${esc(b.locationName)} · ${b.items} 个品类 / ${b.units} 件</p>
 

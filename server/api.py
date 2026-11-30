@@ -22,13 +22,13 @@ SCRIPTS = ROOT / "meal-planner" / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import compose as meal  # noqa: E402
-import fruit as fruit_mod  # noqa: E402
-import place as place_mod  # noqa: E402
-import price as price_mod  # noqa: E402
-import query as query_mod  # noqa: E402
-import rules  # noqa: E402
-import shelf as shelf_mod  # noqa: E402
+import compose as meal
+import fruit as fruit_mod
+import place as place_mod
+import price as price_mod
+import query as query_mod
+import rules
+import shelf as shelf_mod
 
 WEATHERS = ("heat", "rainstorm", "coldwave")
 LOCATIONS = ("tier1", "tier2", "origin")
@@ -163,7 +163,10 @@ def catalog(_params: dict | None = None) -> dict:
         "weeklyBaseline": ing.get("weeklyBaseline"),
         "priceBasis": market.get("priceBasis"),
         "currency": market.get("currency"),
-        "channels": {k: {"name": v["name"]} for k, v in market["channels"].items()},
+        "channels": {
+            k: {"name": v["name"], "note": v.get("note", "")}
+            for k, v in market["channels"].items()
+        },
         "locations": {
             k: {"name": v["name"], "note": v.get("note", "")}
             for k, v in market["locations"].items()

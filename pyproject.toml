@@ -1,0 +1,18 @@
+[project]
+name = "survivor"
+version = "0.1.0"
+description = "一人食排餐：约束前置、数字到克的组餐、采购与保鲜工具"
+readme = "README.md"
+requires-python = ">=3.11"
+# 运行时零第三方依赖：服务端只用标准库，规则层只用 data/ 里的 JSON。
+# 加依赖前先问一句「标准库真做不了吗」，这个项目至今的答案是「能」。
+dependencies = []
+
+[tool.uv]
+# 虚拟项目：不作为包安装，`uv run server/main.py` 直接跑源码，
+# 省掉 build backend，也就省掉一次联网装 hatchling。
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

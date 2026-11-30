@@ -15,6 +15,9 @@ __pycache__/
 *.pyc
 *.pyo
 .ruff_cache/
+
+### Node / pnpm ###
+node_modules/
 .rumdl_cache/
 .translation_cache.json
 

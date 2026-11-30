@@ -6,7 +6,7 @@
  * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-const KEY = "meal-planner/v2";
+const KEY = "meal-planner/v3";
 
 const DEFAULTS = {
   tab: "today",
@@ -18,7 +18,7 @@ const DEFAULTS = {
   allowSemi: false,
   have: [],
   // 采购
-  channel: "auto",
+  channel: "xianfeng", // 超市；"auto" = 按品项分工，三家混买
   shopMode: "baseline", // baseline = 每周固定周转，dishes = 另加自选菜
   dishes: [],
   locationOverride: "", // 空 = 跟着定位走

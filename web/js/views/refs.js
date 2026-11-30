@@ -1,7 +1,6 @@
 import { api } from "../api.js";
-import { esc, money1, pair, skeleton, toast } from "../ui.js";
+import { esc, pair, skeleton, toast } from "../ui.js";
 
-export const id = "refs";
 export const label = "参考";
 
 let timer = null;
@@ -13,10 +12,13 @@ function convHint() {
 function convResult(r) {
   const rows = [];
   if (r.saltG !== undefined) rows.push(["盐 → 钠", `${r.saltG} g → ${r.sodiumMg} mg`]);
-  if (r.saltGFromMg !== undefined) rows.push(["钠 → 盐", `${r.sodiumMgFromMg} mg → ${r.saltGFromMg} g`]);
-  if (r.oilKcal !== undefined) rows.push(["油 → 热量", `${r.oilMl} ml → ${r.oilKcal} kcal / 脂 ${r.oilFatG} g`]);
+  if (r.saltGFromMg !== undefined)
+    rows.push(["钠 → 盐", `${r.sodiumMgFromMg} mg → ${r.saltGFromMg} g`]);
+  if (r.oilKcal !== undefined)
+    rows.push(["油 → 热量", `${r.oilMl} ml → ${r.oilKcal} kcal / 脂 ${r.oilFatG} g`]);
   if (r.kcal !== undefined) rows.push(["包装能量", `${r.kj} kJ → ${r.kcal} kcal`]);
-  if (r.fanC !== undefined) rows.push(["风扇烤箱", `${r.celsius} ℃ → 设 ${r.fanC} ℃（${r.fahrenheit} ℉）`]);
+  if (r.fanC !== undefined)
+    rows.push(["风扇烤箱", `${r.celsius} ℃ → 设 ${r.fanC} ℃（${r.fahrenheit} ℉）`]);
   if (!rows.length) return convHint();
   return `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
 }

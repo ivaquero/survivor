@@ -104,7 +104,7 @@ def _get(url: str, params: dict[str, Any]) -> dict:
     full = f"{url}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(full, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 — 固定 https 域名
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         raise PlaceError(f"外部服务返回 {e.code}（{urllib.parse.urlparse(url).netloc}）")
@@ -208,11 +208,11 @@ def classify(fc: dict) -> dict:
         }
     if gust >= GUST_MS:
         return {"kind": "rainstorm", "reason": f"当前阵风 {gust:.0f} m/s，按台风外围计"}
-    if STORM_CODES & set(c for c in codes if c is not None):
+    if STORM_CODES & {c for c in codes if c is not None}:
         return {"kind": "rainstorm", "reason": "预报有雷暴或大暴雨，按暴雨计"}
     if tmin <= COLD_C:
         return {"kind": "coldwave", "reason": f"{cold_day['date']} 最低 {tmin:.0f} ℃，按寒潮计"}
-    if SNOW_CODES & set(c for c in codes if c is not None):
+    if SNOW_CODES & {c for c in codes if c is not None}:
         return {"kind": "coldwave", "reason": "预报有降雪，按寒潮计"}
     if len(hot) >= HEAT_DAYS:
         peak = max(d["tmax"] for d in hot)
