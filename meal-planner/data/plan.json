@@ -25,8 +25,8 @@
         {"item": "leafy-greens", "units": 1, "note": "铺料"},
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -194,8 +194,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -378,8 +378,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -555,8 +555,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -749,8 +749,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -931,8 +931,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -1129,8 +1129,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -1346,8 +1346,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -1572,8 +1572,8 @@
         },
         {
           "item": "fruit",
-          "needG": 1795,
-          "units": 4,
+          "needG": 2244,
+          "units": 5,
           "packUnit": "斤",
           "packNetG": [400, 500],
           "note": "每日水果，按可食率折成毛重，不进菜谱用量"
@@ -1650,5 +1650,5 @@
       }
     }
   ],
-  "_notes": ["周数不写死：每周最多 7 道，块内按组顺序与时长排序后均分，当前共 9 周", "stats 为本周菜谱的每份均值（非全餐），判据看 standards：主菜蛋白 ≥ 20 g、加盐密度 ≤ 0.22%、主菜蛋白不足的条目总数 ≤ weakMainsMax（棘轮，只许降）。单道菜不设热量区间——库里每份从 32 kcal 到 633 kcal 都有，热量该按一餐的四道菜核，不按单道核", "purchase.units 按 ingredients.pack.netG 中值向上取整，needG 为本", "purchase 分两层：baselineUnits 来自 ingredients.weeklyBaseline.items（每周固定周转，与当周菜谱无关，取较大值合并）；只在基线里的项 needG 为 null，不是 0", "周表是练习集，不是菜单：日常吃什么由 compose.py 当天现组，采购以基线为准", "水果行另算：每日 200 g 可食部 × 7 天 ÷ 中位可食率，与菜谱需求无关，见 references/fruit.md", "week 0 无菜谱，采购是为后续铺料，人工指定", "checks 是规则自检结果，false 表示该周数据不满足判据，需改菜谱而不是改规则"]
+  "_notes": ["周数不写死：每周最多 7 道，块内按组顺序与时长排序后均分，当前共 9 周", "stats 为本周菜谱的每份均值（非全餐），判据看 standards：主菜蛋白 ≥ 20 g、加盐密度 ≤ 0.22%、主菜蛋白不足的条目总数 ≤ weakMainsMax（棘轮，只许降）。单道菜不设热量区间——库里每份从 32 kcal 到 633 kcal 都有，热量该按一餐的四道菜核，不按单道核", "purchase.units 按 ingredients.pack.netG 中值向上取整，needG 为本", "purchase 分两层：baselineUnits 来自 ingredients.weeklyBaseline.items（每周固定周转，与当周菜谱无关，取较大值合并）；只在基线里的项 needG 为 null，不是 0", "周表是练习集，不是菜单：日常吃什么由 compose.py 当天现组，采购以基线为准", "水果行另算：每日 250 g 可食部 × 7 天 ÷ 中位可食率，与菜谱需求无关，真源是 fruit.json，见 references/fruit.md", "week 0 无菜谱，采购是为后续铺料，人工指定", "checks 是规则自检结果，false 表示该周数据不满足判据，需改菜谱而不是改规则"]
 }

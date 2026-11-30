@@ -24,6 +24,7 @@ DATA = HERE.parent / "data"
 
 ing = json.loads((DATA / "ingredients.json").read_text(encoding="utf-8"))
 rec = json.loads((DATA / "recipes.json").read_text(encoding="utf-8"))
+fruit = json.loads((DATA / "fruit.json").read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------- 规则常量
 # 来源：references/constraints.md 餐盘模型与热量锚点、references/seasoning.md 盐预算、
@@ -342,11 +343,21 @@ if first_semi is not None and first_semi < SEMI_FROM_WEEK:
 
 
 # ---------------------------------------------------------------- 采购与统计
-FRUIT_DAILY_G = 200  # 与 ingredients.servingBasis.fruit_g 一致
+# 每日水果克数只有一处真源：fruit.json.dailyBasisG（由 gen.py 从
+# ingredients.servingBasis.fruit_g 生成，fruit.py 也会核对）。原来这里写死 200，
+# 而生成器是 250：日账按 250 g 记热量，采购单却按 200 g 出单，一周差 25%。
+FRUIT_DAILY_G = fruit["dailyBasisG"][0]
+if ing["servingBasis"]["fruit_g"][0] != FRUIT_DAILY_G:
+    raise SystemExit(
+        f"fruit.dailyBasisG {FRUIT_DAILY_G} 与 ingredients.servingBasis.fruit_g "
+        f"{ing['servingBasis']['fruit_g']} 不一致：先跑 gen.py 重建数据"
+    )
 KCAL_SPREAD = sorted(RECIPE[r]["nutrition"]["kcal"] for r in RECIPE)
 
-FRUIT_WEEK_DAYS = 7
-FRUIT_EDIBLE = 0.78  # 12 个月组合的中位加权可食率，见 references/fruit.md
+FRUIT_WEEK_DAYS = fruit["weekDays"]
+# 12 个月组合的中位加权可食率，见 references/fruit.md；fruit.py:check 会核对
+# 月度中位是否仍落在容差内，所以这处常量有反向守卫，不会静默漂移。
+FRUIT_EDIBLE = 0.78
 
 
 def with_fruit(rows):
@@ -452,7 +463,8 @@ plan = {
             "只在基线里的项 needG 为 null，不是 0"
         ),
         "周表是练习集，不是菜单：日常吃什么由 compose.py 当天现组，采购以基线为准",
-        "水果行另算：每日 200 g 可食部 × 7 天 ÷ 中位可食率，与菜谱需求无关，见 references/fruit.md",
+        f"水果行另算：每日 {FRUIT_DAILY_G} g 可食部 × {FRUIT_WEEK_DAYS} 天 ÷ 中位可食率，"
+        "与菜谱需求无关，真源是 fruit.json，见 references/fruit.md",
         "week 0 无菜谱，采购是为后续铺料，人工指定",
         "checks 是规则自检结果，false 表示该周数据不满足判据，需改菜谱而不是改规则",
     ],

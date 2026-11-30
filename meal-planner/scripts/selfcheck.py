@@ -149,9 +149,29 @@ def check_ids():
                 f"配料应是 {veg_in}/{starch_in} g"
             )
 
+    # 组餐池可达性：菜库里有菜永远排不出来，界面却显示「48 道菜」，是隐性欺骗。
+    # 两道豁免是有意为之，理由必须写在这里；第三道不可达就说明归类写了或加错了菜。
+    #   sheet-pan-chicken：自带鸡腿的主食盘本身就是一餐（36 g 蛋白），
+    #     若当主食格再拼一份蛋白就是两顿饭的量，pools() 用 not complete(r) 排除。
+    #   semi-salad-protein：净菜沙拉 + 2 枚蛋（100 g），当蔬菜格会破坏「正餐不排蛋」。
+    pool_exempt = {"sheet-pan-chicken", "semi-salad-protein"}
+    reachable = set()
+    for pool in compose.pools(allow_semi=True):
+        reachable.update(r["id"] for r in pool)
+    unreachable = recipe_ids - reachable - pool_exempt
+    if unreachable:
+        errs.append(
+            f"这些菜进不了任何组餐池：{'、'.join(sorted(unreachable))}——"
+            "改 group/role 让它可达，或写进 pool_exempt 并说明为什么豁免"
+        )
+    missing_exempt = pool_exempt - recipe_ids
+    if missing_exempt:
+        errs.append(f"豁免的菜已不在菜库：{'、'.join(sorted(missing_exempt))}——删掉理由或恢复菜")
+
     detail = (
         f"{len(items)} 项食材 + {len(pantry)} 项调料、"
-        f"{len(recipe_ids)} 道菜、{len(plan['weeks'])} 周采购，已逐条回查；"
+        f"{len(recipe_ids)} 道菜（{len(reachable)} 道可组餐 / {len(pool_exempt)} 道有意豁免）、"
+        f"{len(plan['weeks'])} 周采购，已逐条回查；"
         + (
             "周基线有 " + "、".join(orphan) + " 无消费路径"
             if orphan
@@ -355,6 +375,27 @@ def check_fruit():
     vs = d["varieties"]
     backbone = sum(1 for v in vs if v["role"] == "backbone")
     b = fruit.basis(d)
+    # 采购单的 fruit 行必须跟着日账的克数走。build_plan.py 曾把每日克数写死 200，
+    # 而 fruit.json 是 250：日账按 250 记热量、采购按 200 出单，一周差 25%。
+    # 这里从两份产物反算，不依赖生成器的内部常量，任一侧漂移都能拦住。
+    ing = query.load("ingredients.json")
+    if d["dailyBasisG"] != ing["servingBasis"]["fruit_g"]:
+        errs.append(
+            f"fruit.dailyBasisG {d['dailyBasisG']} 与 ingredients.servingBasis.fruit_g "
+            f"{ing['servingBasis']['fruit_g']} 不一致"
+        )
+    plan = query.load("plan.json")
+    edible = 0.78  # build_plan.FRUIT_EDIBLE，fruit.check 已守住月度中位落在容差内
+    for w in plan["weeks"]:
+        row = next((x for x in (w.get("purchase") or []) if x["item"] == "fruit"), None)
+        if not row:
+            continue
+        want = round(b["weekG"] / edible)
+        if row["needG"] != want:
+            errs.append(
+                f"plan.weeks[{w['week']}].fruit.needG {row['needG']} 与日账 "
+                f"{b['dailyG']} g × {b['weekDays']} 天 ÷ {edible} = {want} 不符"
+            )
     detail = f"{len(vs)} 个品种，骨架 {backbone} 项，12 个月都有可行组合"
     return errs, f"{detail}，每日 {b['dailyG']} g"
 

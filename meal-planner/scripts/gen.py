@@ -2288,12 +2288,12 @@ recipes = {
         "line 枚举：raw（从原料做起）/ semi（半成品）",
         "seasoning 与 ingredients 均可引用 ingredients.items 或 ingredients.pantry，两者合并为一个命名空间",
         "portability 见 portabilityScale",
-        "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、"
-        "钠按 sodium.json 的 dishSaltG 逐项累加（盐 0.3 g、生抽 5 ml 折 0.9 g 盐）",
+        "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml；"
+        "加盐按份量乘 rules.SALT_DENSITY（0.15%，取到 0.1 g），不按「每道固定 0.3 g」发",
         "servingG 为每份生重；含骨、含壳的食材按可食部计，整只烤鸡这类多餐菜用 servings 记份数",
         "ingredients[].g 是该行用量的生重克数，与 nutrition 同源，可直接用于算采购量",
-        "半成品自带的钠未计入 sodiumMg，这里只记自己另加的调味料；判据据此降级，"
-        "不说「达标」而说「按标签补上后再判」",
+        "sodiumMg = sodiumAddedMg（调味料折算）+ sodiumNaturalMg（食材自带，半成品按包装标签）；"
+        "三者恒等闭合由 selfcheck.check_natural 守着，sodiumBasis=label 表示含标签钠估，界面会标「按标签估」",
     ],
 }
 

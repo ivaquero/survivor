@@ -72,7 +72,15 @@ def protein_ids():
 
 
 def pools(allow_semi=False):
-    """三个候选池：蛋白、蔬菜、主食。半成品只在 --allow-semi 时进蛋白池。"""
+    """三个候选池：蛋白、蔬菜、主食。半成品只在 --allow-semi 时进蛋白池。
+
+    有两道菜刻意不在任何池里（selfcheck.check_ids 的 pool_exempt 守着这个清单）：
+      - sheet-pan-chicken：自带 150 g 鸡腿的烤盘本身就是一餐，当主食格再拼蛋白
+        就是两顿饭的量，所以主食池用 not complete(r) 排除；
+      - semi-salad-protein：净菜沙拉 + 2 枚蛋，当蔬菜格会破坏「正餐不排蛋」的周账。
+    它们留在菜库里供练习周与采购基线用，不参与当天组餐。新增菜若不进任何池，
+    selfcheck 会点名要求归类或写明豁免理由——不允许再有第三道静默死菜。
+    """
     items = query.load("recipes.json")["items"]
     cat = {i["id"]: i["category"] for i in query.load("ingredients.json")["items"]}
 
