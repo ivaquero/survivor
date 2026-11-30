@@ -219,7 +219,8 @@
         "kcalAvg": 201,
         "proteinAvg": 14.7,
         "weakMains": 5,
-        "sodiumAvg": 200,
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 266,
         "kcalTotal": 1004
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 5, "semiAllowed": true}
@@ -410,7 +411,8 @@
         "kcalAvg": 287,
         "proteinAvg": 28.3,
         "weakMains": 0,
-        "sodiumAvg": 200,
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 209,
         "kcalTotal": 1723
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
@@ -594,7 +596,8 @@
         "kcalAvg": 313,
         "proteinAvg": 25.5,
         "weakMains": 0,
-        "sodiumAvg": 200,
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 204,
         "kcalTotal": 1563
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
@@ -795,7 +798,8 @@
         "kcalAvg": 248,
         "proteinAvg": 26.9,
         "weakMains": 1,
-        "sodiumAvg": 200,
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 488,
         "kcalTotal": 990
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 1, "semiAllowed": true}
@@ -981,11 +985,12 @@
         "side": 7,
         "staple": 0,
         "servings": 7,
-        "kcalAvg": 94,
+        "kcalAvg": 100,
         "proteinAvg": 4.2,
         "weakMains": 0,
-        "sodiumAvg": 200,
-        "kcalTotal": 656
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 171,
+        "kcalTotal": 700
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
     },
@@ -1189,7 +1194,8 @@
         "kcalAvg": 386,
         "proteinAvg": 16.7,
         "weakMains": 0,
-        "sodiumAvg": 200,
+        "sodiumAddedAvg": 120,
+        "sodiumAvg": 161,
         "kcalTotal": 1542
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
@@ -1413,7 +1419,8 @@
         "kcalAvg": 387,
         "proteinAvg": 21.2,
         "weakMains": 3,
-        "sodiumAvg": 171,
+        "sodiumAddedAvg": 103,
+        "sodiumAvg": 549,
         "kcalTotal": 2707
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 3, "semiAllowed": true}
@@ -1646,7 +1653,8 @@
         "kcalAvg": 430,
         "proteinAvg": 23.1,
         "weakMains": 3,
-        "sodiumAvg": 95,
+        "sodiumAddedAvg": 57,
+        "sodiumAvg": 975,
         "kcalTotal": 3753
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 3, "semiAllowed": true}

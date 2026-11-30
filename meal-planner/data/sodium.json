@@ -226,12 +226,12 @@
         400
       ],
       "dishDose": {
-        "value": 0.5,
+        "value": 0.3,
         "unit": "g",
-        "approx": "2 g 平勺的四分之一"
+        "approx": "2 g 平勺的六分之一"
       },
-      "dishSaltG": 0.5,
-      "dishSodiumMg": 200,
+      "dishSaltG": 0.3,
+      "dishSodiumMg": 120,
       "percentOfDailyLimit": [
         20,
         20

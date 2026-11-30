@@ -32,8 +32,9 @@ KCAL_PER_MEAL = ing["servingBasis"]["kcalPerMealExample"]  # 565
 PROTEIN_PER_MEAL_G = ing["servingBasis"]["protein_g"]  # [100, 150] 生重
 SALT_PER_DAY_G = ing["servingBasis"]["salt_g_perDay"]  # 5
 SODIUM_PER_DAY_MG = rules.salt_to_sodium(SALT_PER_DAY_G)  # 2000
-# 每道菜 0.5 g 盐 = 200 mg 钠（rules.DISH_SALT_G），上限留 100 mg 给酱油蚝油。
-# 原来的 800 mg 是「日额度的 40%」被当成「单菜上限」，四道菜就顶满一天。
+# 每道菜加盐 0.3 g = 120 mg（rules.DISH_SALT_G），上限留 180 mg 给生抽蚝油这类。
+# 这条只管「能调的那部分」：食材自带的钠（虾仁 165、鸡蛋 131 mg/100 g）洗不掉，
+# 拿它当单菜判据只会把鱼虾整类判死，真正该管的是合计算与日账（rules.day_budget）。
 SODIUM_MAX_PER_DISH_MG = 300
 # 100 g 生蛋白 ≈ 20 g 蛋白，故 20 g 是一道菜算「主菜」的下限
 PROTEIN_MIN_PER_DISH_G = 20
@@ -382,6 +383,9 @@ def stats_of(ids):
         "kcalAvg": round(sum(n["kcal"] for n in nuts) / len(nuts)),
         "proteinAvg": round(sum(n["proteinG"] for n in nuts) / len(nuts), 1),
         "weakMains": len(weak),
+        # 两栏钠：added 是能调的（调味料），total 是加上食材自带之后的实吃量。
+        # 单菜判据只对前者成立——你没法把虾仁自带的 165 mg 洗掉。
+        "sodiumAddedAvg": round(sum(n["sodiumAddedMg"] for n in nuts) / len(nuts)),
         "sodiumAvg": round(sum(n["sodiumMg"] for n in nuts) / len(nuts)),
         "kcalTotal": sum(n["kcal"] * n["servings"] for n in nuts),
     }
@@ -396,7 +400,7 @@ for w in weeks:
     w["purchase"] = with_fruit(w["purchase"])
     w["stats"] = stats_of(w["recipes"])
     w["checks"] = {
-        "sodiumWithinBudget": (w["stats"] or {}).get("sodiumAvg", 0) <= SODIUM_MAX_PER_DISH_MG,
+        "sodiumWithinBudget": (w["stats"] or {}).get("sodiumAddedAvg", 0) <= SODIUM_MAX_PER_DISH_MG,
         "weakMains": (w["stats"] or {}).get("weakMains", 0),
         "semiAllowed": w["week"] >= SEMI_FROM_WEEK
         or not any(RECIPE[x]["line"] == "semi" for x in w["recipes"]),

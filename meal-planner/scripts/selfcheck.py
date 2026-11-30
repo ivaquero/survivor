@@ -3,13 +3,13 @@
     python scripts/selfcheck.py
     python scripts/selfcheck.py --json
 
-九段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 调味料账 → 价格表
-→ 保鲜期 → 水果表 → 重建一致。
+十段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 调味料账 →
+食材钠账 → 价格表 → 保鲜期 → 水果表 → 重建一致。
 
-前五段在本文件里算（供能比调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
-每道菜的钠）；后四段分别调 `price.check()`、`shelf.check()`、`fruit.check()`，
-以及起子进程跑 `gen.py --check` 与 `build_plan.py --check`——判据写在各自脚本里，
-这里不复制一份，否则两处必然走样。
+前六段在本文件里算（供能比调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
+每道菜的加盐钠，食材钠账查「加盐 + 天然 = 合计」与标签钠的身份）；后四段分别调
+`price.check()`、`shelf.check()`、`fruit.check()`，以及起子进程跑 `gen.py --check`
+与 `build_plan.py --check`——判据写在各自脚本里，这里不复制一份，否则两处必然走样。
 
 退出码：0 全过，1 有条目未过。改数据，不要改判据。
 """
@@ -466,10 +466,11 @@ def check_seasoning():
 
         want_salt = sum(by_id[s]["dishSaltG"] for s in r["seasoning"] if s in by_id)
         want = round(want_salt * conv / r["nutrition"]["servings"])
-        got = r["nutrition"]["sodiumMg"]
+        got = r["nutrition"]["sodiumAddedMg"]
         if got != want:
             errs.append(
-                f"recipes[{r['id']}] 钠 {got} mg，按调味料应为 {want} mg（折盐 {want_salt:g} g）"
+                f"recipes[{r['id']}] 加盐钠 {got} mg，按调味料应为 {want} mg"
+                f"（折盐 {want_salt:g} g）"
             )
 
         # 文案里写了克数就要和账对上：写 1 g 记 0.5 g，照做的人会比账多吃一倍盐
@@ -481,8 +482,66 @@ def check_seasoning():
 
     return (
         errs,
-        f"{len(recipes['items'])} 道菜的钠按 {len(by_id)} 项调味料逐项反算，"
+        f"{len(recipes['items'])} 道菜的加盐钠按 {len(by_id)} 项调味料逐项反算，"
         f"{len(neutral)} 项无钠调味料豁免",
+    )
+
+
+def check_natural():
+    """食材自带的钠与半成品标签钠必须进账，且「按标签估」的身份不能丢。
+
+    三件事分开查，因为它们是三种不同的错法：
+
+    1. 每项食材都要有 `sodiumMgPer100g`。缺了会默认为 0，一道水煮虾和一道清水
+       煮菜的钠就一样了——单看菜谱看不出来，只有日账会莫名偏低。
+    2. 每道菜的 `sodiumMg` 必须等于「加盐 + 天然」。两个数分开存是为了让判据能
+       分开用，但合起来才是吃下去的量；对不上说明有一条路径漏算了。
+    3. `sodiumBasis` 必须跟着配料走，不能跟着菜谱的 `line` 走。`foil-fish` 是
+       raw 线的菜，主料却是调味鱼排（标签钠 400 mg/100 g）——按 line 判会把它
+       当生鲜菜显示 200 mg，实际 720 mg，而且不会触发任何提示。
+    """
+    ing = query.load("ingredients.json")
+    recipes = query.load("recipes.json")
+    errs: list[str] = []
+
+    basis_of = {}
+    for it in [*ing["items"], *ing["pantry"]]:
+        n = it["nutrition"]
+        na = n.get("sodiumMgPer100g")
+        if not isinstance(na, int) or na < 0:
+            errs.append(f"ingredients[{it['id']}] 缺 sodiumMgPer100g：它的钠会静默记 0")
+            continue
+        b = n.get("sodiumBasis")
+        if b not in ("table", "label"):
+            errs.append(f"ingredients[{it['id']}].sodiumBasis={b!r} 只能是 table 或 label")
+            continue
+        if it["id"] == "salt" and na != 0:
+            errs.append("salt 的 sodiumMgPer100g 必须为 0：它的钠由下锅量单独记账")
+        basis_of[it["id"]] = b
+
+    for r in recipes["items"]:
+        n = r["nutrition"]
+        added, nat, tot = n["sodiumAddedMg"], n["sodiumNaturalMg"], n["sodiumMg"]
+        if abs(added + nat - tot) > 1:
+            errs.append(
+                f"recipes[{r['id']}] 钠不闭合：加盐 {added} + 天然 {nat} ≠ 合计 {tot}"
+            )
+        if nat <= 0:
+            errs.append(
+                f"recipes[{r['id']}] 天然钠为 0：库里没有零钠食材的菜，多半是漏了用量克数"
+            )
+        want = "label" if any(basis_of.get(i["id"]) == "label" for i in r["ingredients"]) else "table"
+        if n.get("sodiumBasis") != want:
+            errs.append(
+                f"recipes[{r['id']}].sodiumBasis={n.get('sodiumBasis')!r}，"
+                f"按配料应为 {want!r}——用带标签钠的食材却标成生鲜，界面就不会提示误差"
+            )
+
+    labeled = sum(1 for r in recipes["items"] if r["nutrition"].get("sodiumBasis") == "label")
+    return (
+        errs,
+        f"{len(basis_of)} 项食材的钠已登记（{labeled} 道菜用到标签钠），"
+        "每道菜的合计 = 加盐 + 天然",
     )
 
 
@@ -492,6 +551,7 @@ STAGES: tuple[tuple[str, Callable[[], tuple[list[str], str]]], ...] = (
     ("供能比", check_energy),
     ("钠折算", check_sodium),
     ("调味料账", check_seasoning),
+    ("食材钠账", check_natural),
     ("价格表", check_price),
     ("保鲜期", check_shelf),
     ("水果表", check_fruit),

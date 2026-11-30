@@ -31,21 +31,35 @@ CONVECTION_DELTA_C = 20
 
 # ---------------------------------------------------------------- 盐的预算
 DAILY_SALT_G = 5  # WHO 上限，克/天
-# 常规每道菜的额度。一个人一餐是四道菜（蛋白 + 两蔬菜 + 主食），
-# 每道 1 g 就是 4 g，一天只剩 1 g 给另外两餐——这是「其余两餐不放盐」的由来，
-# 属于把日额度当单餐额度用。0.5 g/道 时四道合计 2 g，正好是日额度的 40%。
-DISH_SALT_G = 0.5
-DISH_SALT_G_HEAVY = 0.8  # 重味那一餐的参考上限；菜谱一律按 DISH_SALT_G 记账，
-# 差额留给临场调味（蘸料、撒盐），不进 nutrition——否则「重味」会变成默认值
-SALT_SPOON_G = 2.0  # 2 g 平勺，一勺分四道菜
+# 常规每道菜的额度。0.5 g/道 是上一轮的取值：四道 2 g，看着正好是日额度的 40%——
+# 但那 40% 只算了「加进去的盐」，没算食材自带的钠。把天然钠（一餐 150~300 mg）
+# 和早餐、撒盐预留都算上，0.5 g/道 会顶到日额度的 145%。0.3 g/道（120 mg）时
+# 四道 480 mg + 天然钠约 300 mg ≈ 780 mg，一餐落在日额度的 39%。
+DISH_SALT_G = 0.3
+DISH_SALT_G_HEAVY = 0.5  # 重味那一餐的参考上限；菜谱一律按 DISH_SALT_G 记账，
+# 差额留给临场调味（蘸料、撒盐），由 TABLE_SALT_G_PER_DAY 统一预留，不进单道菜
+SALT_SPOON_G = 2.0  # 2 g 平勺，装六成（约 1.2 g）正好四道菜各 0.3 g
 
 # ---------------------------------------------------------------- 日的额度
 # 指南按天定判据，不按餐定。这三项是一餐折算进日额度的分母。
 DAILY_OIL_G = 25  # 烹调油 25~30 g/天，取下限
 DAILY_KCAL = 2000  # 轻体力成年人的中性值；不是个人目标，只用来算占比
-# 一餐能吃掉的日钠额度上限。三餐均分是 33%，一餐留到 45% 是给「这餐吃得重」的余量，
-# 仍保证另外两餐合计有一半以上。
-MEAL_SODIUM_SHARE = 0.45
+# 一餐能吃掉的日钠额度上限。两餐各 42%、早餐约 7%、撒盐预留 8%，合计 99%——
+# 这个分配是从日额度倒推的，不是先定 45% 再看剩下多少。
+MEAL_SODIUM_SHARE = 0.42
+# 临场调味（蘸料、撒盐、出锅补味）的日总量。按每餐四道菜 0.5 g 记太重（一天 4 g），
+# 按一道 0.1 g（0.4 g/天）是可执行的量：一天 160 mg，占日额度的 8%。
+# 这 160 mg 以前是不进账的——「重味」的差额由用户自己承担，账上看不出来。
+TABLE_SALT_G_PER_DAY = 0.4
+# 早餐是固定组合，不参与组餐：燕麦 + 酸奶 + 一枚蛋 + 一小把坚果。
+# 它买得到（weeklyBaseline 里有），但以前只进采购、不进核算，日账因此少掉
+# 470 kcal 与 150 mg 钠——「今天还剩」的数字全是虚的。
+BREAKFAST = (
+    ("oats", 40, "燕麦片 40 g"),
+    ("yogurt", 200, "无糖酸奶 200 g"),
+    ("eggs", 50, "鸡蛋 1 枚"),
+    ("nuts", 20, "混合坚果 20 g"),
+)
 
 # ---------------------------------------------------------------- 供能比
 # 中国居民膳食指南：脂肪 20%~30%，碳水 50%~65%。判据按**一餐**算，不按单道菜算：
@@ -254,14 +268,16 @@ def salt_budget():
         "heavyDishMg": round(salt_to_sodium(DISH_SALT_G_HEAVY)),
         "spoonG": SALT_SPOON_G,
         "spoonNote": (
-            f"2 g 平勺，一勺分四道菜（每道 {DISH_SALT_G:g} g）；"
+            f"2 g 平勺装六成（约 1.2 g），正好四道菜各 {DISH_SALT_G:g} g；"
             "生抽 5 ml 折 0.9 g 盐，用它就少放盐——两者同计，别叠着放"
         ),
         "mealCapMg": meal_sodium_cap(),
         "mealCapNote": (
             f"一餐合计不超过日额度的 {MEAL_SODIUM_SHARE:.0%}"
-            f"（{meal_sodium_cap()} mg），剩下的留给另外两餐"
+            f"（{meal_sodium_cap()} mg）；两餐 {MEAL_SODIUM_SHARE * 2:.0%}"
+            f" + 早餐 + 撒盐预留 {TABLE_SALT_G_PER_DAY} g 正好一日"
         ),
+        "tableSaltMg": round(salt_to_sodium(TABLE_SALT_G_PER_DAY)),
     }
 
 
@@ -302,21 +318,68 @@ def fruit_daily_kcal():
 
 _FRUIT_KCAL: int | None = None
 
+_BREAKFAST: dict | None = None
 
-def day_budget(totals, fruit_kcal=None):
-    """一餐折进日额度后的三条占用：钠、油、热量。
 
-    判据按天定，所以界面必须能回答「今天还剩多少」。这里只折算，不判断——
-    判断在 compose.judge()，展示在 render() 与前端进度条，三处共用同一组数字。
+def breakfast():
+    """早餐的固定账：燕麦 40 g + 酸奶 200 g + 一枚蛋 + 一小把坚果。
 
-    `fruit_kcal` 缺省按品种表均值估（`fruit_daily_kcal()`）。水果不进菜谱营养核算，
-    但它确实是当天吃下去的热量，漏记就等于把体重账算少了。
+    从 `ingredients.json` 现算，不在这里写死数字——包装规格一改，两处必然走样。
+    这一餐买得到（`weeklyBaseline` 里有），以前却只进采购、不进核算：日账因此
+    少掉约 470 kcal 与 150 mg 钠，「今天还剩」从第一餐起就是虚的。
+    """
+    global _BREAKFAST
+    if _BREAKFAST is None:
+        nut = {i["id"]: i["nutrition"] for i in _load("ingredients.json")["items"]}
+        rows: list[dict] = []
+        k = p = f = c = na = 0.0
+        for iid, grams, text in BREAKFAST:
+            n = nut[iid]
+            part = grams / 100
+            k += n["kcalPer100g"] * part
+            p += n["proteinG"] * part
+            f += n["fatG"] * part
+            c += n["carbG"] * part
+            na += n.get("sodiumMgPer100g", 0) * part
+            rows.append(
+                {
+                    "id": iid,
+                    "text": text,
+                    "grams": grams,
+                    "kcal": round(n["kcalPer100g"] * part),
+                }
+            )
+        _BREAKFAST = {
+            "rows": rows,
+            "kcal": round(k),
+            "proteinG": round(p, 1),
+            "fatG": round(f, 1),
+            "carbG": round(c, 1),
+            "sodiumMg": round(na),
+        }
+    return _BREAKFAST
+
+
+def day_budget(totals, fruit_kcal=None, morning=None):
+    """一天的账：这一餐 + 早餐 + 临场调味预留，三段一起对着日额度算。
+
+    三段各有来处——组出来的那餐是变量，早餐是固定组合，撒盐预留是用户手里那撮盐。
+    以前只算第一段（再加水果），于是「今天还剩」比真实剩余多出三块：一餐的天然钠、
+    一整个早餐、一天的撒盐，加起来 1100 mg 上下，全都落在判据之外。
+
+    `left` 是「今天真还能吃多少」；`nextMealCap` 是下一餐的可用上限，取剩余与单餐
+    上限的较小值——只报剩余会让人以为下一餐可以放开吃。
     """
     if fruit_kcal is None:
         fruit_kcal = fruit_daily_kcal()
+    bf = morning if morning is not None else breakfast()
+    reserve = round(salt_to_sodium(TABLE_SALT_G_PER_DAY))
     na_limit = round(salt_to_sodium(DAILY_SALT_G))
+
+    na_meal = totals.get("sodiumMg", 0)
+    na_used = na_meal + bf["sodiumMg"] + reserve
     oil_g = totals.get("oilG", 0.0)
-    kcal = totals.get("kcal", 0) + fruit_kcal
+    kcal = totals.get("kcal", 0) + bf["kcal"] + fruit_kcal
 
     def part(used, limit):
         return {
@@ -326,11 +389,21 @@ def day_budget(totals, fruit_kcal=None):
             "left": round(max(0.0, limit - used), 1),
         }
 
+    sodium = part(na_used, na_limit)
+    sodium |= {
+        "meal": {"used": round(na_meal), "pct": round(na_meal / na_limit * 100)},
+        "breakfast": bf["sodiumMg"],
+        "reserve": reserve,
+        "nextMealCap": round(min(max(0.0, na_limit - na_used), meal_sodium_cap())),
+    }
     return {
-        "sodium": part(totals.get("sodiumMg", 0), na_limit),
+        "sodium": sodium,
         "oil": part(oil_g, DAILY_OIL_G),
         "kcal": part(kcal, DAILY_KCAL),
         "fruitKcal": round(fruit_kcal),
+        "breakfastKcal": bf["kcal"],
+        "breakfast": bf,
+        "reserveMg": reserve,
     }
 
 

@@ -209,6 +209,9 @@ def _plate_rows(dishes: list[dict]) -> list[dict]:
                 "proteinG": n["proteinG"],
                 "sodiumLabel": meal.sodium_cell(r).strip(),
                 "sodiumMg": n["sodiumMg"],
+                "sodiumAddedMg": n["sodiumAddedMg"],
+                "sodiumNaturalMg": n["sodiumNaturalMg"],
+                "sodiumBasis": n.get("sodiumBasis"),
                 "line": r["line"],
                 "method": r["method"],
                 "params": r["params"],
@@ -231,8 +234,9 @@ def compose_meal(payload: dict) -> dict:
         5000,
     )
     minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
-    # 一餐的钠上限是日额度的 45%（rules.MEAL_SODIUM_SHARE），不是日额度本身。
-    # 把这两个数混用，就会让「这一餐吃掉 80% 日额度」被判成合格。
+    # 一餐的钠上限是日额度的 42%（rules.MEAL_SODIUM_SHARE，840 mg），不是日额度本身。
+    # 两餐 84% + 早餐 + 撒盐预留正好一日；把这两个数混用，就会让「这一餐吃掉 80%
+    # 日额度」被判成合格。
     meal_cap = rules.meal_sodium_cap()
     kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
     have = _items(payload.get("have"), "item", "冰箱食材")
@@ -268,9 +272,14 @@ def compose_meal(payload: dict) -> dict:
         "note": note,
         "judge": meal.judge(totals, dishes, target, protein_min, per_dish, meal_cap),
         "sauce": sauce,
-        "semi": [r["name"] for r in dishes if r["line"] == "semi"],
+        # 「按标签估」的身份跟着配料走，不跟着菜谱的 line 走：生鲜线上也能用到调味
+        # 鱼排这类半成品主料，按 line 判会把它当生鲜菜，误差提示就没了。
+        "semi": [
+            r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"
+        ],
         # 今天这一层：钠、油、热量各占日额度多少，剩下多少。判据按天定，
         # 界面必须能回答「还剩多少」，否则用户只会看到一餐的数字然后自己猜。
+        # 三段都算进来了：这一餐 + 固定的早餐 + 撒盐预留。
         "day": day,
         "energy": {
             "proteinPct": round(energy["protein"] * 100),
@@ -282,7 +291,9 @@ def compose_meal(payload: dict) -> dict:
         # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍
         "derived": {
             "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
-            "sodiumSharePct": day["sodium"]["pct"],
+            "sodiumMealPct": day["sodium"]["meal"]["pct"],
+            "sodiumDayPct": day["sodium"]["pct"],
+            "sodiumNextMealCap": day["sodium"]["nextMealCap"],
             "proteinShortG": round(max(0.0, protein_min - totals["proteinG"]), 1),
         },
         "limits": {

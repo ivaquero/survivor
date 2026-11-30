@@ -871,6 +871,62 @@ PANTRY_MACRO = {
 
 assert set(MACRO) == set(KCAL), {i for i in set(MACRO) ^ set(KCAL) if i}
 
+# 食材自带的钠（mg/100 g 可食部）。这一列以前没有，于是「一道菜 200 mg」只代表
+# 加进去的那 0.5 g 盐——鸡胸、虾仁、鸡蛋、叶菜自带的钠全部漏账。一餐四道菜漏
+# 150~300 mg，一天漏 300~600 mg，正好藏在「这一餐 44%」和「日额度 2000」之间。
+# 生鲜取食物成分表标准值；半成品取包装标示的典型值（品牌间可达 2 倍，见 basis）。
+NATRIUM = {
+    # 蛋白
+    "chicken-breast": 34,
+    "pork-tenderloin": 43,
+    "ground-beef": 54,
+    "salmon": 60,
+    "chicken-thigh": 64,
+    "pork-shoulder": 58,
+    "eggs": 131,
+    "tofu": 7,
+    "yogurt": 40,
+    "butter": 11,
+    "frozen-shrimp": 165,
+    # 蔬菜
+    "leafy-greens": 50,
+    "broccoli": 19,
+    "tomato": 5,
+    "potato": 3,
+    "onion": 4,
+    "carrot": 71,
+    "cucumber": 5,
+    "bell-pepper": 3,
+    "salad-kit": 15,
+    "mushroom": 5,
+    "brussels-sprouts": 25,
+    # 主食
+    "rice": 4,
+    "pasta": 6,
+    "oats": 4,
+    "quinoa": 7,
+    "nuts": 5,
+    # 水果
+    "fruit": 1,
+    "cut-fruit": 1,
+    "lemon": 1,
+    # 半成品：包装标示的典型值。热量按标示算、钠不算，是同一份估值的两种待遇——
+    # 现在两边都按 label 记，误差同源，也就可以一起降级展示。
+    "frozen-pizza": 600,
+    "pizza-dough": 400,
+    "tortilla": 600,
+    "frozen-dumpling": 500,
+    "rotisserie-chicken": 450,
+    "shaomai": 450,
+    "frozen-pasta-meal": 400,
+    "marinated-chicken": 450,
+    "seasoned-fish": 400,
+    "stirfry-kit": 350,
+    "pita": 450,
+}
+
+assert set(NATRIUM) == set(KCAL), {i for i in set(NATRIUM) ^ set(KCAL) if i}
+
 PANTRY_KCAL = {
     "salt": 0,
     "black-pepper": 251,
@@ -897,6 +953,41 @@ PANTRY_KCAL = {
 
 assert set(PANTRY_MACRO) == set(PANTRY_KCAL), set(PANTRY_MACRO) ^ set(PANTRY_KCAL)
 
+# 常备调料的钠（mg/100 g）。盐记 0：它的钠由 seasoning 里「下锅量」单独记账，
+# 在这里再记一遍就是同一撮盐算两次。
+PANTRY_NATRIUM = {
+    "salt": 0,
+    "black-pepper": 20,
+    "olive-oil": 0,
+    "vinegar": 5,
+    "dried-oregano": 25,
+    "dried-thyme": 9,
+    "dried-basil": 5,
+    "bay-leaf": 23,
+    "paprika": 68,
+    "cumin": 168,
+    "chili-flakes": 30,
+    "dried-mushroom": 13,
+    "garlic": 17,
+    "ginger": 14,
+    "tomato-paste": 30,
+    "dijon": 1130,
+    "cornstarch": 9,
+    "baking-soda": 27360,
+    "frozen-peas": 5,
+    "parchment": 0,
+    "freezer-bag": 0,
+}
+
+assert set(PANTRY_NATRIUM) == set(PANTRY_KCAL), set(PANTRY_NATRIUM) ^ set(PANTRY_KCAL)
+
+def sodium_basis(iid):
+    """食材钠的可靠性：表格值（生鲜、调料）还是包装标示（半成品）。"""
+    if iid not in KCAL:
+        return "table"
+    return "label" if KCAL[iid][1] == "label" else "table"
+
+
 items = []
 for i, name, cat, src, unit, net, meals, permeal, smethod, sdays, prep in ITEMS:
     k, basis = KCAL[i]
@@ -918,12 +1009,14 @@ for i, name, cat, src, unit, net, meals, permeal, smethod, sdays, prep in ITEMS:
                 "proteinG": MACRO[i][0],
                 "fatG": MACRO[i][1],
                 "carbG": MACRO[i][2],
+                "sodiumMgPer100g": NATRIUM[i],
                 "kcalPerPack": [round(net[0] * k / 100), round(net[1] * k / 100)],
                 "kcalPerMeal": [
                     round(permeal[0] * k / 100),
                     round(permeal[1] * k / 100),
                 ],
                 "basis": basis,
+                "sodiumBasis": sodium_basis(i),
             },
             "storage": build_storage(i, smethod, sdays),
             "prep": prep,
@@ -971,6 +1064,9 @@ pantry = [
             "proteinG": PANTRY_MACRO[i][0],
             "fatG": PANTRY_MACRO[i][1],
             "carbG": PANTRY_MACRO[i][2],
+            "sodiumMgPer100g": PANTRY_NATRIUM[i],
+            "basis": "table",
+            "sodiumBasis": "table",
         },
         "edible": PANTRY_KCAL[i] is not None,
     }
@@ -1350,7 +1446,7 @@ R = [
         3,
         ["salt"],
         "番茄先炒出沙，不加糖不加酱油",
-        "盐 0.5 g",
+        "盐 0.3 g",
     ),
     (
         "scrambled-egg",
@@ -1575,7 +1671,7 @@ R = [
         3,
         ["salt", "olive-oil"],
         "90 秒 + 冰水",
-        "焯水盐 0.5 g，多数随水倒掉，仍按全量计",
+        "焯水盐 0.3 g，多数随水倒掉，仍按全量计",
     ),
     (
         "roast-veg-tray",
@@ -1850,7 +1946,7 @@ R = [
         30,
         2,
         ["salt", "olive-oil", "dried-thyme"],
-        "粗盐 0.5 g，手指压坑",
+        "粗盐 0.3 g，手指压坑",
         "220 ℃ 15 分钟",
     ),
     # 半成品 C 拆包
@@ -1865,7 +1961,7 @@ R = [
         2,
         ["salt", "garlic", "chili-flakes"],
         "只用肉和配菜，酱包丢弃",
-        "盐 0.5 g 重调味，酱包丢弃",
+        "盐 0.3 g 重调味，酱包丢弃",
     ),
     (
         "semi-marinated-chicken",
@@ -1985,7 +2081,7 @@ SALT_G_PER_DISH = rules.DISH_SALT_G
 # 不允许「不知道含不含钠」的调味料静默进账为 0。
 # (下锅量, 单位, 折合食盐 g, 约量)
 SEASONING = {
-    "salt": (SALT_G_PER_DISH, "g", SALT_G_PER_DISH, "2 g 平勺的四分之一"),
+    "salt": (SALT_G_PER_DISH, "g", SALT_G_PER_DISH, "2 g 平勺的六分之一"),
     "light-soy": (5, "ml", 0.9, "半汤匙（表：10 ml → 1.8 g）"),
     "dark-soy": (3, "ml", 0.4, "半汤匙，只上色（表：10 ml → 1.4 g）"),
     "oyster-sauce": (5, "g", 0.55, "一小勺（表：10 g → 1.1 g）"),
@@ -2017,37 +2113,53 @@ NO_SODIUM_SEASONING = {
 # 一份菜谱实际出几餐。大多数是 1，整只烤鸡拆三吃、整张披萨分两餐这类要说明。
 SERVINGS = {"semi-rotisserie": 3}
 
-NUTRI_ALL = {i: (KCAL[i][0], *MACRO[i]) for i in KCAL}
-NUTRI_ALL |= {i: ((PANTRY_KCAL[i] or 0), *PANTRY_MACRO[i]) for i in PANTRY_KCAL}
+NUTRI_ALL = {i: (KCAL[i][0], *MACRO[i], NATRIUM[i]) for i in KCAL}
+NUTRI_ALL |= {
+    i: ((PANTRY_KCAL[i] or 0), *PANTRY_MACRO[i], PANTRY_NATRIUM[i]) for i in PANTRY_KCAL
+}
+
+# 逐菜例外：做法表给 0，文案里却明确倒了油。蒜蓉娃娃菜是「蒸好淋热油 5 ml」，
+# 按做法记 0 会让日油账少 5 ml（44 kcal、4.6 g 脂肪）——与「文案写 1 g 盐、
+# 账记 0.5 g」是同一类错，只是油这边没有正则守着。
+OIL_OVERRIDE = {"garlic-bok-choy": 5}
 
 
 def recipe_nutrition(rid, ings, method, seasoning):
-    """按用量克数 × 每 100 g 宏量值折算；油按做法、钠按调味料逐项折算，不逐菜手写。
+    """按用量克数 × 每 100 g 宏量值折算；油按做法、钠按「调味料 + 食材」两段折算。
 
-    钠不是「有没有 salt」一个开关：生抽、蚝油、豆瓣酱、味噌、鸡精、帕玛森都要各记一笔，
-    否则一道用生抽的菜会和一道只用盐的菜显示同样的钠。
+    钠分两段记：
+    - `sodiumAddedMg` 是这一道菜能调的部分（盐、生抽、蚝油……），单菜判据看它；
+    - `sodiumNaturalMg` 是食材自带的（鸡胸 34、虾仁 165、鸡蛋 131 mg/100 g），
+      单菜判据管不了它，但它进一餐的合计与日账。
+    两段相加才是这道菜真吃下去的钠。只记第一段时，一道水煮虾和一道清水煮菜
+    在账上一样咸，而实差 165 mg。
     """
     unknown = set(seasoning) - SEASONING_SALT_G.keys() - NO_SODIUM_SEASONING
     if unknown:
         raise SystemExit(f"{rid}: 调味料 {sorted(unknown)} 未登记，无法判断含不含钠")
 
     grams = kcal = p = f = c = 0.0
+    na_natural = 0.0
+    label = False
     for iid, qty in ings:
         g = GRAMS.get((iid, qty))
         if g is None:
             raise SystemExit(f"{rid}: 缺用量克数：{iid} / {qty}")
-        k100, p100, f100, c100 = NUTRI_ALL[iid]
+        k100, p100, f100, c100, na100 = NUTRI_ALL[iid]
         grams += g
         kcal += k100 * g / 100
         p += p100 * g / 100
         f += f100 * g / 100
         c += c100 * g / 100
+        na_natural += na100 * g / 100
+        label = label or sodium_basis(iid) == "label"
     if method not in OIL_ML:
         raise SystemExit(f"{rid}: 缺做法油脂默认量：{method}")
-    oil = OIL_ML[method]
+    oil = OIL_OVERRIDE.get(rid, OIL_ML[method])
     kcal += oil * OIL_KCAL_PER_ML
     f += oil * OIL_FAT_PER_ML
     salt = sum(SEASONING_SALT_G.get(s, 0.0) for s in seasoning)
+    added = salt * rules.SALT_TO_SODIUM
     n = SERVINGS.get(rid, 1)
     return {
         "servings": n,
@@ -2056,7 +2168,10 @@ def recipe_nutrition(rid, ings, method, seasoning):
         "proteinG": round(p / n, 1),
         "fatG": round(f / n, 1),
         "carbG": round(c / n, 1),
-        "sodiumMg": round(salt * rules.SALT_TO_SODIUM / n),
+        "sodiumAddedMg": round(added / n),
+        "sodiumNaturalMg": round(na_natural / n),
+        "sodiumMg": round((added + na_natural) / n),
+        "sodiumBasis": "label" if label else "table",
         "oilMl": round(oil / n, 1),
     }
 
@@ -2116,7 +2231,7 @@ recipes = {
         "seasoning 与 ingredients 均可引用 ingredients.items 或 ingredients.pantry，两者合并为一个命名空间",
         "portability 见 portabilityScale",
         "nutrition 由脚本折算：用量克数 × ingredients/pantry 的每 100 g 宏量值，油按做法默认 ml、"
-        "钠按 sodium.json 的 dishSaltG 逐项累加（盐 0.5 g、生抽 5 ml 折 0.9 g 盐）",
+        "钠按 sodium.json 的 dishSaltG 逐项累加（盐 0.3 g、生抽 5 ml 折 0.9 g 盐）",
         "servingG 为每份生重；含骨、含壳的食材按可食部计，整只烤鸡这类多餐菜用 servings 记份数",
         "ingredients[].g 是该行用量的生重克数，与 nutrition 同源，可直接用于算采购量",
         "半成品自带的钠未计入 sodiumMg，这里只记自己另加的调味料；判据据此降级，"

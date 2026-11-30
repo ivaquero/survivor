@@ -58,8 +58,8 @@ function formCard(ctx) {
 
     <div class="field">
       <div class="field-head">
-        <label for="sodiumMaxPerDish">单菜钠上限</label>
-        <span class="hint">每道菜记 0.5 g 盐 = 200 mg</span>
+        <label for="sodiumMaxPerDish">单菜加盐上限</label>
+        <span class="hint">每道菜记 0.3 g 盐 = 120 mg，不含食材自带</span>
       </div>
       <select id="sodiumMaxPerDish" data-bind="sodiumMaxPerDish">
         ${SODIUM_OPTS.map(
@@ -102,14 +102,14 @@ function dishRow(d) {
     <div>
       <div class="name">${esc(d.name)}</div>
       <div class="meta">${esc(d.qty)} · ${esc(d.method)} ${esc(d.params)} · ${d.minutes} 分${
-        d.line === "semi" ? " · 半成品" : ""
+        d.sodiumBasis === "label" ? " · 按标签估" : ""
       }</div>
       <div class="meta">${esc(d.key)}</div>
     </div>
     <div class="nums">
       <b>${d.kcal}</b> kcal<br />
       蛋白 ${d.proteinG} g<br />
-      <span class="${d.line === "semi" ? "na" : ""}">钠 ${esc(d.sodiumLabel)}</span>
+      <span class="${d.sodiumBasis === "label" ? "na" : ""}">钠 ${esc(d.sodiumLabel)}</span>
     </div>
   </div>`;
 }
@@ -128,6 +128,9 @@ function barRow(label, part, unit) {
 /**
  * 今天这一层。判据按天定，只显示一餐的数字等于让用户自己心算另外两餐。
  * 三条都是后端算好的：前端只负责画宽度，不乘任何系数。
+ *
+ * 钠这一行是三段相加的：这一餐、固定的早餐、撒盐预留。「下一餐最多」才是可执行
+ * 的那个数——只报剩余会让人以为下一餐可以放开吃，而它同样受单餐上限约束。
  */
 function dayCard(day, energy) {
   const over = day.sodium.pct > 100 || day.oil.pct > 100 || day.kcal.pct > 100;
@@ -135,18 +138,22 @@ function dayCard(day, energy) {
   <div class="day">
     <div class="row-between">
       <b>今天</b>
-      <span class="hint">按日额度算，含水果 ${day.fruitKcal} kcal</span>
+      <span class="hint">含早餐 ${day.breakfastKcal} kcal、水果 ${day.fruitKcal} kcal、撒盐预留 ${day.reserveMg} mg</span>
     </div>
     ${barRow("钠", day.sodium, "mg")}
     ${barRow("油", day.oil, "g")}
     ${barRow("热量", day.kcal, "kcal")}
+    <p class="sub" style="margin:6px 0 0;font-size:12px">
+      钠 = 这一餐 ${day.sodium.meal.used} + 早餐 ${day.sodium.breakfast} + 撒盐预留 ${day.sodium.reserve} mg
+      · 下一餐最多 <b>${day.sodium.nextMealCap} mg</b>
+    </p>
     <p class="sub" style="margin:6px 0 0;font-size:12px">
       供能比 蛋白 ${energy.proteinPct}% · 脂肪 ${energy.fatPct}% · 碳水 ${energy.carbPct}%
       （判据 脂肪 ≤${energy.fatMaxPct}%、碳水 ≥${energy.carbMinPct}%）
     </p>
     ${
       over
-        ? `<div class="note warn" style="margin-top:8px">这一餐已超某项日额度，剩下两餐按上面剩的量倒推。</div>`
+        ? `<div class="note warn" style="margin-top:8px">已经超了某项日额度，下一餐按「下一餐最多」那一行倒推。</div>`
         : ""
     }
   </div>`;
@@ -177,7 +184,7 @@ function resultCard(ctx) {
   const t = r.totals;
   const dev = r.derived.kcalDeviationPct;
   const semiNote = r.semi.length
-    ? `<div class="note">${esc(r.semi.join("、"))} 是半成品：包装自带的钠与热量未计入上表，按标签补，半份上桌就折半加。</div>`
+    ? `<div class="note">${esc(r.semi.join("、"))} 的钠与热量按包装标示估（表里的 ≈ 就是这个意思），品牌间可达 2 倍。以实物标签为准，半份上桌就折半。</div>`
     : "";
 
   return `
@@ -214,7 +221,7 @@ function resultCard(ctx) {
       <button class="btn ghost" data-act="copy-meal">复制成文本</button>
     </div>
     <p class="sub" style="margin:10px 0 0;font-size:12px">
-      偏差 ${dev > 0 ? "+" : ""}${dev}% · 单菜钠上限 ${r.limits.sodiumMaxPerDish} mg · 蛋白下限 ${r.limits.proteinMin} g ·
+      偏差 ${dev > 0 ? "+" : ""}${dev}% · 单菜加盐上限 ${r.limits.sodiumMaxPerDish} mg · 蛋白下限 ${r.limits.proteinMin} g ·
       同样的条件只会得到同一组菜，想换就改条件。
     </p>
   </section>`;
@@ -268,7 +275,7 @@ export function onAction(act, el, ctx) {
           `- ${d.role}｜${d.name}｜${d.qty}｜${d.method} ${d.params}｜${d.kcal} kcal｜蛋白 ${d.proteinG} g｜钠 ${d.sodiumLabel}`
       ),
       `酱汁：${r.sauce.name}：${r.sauce.ratio}`,
-      `合计 ${r.totals.kcal} kcal / 蛋白 ${r.totals.proteinG} g / 钠 ${r.totals.sodiumMg} mg（日限 ${r.derived.sodiumSharePct}%）`,
+      `合计 ${r.totals.kcal} kcal / 蛋白 ${r.totals.proteinG} g / 钠 ${r.totals.sodiumMg} mg（占日额度 ${r.derived.sodiumDayPct}%，含早餐与撒盐预留；下一餐最多 ${r.derived.sodiumNextMealCap} mg）`,
       r.judge,
     ];
     navigator.clipboard?.writeText(lines.join("\n")).then(
