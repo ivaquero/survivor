@@ -295,7 +295,7 @@ function basketCards(ctx) {
         ? `<div class="note">还没选菜，这一份就是纯固定周转。要按菜单加量，先切到「加自选菜」。</div>`
         : ""
     }
-    <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
+    <div class="note plain">
       「折算到口」把损耗摊进去；只看标价会误判「量大价低」。固定周转每周都买，加菜只补差额，不叠加。
     </div>
   </section>`;

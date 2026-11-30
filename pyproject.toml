@@ -11,15 +11,6 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff]
-# fix / fix-only 都不开：`pnpm verify` 里的 ruff check 必须只读。
-# 开着 fix-only 时，即使传 --no-fix 也会写盘（它压过命令行），
-# 于是「验证」能悄悄改代码——门禁一旦会改被测对象，它就不再是门禁。
-# 要自动修，显式跑 `ruff check --fix` 或 `ruff format`。
-line-length = 100
-# 本地解释器是 3.14（见 .python-version），但语法下界按 3.11 写：
-# 发布沙箱只跑 `python server/main.py`，它的解释器版本不由我们决定。
-# 按 py314 格式化会让 ruff 产出 PEP 758 的 `except A, B:`（3.14 才合法），
-# 一旦线上是 3.12/3.13，整个进程起不来——这是零依赖换来的便利，不能拿语法去赌。
 target-version = "py311"
 
 [tool.ruff.format]
@@ -52,8 +43,6 @@ ignore = [
   "S101",
   "S310",
   "S603",
-  # ISC004 抓的是「列表里漏了逗号」，但 ruff format 拆长字符串时正是产出隐式拼接
-  # （本仓库的 _notes 与提示语都靠它拆行）。两条规则互相打架，忽略前者。
   "ISC004",
 ]
 unfixable = []
@@ -67,8 +56,7 @@ combine-as-imports = true
 force-wrap-aliases = true
 
 [tool.ruff.lint.per-file-ignores]
-# 两个文件先把 server/ 与 scripts/ 注入 sys.path 再 import，E402 是这条设计的必然结果
-"server/main.py" = ["E402", "S104"]  # S104：发布沙箱要求绑 0.0.0.0
+"server/main.py" = ["E402", "S104"]
 "server/api.py" = ["E402"]
 
 [tool.setuptools]

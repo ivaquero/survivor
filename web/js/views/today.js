@@ -43,7 +43,7 @@ function formCard(ctx) {
       </div>
       <input id="proteinMin" type="range" min="20" max="45" step="5"
         value="${state.proteinMin}" data-bind="proteinMin" />
-      <p class="sub" style="margin:4px 0 0;font-size:12px">
+      <p class="sub fine">
         这是下限，不是目标。701 kcal 的一餐里 35 g 就到 20% 供能的上限了——再往上顶，
         蛋白会挤掉碳水，而蛋白食物也是钠与钱的大头。
       </p>
@@ -63,7 +63,7 @@ function formCard(ctx) {
         <label>盐怎么放</label>
         <span class="hint" id="salt-hint">按菜量 0.15%：100 g 的碟子 0.2 g、220 g 的炒青菜 0.3 g</span>
       </div>
-      <p class="sub" style="margin:0;font-size:12px">
+      <p class="sub fine">
         盐跟着菜量走，不按「每道 0.3 g」发。大盘菜照小碟的盐量会淡，淡了必补——
         补的那一撮不在账上。这一项不给调，改了就不是这道菜了。
       </p>
@@ -149,10 +149,10 @@ function dayCard(day, energy) {
     ${barRow("钠", day.sodium, "mg")}
     ${barRow("油", day.oil, "g")}
     ${barRow("热量", day.kcal, "kcal")}
-    <p class="sub" style="margin:6px 0 0;font-size:12px">
+    <p class="sub fine">
       钠 = ${esc(meals)} + 早餐 ${day.sodium.breakfast} + 预留 ${day.sodium.reserve} mg ${nextCap}
     </p>
-    <p class="sub" style="margin:6px 0 0;font-size:12px">
+    <p class="sub fine">
       蔬菜 ${day.veg.used} g（两餐 ${day.veg.range[0]}~${day.veg.range[1]} g）
       · 蛋白 ${day.protein.used} g，供能 ${day.protein.energyPct}%（上限 ${day.protein.limitEnergyPct}%）
       · 供能比 蛋 ${energy.proteinPct}% / 脂 ${energy.fatPct}% / 碳 ${energy.carbPct}%
@@ -206,7 +206,7 @@ function resultCard(ctx) {
     : "";
 
   return `
-  <section class="card">
+  <section class="card receipt">
     <div class="row-between">
       <h2>这一餐</h2>
       <span class="hint">目标 ${r.targetKcal} kcal</span>
@@ -247,7 +247,7 @@ function resultCard(ctx) {
           : ""
       }
     </div>
-    <p class="sub" style="margin:10px 0 0;font-size:12px">
+    <p class="sub limits">
       偏差 ${dev > 0 ? "+" : ""}${dev}% · 这一餐可用钠 ${r.limits.sodiumMealCap} mg（一餐上限 ${r.limits.sodiumMealCapFull}）· 
       盐密度 ${r.limits.saltDensityPct}% · 蔬菜目标 ${r.limits.vegRange[0]}~${r.limits.vegRange[1]} g · 
       蛋白下限 ${r.limits.proteinMin} g。同样的条件只会得到同一组菜，想换就改条件。

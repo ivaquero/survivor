@@ -67,15 +67,15 @@ function budgetCard(ref) {
       <dt>一餐四道合计</dt><dd>≤ ${b.mealCapMg} mg（含食材自带钠）</dd>
       <dt>撒盐预留</dt><dd>每天 ${b.tableSaltMg} mg，进日账</dd>
     </dl>
-    <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
+    <div class="note plain">
       ${esc(b.densityNote)}
     </div>
-    <h4 style="margin:16px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)">餐盘模型一餐 = ${a.kcal} kcal</h4>
+    <h4>餐盘模型一餐 = ${a.kcal} kcal</h4>
     <dl class="kv" style="margin-top:6px">
       ${a.parts.map((p) => `<dt>${esc(p.role)} ${p.grams} g</dt><dd>${p.kcal} kcal</dd>`).join("")}
       <dt>油 ${a.oilMl} ml</dt><dd>${a.oilKcal} kcal</dd>
     </dl>
-    <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
+    <div class="note plain">
       锚点 ${a.kcal} 是餐盘模型，不是排餐目标。库里每份菜比它大，硬拿它当目标，每餐都会判超标。三个旋钮：${ref.knobs
         .map((k) => `${esc(k.action)} ${k.deltaKcal > 0 ? "+" : ""}${k.deltaKcal} kcal`)
         .join("；")}。

@@ -224,12 +224,15 @@ function errorCard(message) {
 }
 
 function buildTabs() {
-  document.getElementById("tabs").innerHTML = ORDER.map(
-    (k) =>
-      `<button class="tab" role="tab" data-tab="${k}" aria-selected="${
-        state.tab === k
-      }" tabindex="${state.tab === k ? 0 : -1}">${VIEWS[k].label}</button>`
-  ).join("");
+  // 编号是版式的一部分：三页像案卷的三章，01 / 02 / 03
+  document.getElementById("tabs").innerHTML = ORDER.map((k, i) => {
+    const on = state.tab === k;
+    return `<button class="tab" role="tab" data-tab="${k}" aria-selected="${on}"
+      tabindex="${on ? 0 : -1}"><span class="tab-no">${String(i + 1).padStart(
+        2,
+        "0"
+      )}</span>${VIEWS[k].label}</button>`;
+  }).join("");
 }
 
 async function boot() {
