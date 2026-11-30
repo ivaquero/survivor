@@ -6,13 +6,16 @@
  * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-const KEY = "meal-planner/v3";
+// v4：判定口径改了——一餐钠上限是日额度的 45%、每道菜记 0.5 g 盐。
+// 老状态里存着 sodiumMaxPerDish=800，对新数据（每道 200 mg）等于没有约束，
+// 直接换 key 让旧值失效，比写迁移更不容易出错。
+const KEY = "meal-planner/v4";
 
 const DEFAULTS = {
   tab: "today",
   // 组一餐
   proteinMin: 40,
-  sodiumMaxPerDish: 800,
+  sodiumMaxPerDish: 300,
   minutes: 25,
   kcal: "",
   allowSemi: false,

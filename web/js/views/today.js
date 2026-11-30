@@ -3,7 +3,7 @@ import { esc, skeleton, toast } from "../ui.js";
 
 export const label = "今晚吃什么";
 
-const SODIUM_OPTS = [400, 600, 800, 1000];
+const SODIUM_OPTS = [200, 300, 400, 600];
 
 function formCard(ctx) {
   const chips = state.have.length
@@ -59,13 +59,13 @@ function formCard(ctx) {
     <div class="field">
       <div class="field-head">
         <label for="sodiumMaxPerDish">单菜钠上限</label>
-        <span class="hint">每道菜记 1 g 盐 = 400 mg</span>
+        <span class="hint">每道菜记 0.5 g 盐 = 200 mg</span>
       </div>
       <select id="sodiumMaxPerDish" data-bind="sodiumMaxPerDish">
         ${SODIUM_OPTS.map(
           (n) =>
             `<option value="${n}" ${Number(state.sodiumMaxPerDish) === n ? "selected" : ""}>${n} mg${
-              n === 400 ? "（库里最低档，再低必然无解）" : n === 800 ? "（默认）" : ""
+              n === 200 ? "（库里最低档，再低必然无解）" : n === 300 ? "（默认）" : ""
             }</option>`
         ).join("")}
       </select>
@@ -111,6 +111,44 @@ function dishRow(d) {
       蛋白 ${d.proteinG} g<br />
       <span class="${d.line === "semi" ? "na" : ""}">钠 ${esc(d.sodiumLabel)}</span>
     </div>
+  </div>`;
+}
+
+function barRow(label, part, unit) {
+  const num = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
+  const width = Math.min(100, part.pct);
+  return `
+    <div class="day-row">
+      <span class="t">${label}</span>
+      <span class="bar"><i style="width:${width}%" data-over="${part.pct > 100 ? 1 : 0}"></i></span>
+      <span class="n"><b>${part.pct}%</b><span>剩 ${num(part.left)} ${unit}</span></span>
+    </div>`;
+}
+
+/**
+ * 今天这一层。判据按天定，只显示一餐的数字等于让用户自己心算另外两餐。
+ * 三条都是后端算好的：前端只负责画宽度，不乘任何系数。
+ */
+function dayCard(day, energy) {
+  const over = day.sodium.pct > 100 || day.oil.pct > 100 || day.kcal.pct > 100;
+  return `
+  <div class="day">
+    <div class="row-between">
+      <b>今天</b>
+      <span class="hint">按日额度算，含水果 ${day.fruitKcal} kcal</span>
+    </div>
+    ${barRow("钠", day.sodium, "mg")}
+    ${barRow("油", day.oil, "g")}
+    ${barRow("热量", day.kcal, "kcal")}
+    <p class="sub" style="margin:6px 0 0;font-size:12px">
+      供能比 蛋白 ${energy.proteinPct}% · 脂肪 ${energy.fatPct}% · 碳水 ${energy.carbPct}%
+      （判据 脂肪 ≤${energy.fatMaxPct}%、碳水 ≥${energy.carbMinPct}%）
+    </p>
+    ${
+      over
+        ? `<div class="note warn" style="margin-top:8px">这一餐已超某项日额度，剩下两餐按上面剩的量倒推。</div>`
+        : ""
+    }
   </div>`;
 }
 
@@ -162,8 +200,10 @@ function resultCard(ctx) {
       <div class="metric"><div class="k">热量</div><div class="v">${t.kcal}<small> kcal</small></div></div>
       <div class="metric"><div class="k">蛋白</div><div class="v">${t.proteinG}<small> g</small></div></div>
       <div class="metric"><div class="k">钠</div><div class="v">${t.sodiumMg}<small> mg</small></div></div>
-      <div class="metric"><div class="k">占日钠限</div><div class="v">${r.derived.sodiumSharePct}<small> %</small></div></div>
+      <div class="metric"><div class="k">脂肪供能</div><div class="v">${r.energy.fatPct}<small> %</small></div></div>
     </div>
+
+    ${dayCard(r.day, r.energy)}
 
     <div class="judge">${esc(r.judge)}</div>
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
@@ -192,7 +232,7 @@ export function onAction(act, el, ctx) {
   if (act === "reset-form") {
     patch({
       proteinMin: 40,
-      sodiumMaxPerDish: 800,
+      sodiumMaxPerDish: 300,
       minutes: 25,
       kcal: "",
       allowSemi: false,

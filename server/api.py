@@ -232,12 +232,14 @@ def compose_meal(payload: dict) -> dict:
         5000,
     )
     minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
-    meal_cap = std["sodiumMgPerDay"]
+    # 一餐的钠上限是日额度的 45%（rules.MEAL_SODIUM_SHARE），不是日额度本身。
+    # 把这两个数混用，就会让「这一餐吃掉 80% 日额度」被判成合格。
+    meal_cap = rules.meal_sodium_cap()
     kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
     have = _items(payload.get("have"), "item", "冰箱食材")
 
     target = kcal or meal.default_target(allow_semi)
-    dishes, relax, totals = meal.compose(
+    dishes, relax, _ = meal.compose(
         target, protein_min, per_dish, meal_cap, minutes, have or None, allow_semi
     )
     if not dishes:
@@ -247,11 +249,19 @@ def compose_meal(payload: dict) -> dict:
         )
         return {"ok": False, "reason": reason, "targetKcal": target}
 
-    note = ""
-    if relax == "time":
-        note = "库里没有能按时做完的组合，已放宽用时，实际最长一道超了"
+    note = {
+        "": "",
+        "strict": "",
+        "time": "库里没有能按时做完的组合，已放宽用时，实际最长一道超了",
+        "energy": "没有脂肪与碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+    }.get(relax, "")
 
     sauce = meal.pick_sauce(dishes)
+    # 酱汁由菜决定，选组合时还不知道是哪一种，所以出结果后并进合计再算日账。
+    # 不并就会让日油账少掉那 5 ml、日钠账少掉 80 mg。
+    totals = meal.totals(dishes, sauce)
+    energy = rules.energy_ratio(totals)
+    day = rules.day_budget(totals)
     return {
         "ok": True,
         "dishes": _plate_rows(dishes),
@@ -262,10 +272,20 @@ def compose_meal(payload: dict) -> dict:
         "judge": meal.judge(totals, dishes, target, protein_min, per_dish, meal_cap),
         "sauce": sauce,
         "semi": [r["name"] for r in dishes if r["line"] == "semi"],
-        # 展示用的两个百分比也由后端给，前端只格式化——避免界面自己再乘一遍
+        # 今天这一层：钠、油、热量各占日额度多少，剩下多少。判据按天定，
+        # 界面必须能回答「还剩多少」，否则用户只会看到一餐的数字然后自己猜。
+        "day": day,
+        "energy": {
+            "proteinPct": round(energy["protein"] * 100),
+            "fatPct": round(energy["fat"] * 100),
+            "carbPct": round(energy["carb"] * 100),
+            "fatMaxPct": round(rules.FAT_ENERGY_MAX * 100),
+            "carbMinPct": round(rules.CARB_ENERGY_MIN * 100),
+        },
+        # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍
         "derived": {
             "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
-            "sodiumSharePct": round(totals["sodiumMg"] / meal_cap * 100),
+            "sodiumSharePct": day["sodium"]["pct"],
             "proteinShortG": round(max(0.0, protein_min - totals["proteinG"]), 1),
         },
         "limits": {

@@ -39,7 +39,7 @@ pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
 pnpm test      # HTTP 层门禁：真起服务打 17 条断言
-pnpm verify    # selfcheck 七段 + ruff + pnpm check + pnpm test，发布前跑这个
+pnpm verify    # selfcheck 八段 + ruff + pnpm check + pnpm test，发布前跑这个
 ```
 
 **没有构建步骤是刻意的。** 四屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
@@ -102,7 +102,32 @@ survivor/
    「网页一份数、脚本一份数」，等于把 `selfcheck.py` 白做。
 2. **数据不复制。** `server/` 与 `web/` 不持有任何 JSON 副本，运行时读
    `meal-planner/data/`；整仓上传，天然单源。
-3. **发布前跑自检。** `python scripts/selfcheck.py` 七段全绿才发布。
+3. **发布前跑自检。** `python scripts/selfcheck.py` 八段全绿才发布。
+
+## 营养判据：按天算，不按餐算
+
+指南的每个数字都是日额度，所以一餐必须能折回「今天还剩多少」。此前只有一个例外：
+钠的日额度被当成单餐上限用，四道菜各 1 g 盐就吃掉 80%，然后让用户「其余两餐不放盐」。
+现在四层是分开的：
+
+| 层 | 数字 | 出处 |
+| :--- | :--- | :--- |
+| 每道菜 | 0.5 g 盐 = 200 mg 钠 | `rules.DISH_SALT_G` |
+| 单菜上限 | 300 mg（留 100 给酱油蚝油） | `standards.sodiumMaxPerDishMg` |
+| 一餐合计 | 900 mg = 日额度的 45% | `rules.meal_sodium_cap()` |
+| 一天 | 钠 2000 mg、油 25 g、热量 2000 kcal | `rules.DAILY_*` |
+
+`/api/compose` 除了这一餐的绝对值，还返回 `day`：钠、油、热量各占日额度的百分比与
+剩余量（热量含每天 250 g 水果，约 128 kcal）。前端只画宽度，不乘任何系数。
+
+**供能比按一餐判，不按单道菜判。** 一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为
+65%——那是「一道菜只占餐盘四分之一」的正常结果，按单菜判，45 道菜没有一道能过。
+`compose()` 在选组合时就要求脂肪 ≤30%、碳水 ≥40%，选不出才放宽（返回值里
+`relax="energy"`），并说明该换哪一道。`selfcheck` 第 3 段跑五个热量目标验证这件事。
+
+奶、豆、坚果原先不在采购基线里，钙大约只有 400 mg/天。现在基线是 16 项，含酸奶 4 盒、
+豆腐 2 块、坚果 1 袋。半成品的包装钠仍不计入合计（只能读标签），但结论不再说「达标」，
+改成「按标签补上后再判」——知道自己哪里没算，比假装算全了重要。
 
 ## 定位与天气：为什么在服务端
 
@@ -129,7 +154,7 @@ survivor/
 cd meal-planner
 uv run python scripts/gen.py
 uv run python scripts/build_plan.py
-uv run python scripts/selfcheck.py        # 七段全绿
+uv run python scripts/selfcheck.py        # 八段全绿
 ```
 
 网页刷新即生效——`api.py` 每次请求都重新读 `data/`，没有中间缓存，也不需要构建。
@@ -141,7 +166,7 @@ Python；零依赖所以不必先装任何东西）。服务监听 `PORT`、绑�
 单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
-发布前跑 `pnpm verify`（自检七段 + ruff + 前端 lint/格式 + HTTP 门禁）。
+发布前跑 `pnpm verify`（自检八段 + ruff + 前端 lint/格式 + HTTP 门禁）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。

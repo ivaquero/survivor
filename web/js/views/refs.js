@@ -63,6 +63,7 @@ function budgetCard(ref) {
     <dl class="kv">
       <dt>每天</dt><dd>${b.dailyG} g / ${b.dailyMg} mg</dd>
       <dt>每道菜</dt><dd>${b.dishG} g / ${b.dishMg} mg</dd>
+      <dt>一餐四道合计</dt><dd>≤ ${b.mealCapMg} mg</dd>
       <dt>重味上限</dt><dd>${b.heavyDishG} g / ${b.heavyDishMg} mg</dd>
     </dl>
     <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">

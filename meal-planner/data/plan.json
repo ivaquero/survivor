@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generatedFrom": ["references/constraints.md", "references/menu.md", "ingredients.json", "recipes.json"],
   "standards": {
-    "kcalPerMeal": 565,
+    "kcalPerMeal": 521,
     "proteinPerMealG": [100, 150],
     "saltGPerDay": 5,
     "sodiumMgPerDay": 2000,
@@ -190,7 +190,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -381,7 +381,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -565,7 +565,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -766,7 +766,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -955,7 +955,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -1160,7 +1160,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -1384,7 +1384,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",
@@ -1617,7 +1617,7 @@
           "packUnit": "块",
           "packNetG": [250, 300],
           "baselineUnits": 2,
-          "note": "豆腐 2 块：每周两次豆制品"
+          "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
         },
         {
           "item": "nuts",

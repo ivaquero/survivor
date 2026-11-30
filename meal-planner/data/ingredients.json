@@ -22,7 +22,7 @@
     ],
     "salt_g_perDay": 5,
     "addedSugar_g_perDay": 0,
-    "kcalPerMealExample": 565
+    "kcalPerMealExample": 521
   },
   "nutritionBasis": {
     "table": "食物成分表标准值（生重），用于鸡胸、蔬菜、米面、蛋等基础食材",
@@ -2369,7 +2369,7 @@
       {
         "item": "tofu",
         "units": 2,
-        "note": "豆腐 2 块：每周两次豆制品"
+        "note": "豆腐 2 块：冷藏只有 3 天，分两次买"
       },
       {
         "item": "nuts",

@@ -61,13 +61,15 @@ CARB_ENERGY_MIN = 0.40
 DISH_FAT_WARN = 0.60
 
 # ---------------------------------------------------------------- 餐盘模型
-# 一餐的标准配置：蛋白 125 g、蔬菜 200 g、生米 70 g、油 10 ml
+# 一餐的标准配置：蛋白 125 g、蔬菜 200 g、生米 70 g、油 5 ml。
+# 油与 gen.py 的 OIL_ML（每道菜默认用油）同口径：四道菜合计 15~20 ml，
+# 一天两餐正餐就接近 25 g 的日额度，剩下留给早餐与酱汁。
 PLATE = (
     ("chicken-breast", 125, "蛋白"),
     ("broccoli", 200, "蔬菜"),
     ("rice", 70, "主食（生米）"),
 )
-PLATE_OIL_ML = 10
+PLATE_OIL_ML = 5
 
 # 一道菜算「主菜」的蛋白下限：100 g 生蛋白约含 20 g 蛋白
 MAIN_DISH_PROTEIN_G = 20.0
@@ -144,7 +146,7 @@ def knobs(kcal_by_id):
     chicken_50g = kcal_of(50, kcal_by_id["chicken-breast"])
     return [
         {"action": "主食 +10 g 生米", "deltaKcal": _r(rice_10g)},
-        {"action": "油 −10 ml", "deltaKcal": -_r(oil_kcal(10))},
+        {"action": "油 −5 ml", "deltaKcal": -_r(oil_kcal(5))},
         {"action": "蛋白 150 g → 100 g（鸡胸）", "deltaKcal": -_r(chicken_50g)},
     ]
 

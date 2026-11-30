@@ -100,6 +100,21 @@ class Api(unittest.TestCase):
         self.assertTrue(data["ok"], data.get("reason"))
         self.assertTrue(data["dishes"])
 
+        # 契约：一餐必须带得动「今天」这一层。判据按天定，
+        # 只返回一餐的绝对值，界面就没法回答「还剩多少」。
+        day = data["day"]
+        for key in ("sodium", "oil", "kcal"):
+            self.assertIn(key, day)
+            for field in ("used", "limit", "pct", "left"):
+                self.assertIn(field, day[key])
+        # 钠按日额度算：一餐 40% 上下，不是「日上限 80%」
+        self.assertLessEqual(day["sodium"]["pct"], 47, day)
+        # 油必须把酱汁算进去，否则日油账会少掉那 5 ml
+        self.assertGreater(data["totals"]["oilMl"], 0)
+        # 供能比在同一份响应里给出，前端不自己算
+        self.assertIn("fatPct", data["energy"])
+        self.assertLessEqual(data["energy"]["fatPct"], 31, data["energy"])
+
     def test_06_basket(self) -> None:
         status, data = self.json_of("/api/basket", {})
         self.assertEqual(status, 200)
