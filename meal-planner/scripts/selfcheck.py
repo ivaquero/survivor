@@ -3,10 +3,12 @@
     python scripts/selfcheck.py
     python scripts/selfcheck.py --json
 
-七段，顺序从底向上：id 闭合 → 计划不变式 → 钠折算 → 价格表 → 保鲜期 → 水果表 → 重建一致。
-前两段在本文件里算，后四段分别调 `price.check()`、`shelf.check()`、`fruit.check()`，
-以及起子进程跑 `gen.py --check` 与 `build_plan.py --check`——判据写在各自脚本里，
-这里不复制一份，否则两处必然走样。
+八段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 价格表 → 保鲜期
+→ 水果表 → 重建一致。
+
+前三段在本文件里算（供能比调 `compose()` 真组几餐）；后五段分别调
+`price.check()`、`shelf.check()`、`fruit.check()`，以及起子进程跑 `gen.py --check`
+与 `build_plan.py --check`——判据写在各自脚本里，这里不复制一份，否则两处必然走样。
 
 退出码：0 全过，1 有条目未过。改数据，不要改判据。
 """
@@ -21,6 +23,7 @@ import sys
 from collections.abc import Callable
 from typing import TypedDict
 
+import compose
 import fruit
 import price
 import query
@@ -356,9 +359,74 @@ def check_rebuild():
     return errs, "；".join(outs)
 
 
+def check_energy():
+    """一餐的供能比：脂肪 ≤ 30%、碳水 ≥ 40%。
+
+    按**一餐**算，不按单道菜算。一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为
+    65%——那是「一道菜只占餐盘四分之一」的结果，不是菜错了；按单菜判，45 道菜
+    没有一道能过，判据就成了摆设。
+
+    做法是用 `compose()` 跑五个热量目标，看它真能组出什么。这比逐菜算更贴近用户：
+    用户吃的是一餐，不是一道菜。任何一档落到 `relax="energy"`，说明库里凑不出
+    合格的组合，那就是数据债，要改菜或加低脂蛋白，不是改判据。
+
+    单道菜只做提示：脂肪供能 > 60% 的是「它自己就是油」（全蛋、肥肉、油炸），
+    配餐时会被优先排除，列出来是为了让人知道该改哪几道。
+    """
+    plan = query.load("plan.json")
+    std = plan["standards"]
+    errs: list[str] = []
+    rows: list[str] = []
+    # 目标取库里真实会出现的区间：中位组合 770 上下各一档
+    for target in (550, 650, 770, 900, 1050):
+        dishes, relax, _ = compose.compose(
+            target,
+            30.0,
+            std["sodiumMaxPerDishMg"],
+            rules.meal_sodium_cap(),
+            45,
+        )
+        if not dishes:
+            errs.append(f"目标 {target} kcal 凑不出组合（蛋白 30 g / 单菜钠 {std['sodiumMaxPerDishMg']} mg）")
+            continue
+        t = compose.totals(dishes, compose.pick_sauce(dishes))
+        e = rules.energy_ratio(t)
+        rows.append(
+            f"{target}→脂 {e['fat']:.0%}/碳 {e['carb']:.0%}"
+            + ("（放宽了供能比）" if relax == "energy" else "")
+        )
+        if relax == "energy":
+            errs.append(
+                f"目标 {target} kcal 只能靠放宽供能比凑出："
+                f"脂肪 {e['fat']:.0%}、碳水 {e['carb']:.0%}，"
+                "需要加低脂蛋白（鸡胸 / 虾 / 豆腐）或减主食旁的油"
+            )
+        if e["fat"] > rules.FAT_ENERGY_MAX + 0.01:
+            errs.append(
+                f"目标 {target} kcal 的一餐脂肪供能 {e['fat']:.0%}，超 "
+                f"{rules.FAT_ENERGY_MAX:.0%}：{'、'.join(r['name'] for r in dishes)}"
+            )
+        if e["carb"] < rules.CARB_ENERGY_MIN - 0.01:
+            errs.append(
+                f"目标 {target} kcal 的一餐碳水供能 {e['carb']:.0%}，低于 "
+                f"{rules.CARB_ENERGY_MIN:.0%}：{'、'.join(r['name'] for r in dishes)}"
+            )
+
+    greasy = [
+        r["name"]
+        for r in query.load("recipes.json")["items"]
+        if (rules.energy_ratio(r["nutrition"])["fat"] > rules.DISH_FAT_WARN)
+    ]
+    detail = "；".join(rows)
+    if greasy:
+        detail += f"；单菜脂肪 >{rules.DISH_FAT_WARN:.0%} 的 {len(greasy)} 道（配餐时优先排除）"
+    return errs, detail
+
+
 STAGES: tuple[tuple[str, Callable[[], tuple[list[str], str]]], ...] = (
     ("id 闭合", check_ids),
     ("计划不变式", check_plan),
+    ("供能比", check_energy),
     ("钠折算", check_sodium),
     ("价格表", check_price),
     ("保鲜期", check_shelf),

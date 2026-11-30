@@ -39,7 +39,7 @@
         "proteinG": 13.0,
         "fatG": 14.1,
         "carbG": 1.5,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -72,7 +72,7 @@
         "proteinG": 13.0,
         "fatG": 9.5,
         "carbG": 1.5,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -105,7 +105,7 @@
         "proteinG": 13.0,
         "fatG": 9.5,
         "carbG": 1.5,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -139,12 +139,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 320,
-        "kcal": 276,
+        "kcal": 232,
         "proteinG": 15.0,
-        "fatG": 19.1,
+        "fatG": 14.5,
         "carbG": 10.3,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": false
@@ -178,12 +178,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 155,
-        "kcal": 340,
+        "kcal": 296,
         "proteinG": 19.5,
-        "fatG": 27.5,
+        "fatG": 22.9,
         "carbG": 2.3,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": false
@@ -213,12 +213,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 137,
-        "kcal": 271,
+        "kcal": 226,
         "proteinG": 31.5,
-        "fatG": 12.6,
+        "fatG": 8.0,
         "carbG": 0.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -257,7 +257,7 @@
         "proteinG": 21.3,
         "fatG": 18.2,
         "carbG": 3.8,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -294,12 +294,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 312,
-        "kcal": 288,
+        "kcal": 261,
         "proteinG": 34.7,
-        "fatG": 11.1,
+        "fatG": 8.4,
         "carbG": 5.2,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -328,12 +328,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 130,
-        "kcal": 324,
+        "kcal": 280,
         "proteinG": 24.1,
-        "fatG": 24.8,
+        "fatG": 20.2,
         "carbG": 0.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -373,12 +373,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 380,
-        "kcal": 433,
+        "kcal": 407,
         "proteinG": 30.1,
-        "fatG": 25.7,
+        "fatG": 22.9,
         "carbG": 20.5,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -416,7 +416,7 @@
         "proteinG": 28.0,
         "fatG": 18.1,
         "carbG": 2.7,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -447,12 +447,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 112,
-        "kcal": 262,
+        "kcal": 218,
         "proteinG": 23.0,
-        "fatG": 17.0,
+        "fatG": 12.4,
         "carbG": 0.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -492,12 +492,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 395,
-        "kcal": 395,
+        "kcal": 368,
         "proteinG": 21.3,
-        "fatG": 26.9,
+        "fatG": 24.1,
         "carbG": 15.6,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -531,7 +531,7 @@
         "proteinG": 41.0,
         "fatG": 18.6,
         "carbG": 0.0,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -567,12 +567,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 250,
-        "kcal": 398,
+        "kcal": 354,
         "proteinG": 20.1,
-        "fatG": 28.4,
+        "fatG": 23.8,
         "carbG": 13.5,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -609,7 +609,7 @@
         "proteinG": 22.2,
         "fatG": 19.0,
         "carbG": 1.5,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -640,12 +640,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 175,
-        "kcal": 452,
+        "kcal": 408,
         "proteinG": 35.0,
-        "fatG": 32.8,
+        "fatG": 28.2,
         "carbG": 0.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -684,7 +684,7 @@
         "proteinG": 27.6,
         "fatG": 11.5,
         "carbG": 8.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -719,7 +719,7 @@
         "proteinG": 27.0,
         "fatG": 6.8,
         "carbG": 4.5,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -750,12 +750,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 100,
-        "kcal": 173,
+        "kcal": 129,
         "proteinG": 18.0,
-        "fatG": 10.2,
+        "fatG": 5.6,
         "carbG": 1.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": false
@@ -788,7 +788,7 @@
         "proteinG": 4.5,
         "fatG": 3.4,
         "carbG": 7.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 3.0
       },
       "role": "side",
@@ -833,7 +833,7 @@
         "proteinG": 5.5,
         "fatG": 5.0,
         "carbG": 48.8,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "side",
@@ -872,7 +872,7 @@
         "proteinG": 4.8,
         "fatG": 0.7,
         "carbG": 8.6,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "side",
@@ -903,12 +903,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 200,
-        "kcal": 120,
+        "kcal": 32,
         "proteinG": 1.4,
-        "fatG": 9.4,
+        "fatG": 0.2,
         "carbG": 6.0,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 0.0
       },
       "role": "side",
       "proteinAdequate": false
@@ -938,12 +938,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 175,
-        "kcal": 109,
+        "kcal": 83,
         "proteinG": 4.7,
-        "fatG": 7.5,
+        "fatG": 4.8,
         "carbG": 5.8,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "side",
       "proteinAdequate": false
@@ -978,12 +978,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 220,
-        "kcal": 128,
+        "kcal": 57,
         "proteinG": 4.8,
-        "fatG": 8.0,
+        "fatG": 0.7,
         "carbG": 8.6,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 0.0
       },
       "role": "side",
       "proteinAdequate": false
@@ -1017,7 +1017,7 @@
         "proteinG": 3.4,
         "fatG": 4.9,
         "carbG": 6.0,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "side",
@@ -1058,7 +1058,7 @@
         "proteinG": 11.6,
         "fatG": 1.6,
         "carbG": 68.8,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "staple",
@@ -1103,7 +1103,7 @@
         "proteinG": 36.2,
         "fatG": 23.4,
         "carbG": 42.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "staple",
@@ -1139,12 +1139,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 245,
-        "kcal": 351,
+        "kcal": 325,
         "proteinG": 9.9,
-        "fatG": 8.1,
+        "fatG": 5.3,
         "carbG": 60.1,
-        "sodiumMg": 400,
-        "oilMl": 8.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "staple",
       "proteinAdequate": false
@@ -1181,7 +1181,7 @@
         "proteinG": 9.1,
         "fatG": 2.1,
         "carbG": 74.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "staple",
@@ -1221,7 +1221,7 @@
         "proteinG": 18.1,
         "fatG": 19.9,
         "carbG": 48.8,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -1300,7 +1300,7 @@
         "proteinG": 34.9,
         "fatG": 16.7,
         "carbG": 20.2,
-        "sodiumMg": 133,
+        "sodiumMg": 67,
         "oilMl": 0.0
       },
       "role": "main",
@@ -1338,7 +1338,7 @@
         "proteinG": 16.5,
         "fatG": 13.4,
         "carbG": 52.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "main",
@@ -1416,7 +1416,7 @@
         "proteinG": 13.2,
         "fatG": 9.8,
         "carbG": 63.3,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -1457,12 +1457,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 432,
-        "kcal": 678,
+        "kcal": 633,
         "proteinG": 44.9,
-        "fatG": 22.0,
+        "fatG": 17.4,
         "carbG": 65.2,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -1502,12 +1502,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 295,
-        "kcal": 549,
+        "kcal": 504,
         "proteinG": 24.8,
-        "fatG": 21.7,
+        "fatG": 17.1,
         "carbG": 62.7,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -1547,12 +1547,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 310,
-        "kcal": 444,
+        "kcal": 400,
         "proteinG": 12.2,
-        "fatG": 10.9,
+        "fatG": 6.3,
         "carbG": 72.1,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": false
@@ -1591,7 +1591,7 @@
         "proteinG": 16.1,
         "fatG": 9.8,
         "carbG": 6.8,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 0.0
       },
       "role": "side",
@@ -1626,7 +1626,7 @@
         "proteinG": 10.0,
         "fatG": 9.6,
         "carbG": 56.2,
-        "sodiumMg": 400,
+        "sodiumMg": 200,
         "oilMl": 5.0
       },
       "role": "main",
@@ -1657,12 +1657,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 350,
-        "kcal": 613,
+        "kcal": 569,
         "proteinG": 28.0,
-        "fatG": 33.7,
+        "fatG": 29.1,
         "carbG": 45.5,
-        "sodiumMg": 400,
-        "oilMl": 10.0
+        "sodiumMg": 200,
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -1691,12 +1691,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 130,
-        "kcal": 270,
+        "kcal": 226,
         "proteinG": 26.0,
-        "fatG": 15.1,
+        "fatG": 10.4,
         "carbG": 5.2,
         "sodiumMg": 0,
-        "oilMl": 10.0
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true
@@ -1725,12 +1725,12 @@
       "nutrition": {
         "servings": 1,
         "servingG": 150,
-        "kcal": 283,
+        "kcal": 239,
         "proteinG": 27.0,
-        "fatG": 16.0,
+        "fatG": 11.4,
         "carbG": 4.5,
         "sodiumMg": 0,
-        "oilMl": 10.0
+        "oilMl": 5.0
       },
       "role": "main",
       "proteinAdequate": true

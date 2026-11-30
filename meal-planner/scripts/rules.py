@@ -31,9 +31,34 @@ CONVECTION_DELTA_C = 20
 
 # ---------------------------------------------------------------- 盐的预算
 DAILY_SALT_G = 5  # WHO 上限，克/天
-DISH_SALT_G = 1.0  # 常规每道菜的额度
-DISH_SALT_G_HEAVY = 1.2  # 全天唯一一次「重味」可以用到这个数
-SALT_SPOON_G = 2.0  # 2 g 平勺，一平勺 = 2 g 盐
+# 常规每道菜的额度。一个人一餐是四道菜（蛋白 + 两蔬菜 + 主食），
+# 每道 1 g 就是 4 g，一天只剩 1 g 给另外两餐——这是「其余两餐不放盐」的由来，
+# 属于把日额度当单餐额度用。0.5 g/道 时四道合计 2 g，正好是日额度的 40%。
+DISH_SALT_G = 0.5
+DISH_SALT_G_HEAVY = 0.8  # 全天唯一一次「重味」可以用到这个数
+SALT_SPOON_G = 2.0  # 2 g 平勺，一勺分四道菜
+
+# ---------------------------------------------------------------- 日的额度
+# 指南按天定判据，不按餐定。这三项是一餐折算进日额度的分母。
+DAILY_OIL_G = 25  # 烹调油 25~30 g/天，取下限
+DAILY_KCAL = 2000  # 轻体力成年人的中性值；不是个人目标，只用来算占比
+# 一餐能吃掉的日钠额度上限。三餐均分是 33%，一餐留到 45% 是给「这餐吃得重」的余量，
+# 仍保证另外两餐合计有一半以上。
+MEAL_SODIUM_SHARE = 0.45
+
+# ---------------------------------------------------------------- 供能比
+# 中国居民膳食指南：脂肪 20%~30%，碳水 50%~65%。判据按**一餐**算，不按单道菜算：
+# 一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为 65%——那不是菜做得不对，
+# 是「一道菜只占餐盘四分之一」这个事实。把单菜当判据，45 道菜没有一道能过。
+#
+# 碳水下限对单餐取 40% 而不是全日的 50%：一餐的碳水几乎全来自主食那一格，
+# 主食占一餐热量四成时，单人一餐的碳水占比就在 40% 上下。全日口径仍是 50%~65%，
+# 由另外两餐（早餐燕麦、午餐主食）补齐。
+FAT_ENERGY_MAX = 0.30
+CARB_ENERGY_MIN = 0.40
+# 单道菜的脂肪供能超过这个数，说明它自己就是油（全蛋、肥肉、油炸），
+# 配餐时会明显拉高一餐的脂肪。只作提示，不作判据。
+DISH_FAT_WARN = 0.60
 
 # ---------------------------------------------------------------- 餐盘模型
 # 一餐的标准配置：蛋白 125 g、蔬菜 200 g、生米 70 g、油 10 ml
@@ -227,7 +252,84 @@ def salt_budget():
         "heavyDishG": DISH_SALT_G_HEAVY,
         "heavyDishMg": round(salt_to_sodium(DISH_SALT_G_HEAVY)),
         "spoonG": SALT_SPOON_G,
-        "spoonNote": f"2 g 平勺，每道菜半勺（{DISH_SALT_G} g）",
+        "spoonNote": (
+            f"2 g 平勺，一勺分四道菜（每道 {DISH_SALT_G:g} g）；"
+            "酱油、蚝油、豆瓣酱另按 sodium.json 计"
+        ),
+        "mealCapMg": meal_sodium_cap(),
+        "mealCapNote": (
+            f"一餐合计不超过日额度的 {MEAL_SODIUM_SHARE:.0%}"
+            f"（{meal_sodium_cap()} mg），剩下的留给另外两餐"
+        ),
+    }
+
+
+def meal_sodium_cap():
+    """一餐四道菜的钠合计上限。这是「餐」的额度，不是「天」的额度。"""
+    return round(salt_to_sodium(DAILY_SALT_G) * MEAL_SODIUM_SHARE)
+
+
+def energy_ratio(nutrition):
+    """一份营养的供能占比。脂肪 9 kcal/g，蛋白与碳水各 4 kcal/g。
+
+    返回小数而非百分数：判据用小数比，展示时才乘 100。
+    """
+    k = nutrition.get("kcal") or 0
+    if k <= 0:
+        return {"protein": 0.0, "fat": 0.0, "carb": 0.0}
+    return {
+        "protein": nutrition.get("proteinG", 0) * 4 / k,
+        "fat": nutrition.get("fatG", 0) * 9 / k,
+        "carb": nutrition.get("carbG", 0) * 4 / k,
+    }
+
+
+def fruit_daily_kcal():
+    """每天水果的估算热量：品种表均值 × 每日克数。
+
+    水果不参与菜谱营养核算（`fruit.json` 的 `_notes` 明写），但它是当天真吃下去的。
+    日账里不记这一项，等于每天少算约 130 kcal——对一个管体重的工具，这是漏账。
+    """
+    global _FRUIT_KCAL
+    if _FRUIT_KCAL is None:
+        d = _load("fruit.json")
+        grams = sum(d["dailyBasisG"]) / 2
+        vals = [v["kcalPer100g"] for v in d["varieties"] if v.get("kcalPer100g")]
+        _FRUIT_KCAL = round(grams * (sum(vals) / len(vals)) / 100) if vals else 0
+    return _FRUIT_KCAL
+
+
+_FRUIT_KCAL: int | None = None
+
+
+def day_budget(totals, fruit_kcal=None):
+    """一餐折进日额度后的三条占用：钠、油、热量。
+
+    判据按天定，所以界面必须能回答「今天还剩多少」。这里只折算，不判断——
+    判断在 compose.judge()，展示在 render() 与前端进度条，三处共用同一组数字。
+
+    `fruit_kcal` 缺省按品种表均值估（`fruit_daily_kcal()`）。水果不进菜谱营养核算，
+    但它确实是当天吃下去的热量，漏记就等于把体重账算少了。
+    """
+    if fruit_kcal is None:
+        fruit_kcal = fruit_daily_kcal()
+    na_limit = round(salt_to_sodium(DAILY_SALT_G))
+    oil_g = totals.get("oilG", 0.0)
+    kcal = totals.get("kcal", 0) + fruit_kcal
+
+    def part(used, limit):
+        return {
+            "used": round(used, 1),
+            "limit": limit,
+            "pct": round(used / limit * 100) if limit else 0,
+            "left": round(max(0.0, limit - used), 1),
+        }
+
+    return {
+        "sodium": part(totals.get("sodiumMg", 0), na_limit),
+        "oil": part(oil_g, DAILY_OIL_G),
+        "kcal": part(kcal, DAILY_KCAL),
+        "fruitKcal": round(fruit_kcal),
     }
 
 
@@ -321,8 +423,12 @@ def report():
 
     b = salt_budget()
     print(
-        f"盐预算：每天 {b['dailyG']} g（{b['dailyMg']} mg），"
-        f"常规每道菜 {b['dishG']} g，重味 {b['heavyDishG']} g（{b['heavyDishMg']} mg）"
+        f"盐预算：每天 {b['dailyG']} g（{b['dailyMg']} mg），每道菜 {b['dishG']} g"
+        f"（{b['dishMg']} mg），一餐合计上限 {b['mealCapMg']} mg，重味 {b['heavyDishG']} g"
+    )
+    print(
+        f"日额度：油 {DAILY_OIL_G} g、热量 {DAILY_KCAL} kcal；"
+        f"供能比脂肪 ≤ {FAT_ENERGY_MAX:.0%}、碳水 ≥ {CARB_ENERGY_MIN:.0%}"
     )
 
     p = pizza_account()

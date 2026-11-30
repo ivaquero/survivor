@@ -196,6 +196,14 @@
       ]
     },
     {
+      "id": "yogurt",
+      "class": "protein",
+      "price": [
+        9,
+        15
+      ]
+    },
+    {
       "id": "butter",
       "class": "protein",
       "price": [
@@ -241,6 +249,14 @@
       "price": [
         18,
         32
+      ]
+    },
+    {
+      "id": "nuts",
+      "class": "staple",
+      "price": [
+        12,
+        22
       ]
     },
     {

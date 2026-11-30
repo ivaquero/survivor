@@ -6,7 +6,7 @@
     "proteinPerMealG": [100, 150],
     "saltGPerDay": 5,
     "sodiumMgPerDay": 2000,
-    "sodiumMaxPerDishMg": 800,
+    "sodiumMaxPerDishMg": 300,
     "proteinMinPerDishG": 20,
     "weakMainsMax": 12,
     "maxRecipesPerWeek": 7,
@@ -175,6 +175,33 @@
           "note": "净菜 2 袋"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -189,11 +216,11 @@
         "side": 0,
         "staple": 0,
         "servings": 5,
-        "kcalAvg": 218,
+        "kcalAvg": 201,
         "proteinAvg": 14.7,
         "weakMains": 5,
-        "sodiumAvg": 400,
-        "kcalTotal": 1092
+        "sodiumAvg": 200,
+        "kcalTotal": 1004
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 5, "semiAllowed": true}
     },
@@ -339,6 +366,33 @@
           "note": "菌菇 1 盒"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -353,11 +407,11 @@
         "side": 0,
         "staple": 0,
         "servings": 6,
-        "kcalAvg": 311,
+        "kcalAvg": 287,
         "proteinAvg": 28.3,
         "weakMains": 0,
-        "sodiumAvg": 400,
-        "kcalTotal": 1865
+        "sodiumAvg": 200,
+        "kcalTotal": 1723
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
     },
@@ -496,6 +550,33 @@
           "note": "净菜 2 袋"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -510,11 +591,11 @@
         "side": 0,
         "staple": 0,
         "servings": 5,
-        "kcalAvg": 336,
+        "kcalAvg": 313,
         "proteinAvg": 25.5,
         "weakMains": 0,
-        "sodiumAvg": 400,
-        "kcalTotal": 1678
+        "sodiumAvg": 200,
+        "kcalTotal": 1563
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
     },
@@ -670,6 +751,33 @@
           "note": "净菜 2 袋"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -684,11 +792,11 @@
         "side": 0,
         "staple": 0,
         "servings": 4,
-        "kcalAvg": 270,
+        "kcalAvg": 248,
         "proteinAvg": 26.9,
         "weakMains": 1,
-        "sodiumAvg": 400,
-        "kcalTotal": 1078
+        "sodiumAvg": 200,
+        "kcalTotal": 990
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 1, "semiAllowed": true}
     },
@@ -832,6 +940,33 @@
           "note": "净菜 2 袋"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -846,11 +981,11 @@
         "side": 7,
         "staple": 0,
         "servings": 7,
-        "kcalAvg": 120,
+        "kcalAvg": 94,
         "proteinAvg": 4.2,
         "weakMains": 0,
-        "sodiumAvg": 400,
-        "kcalTotal": 841
+        "sodiumAvg": 200,
+        "kcalTotal": 656
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
     },
@@ -1010,6 +1145,33 @@
           "note": "净菜 2 袋"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -1024,11 +1186,11 @@
         "side": 0,
         "staple": 4,
         "servings": 4,
-        "kcalAvg": 392,
+        "kcalAvg": 386,
         "proteinAvg": 16.7,
         "weakMains": 0,
-        "sodiumAvg": 400,
-        "kcalTotal": 1568
+        "sodiumAvg": 200,
+        "kcalTotal": 1542
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 0, "semiAllowed": true}
     },
@@ -1207,6 +1369,33 @@
           "note": "西兰花 1 颗"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -1221,11 +1410,11 @@
         "side": 1,
         "staple": 0,
         "servings": 7,
-        "kcalAvg": 412,
+        "kcalAvg": 387,
         "proteinAvg": 21.2,
         "weakMains": 3,
-        "sodiumAvg": 343,
-        "kcalTotal": 2885
+        "sodiumAvg": 171,
+        "kcalTotal": 2707
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 3, "semiAllowed": true}
     },
@@ -1413,6 +1602,33 @@
           "note": "菌菇 1 盒"
         },
         {
+          "item": "yogurt",
+          "needG": null,
+          "units": 4,
+          "packUnit": "盒",
+          "packNetG": [380, 420],
+          "baselineUnits": 4,
+          "note": "酸奶 4 盒：每天 180~200 g，补钙"
+        },
+        {
+          "item": "tofu",
+          "needG": null,
+          "units": 2,
+          "packUnit": "块",
+          "packNetG": [250, 300],
+          "baselineUnits": 2,
+          "note": "豆腐 2 块：每周两次豆制品"
+        },
+        {
+          "item": "nuts",
+          "needG": null,
+          "units": 1,
+          "packUnit": "袋",
+          "packNetG": [140, 160],
+          "baselineUnits": 1,
+          "note": "坚果 1 袋：每天一小把（20 g 上下）"
+        },
+        {
           "item": "fruit",
           "needG": 1795,
           "units": 4,
@@ -1427,20 +1643,68 @@
         "side": 0,
         "staple": 0,
         "servings": 9,
-        "kcalAvg": 442,
+        "kcalAvg": 430,
         "proteinAvg": 23.1,
         "weakMains": 3,
-        "sodiumAvg": 190,
-        "kcalTotal": 3841
+        "sodiumAvg": 95,
+        "kcalTotal": 3753
       },
       "checks": {"sodiumWithinBudget": true, "weakMains": 3, "semiAllowed": true}
     }
   ],
   "sauces": [
-    {"name": "油醋汁", "ratio": "橄榄油 10 ml + 醋 5 ml + 芥末 2 g + 盐 0.5 g", "pair": "所有生菜、焯蔬菜"},
-    {"name": "柠檬胡椒", "ratio": "柠檬汁 10 ml + 橄榄油 10 ml + 黑胡椒", "pair": "鱼、鸡胸"},
-    {"name": "蒜香酸奶", "ratio": "无糖酸奶 50 g + 蒜泥 + 柠檬 + 盐 0.3 g", "pair": "烤肉、烤蔬菜"},
-    {"name": "番茄底", "ratio": "番茄膏 5 g + 橄榄油 + 蒜 + 煮面水", "pair": "意面、炖菜"}
+    {
+      "name": "油醋汁",
+      "ratio": "橄榄油 5 ml + 醋 5 ml + 芥末 2 g + 盐 0.2 g",
+      "pair": "所有生菜、焯蔬菜",
+      "nutrition": {
+        "kcal": 46,
+        "proteinG": 0.1,
+        "fatG": 4.6,
+        "carbG": 0.6,
+        "sodiumMg": 80,
+        "oilMl": 5
+      }
+    },
+    {
+      "name": "柠檬胡椒",
+      "ratio": "柠檬汁 10 ml + 橄榄油 5 ml + 黑胡椒",
+      "pair": "鱼、鸡胸",
+      "nutrition": {
+        "kcal": 47,
+        "proteinG": 0.1,
+        "fatG": 4.6,
+        "carbG": 0.8,
+        "sodiumMg": 0,
+        "oilMl": 5
+      }
+    },
+    {
+      "name": "蒜香酸奶",
+      "ratio": "无糖酸奶 50 g + 蒜泥 + 柠檬 + 盐 0.2 g",
+      "pair": "烤肉、烤蔬菜",
+      "nutrition": {
+        "kcal": 32,
+        "proteinG": 1.8,
+        "fatG": 1.6,
+        "carbG": 2.3,
+        "sodiumMg": 80,
+        "oilMl": 0
+      }
+    },
+    {
+      "name": "番茄底",
+      "ratio": "番茄膏 5 g + 橄榄油 5 ml + 蒜 + 煮面水",
+      "pair": "意面、炖菜",
+      "nutrition": {
+        "kcal": 49,
+        "proteinG": 0.3,
+        "fatG": 4.6,
+        "carbG": 1.2,
+        "sodiumMg": 6,
+        "oilMl": 5
+      }
+    }
   ],
-  "_notes": ["周数不写死：每周最多 7 道，块内按组顺序与时长排序后均分，当前共 9 周", "stats 为本周菜谱的每份均值（非全餐），判据看 standards：主菜蛋白 ≥ 20 g、加盐 ≤ 800 mg、主菜蛋白不足的条目总数 ≤ weakMainsMax（棘轮，只许降）。单道菜不设热量区间——库里每份从 57 kcal 到 678 kcal 都有，热量该按一餐的四道菜核，不按单道核", "purchase.units 按 ingredients.pack.netG 中值向上取整，needG 为本", "purchase 分两层：baselineUnits 来自 ingredients.weeklyBaseline.items（每周固定周转，与当周菜谱无关，取较大值合并）；只在基线里的项 needG 为 null，不是 0", "周表是练习集，不是菜单：日常吃什么由 compose.py 当天现组，采购以基线为准", "水果行另算：每日 200 g 可食部 × 7 天 ÷ 中位可食率，与菜谱需求无关，见 references/fruit.md", "week 0 无菜谱，采购是为后续铺料，人工指定", "checks 是规则自检结果，false 表示该周数据不满足判据，需改菜谱而不是改规则"]
+  "_notes": ["周数不写死：每周最多 7 道，块内按组顺序与时长排序后均分，当前共 9 周", "stats 为本周菜谱的每份均值（非全餐），判据看 standards：主菜蛋白 ≥ 20 g、加盐 ≤ 300 mg、主菜蛋白不足的条目总数 ≤ weakMainsMax（棘轮，只许降）。单道菜不设热量区间——库里每份从 32 kcal 到 633 kcal 都有，热量该按一餐的四道菜核，不按单道核", "purchase.units 按 ingredients.pack.netG 中值向上取整，needG 为本", "purchase 分两层：baselineUnits 来自 ingredients.weeklyBaseline.items（每周固定周转，与当周菜谱无关，取较大值合并）；只在基线里的项 needG 为 null，不是 0", "周表是练习集，不是菜单：日常吃什么由 compose.py 当天现组，采购以基线为准", "水果行另算：每日 200 g 可食部 × 7 天 ÷ 中位可食率，与菜谱需求无关，见 references/fruit.md", "week 0 无菜谱，采购是为后续铺料，人工指定", "checks 是规则自检结果，false 表示该周数据不满足判据，需改菜谱而不是改规则"]
 }

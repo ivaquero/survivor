@@ -199,6 +199,19 @@ ITEMS = [
         3,
         "切半，一半泡水冷藏",
     ),
+    (
+        "yogurt",
+        "无糖酸奶",
+        "protein",
+        "hemaxian",
+        "盒",
+        [380, 420],
+        [2, 2],
+        [180, 200],
+        "fridge",
+        21,
+        "原味无糖；开封后 3 天内吃完，可直接当酱汁的基底",
+    ),
     # ---- 蔬菜 ----
     (
         "leafy-greens",
@@ -382,6 +395,19 @@ ITEMS = [
         "room",
         365,
         "煮前冲洗去皂苷",
+    ),
+    (
+        "nuts",
+        "混合坚果",
+        "staple",
+        "hemaxian",
+        "袋",
+        [140, 160],
+        [5, 5],
+        [25, 30],
+        "cool-dry",
+        90,
+        "原味不加盐；按干货计价，是加餐不占餐盘主食格，每天一小把",
     ),
     # ---- 水果 ----
     (
@@ -623,6 +649,7 @@ STORAGE = {
     "pork-shoulder": (None, 3, 270, None, "high"),
     "eggs": (7, 30, None, None, "medium"),
     "tofu": (None, 3, None, {"fridge": 2}, "high"),
+    "yogurt": (None, 21, None, {"fridge": 3}, "high"),
     # ---- 蔬菜 ----
     "leafy-greens": (None, 3, None, {"fridge": 1}, "high"),
     "broccoli": (None, 5, 60, None, "medium"),
@@ -639,6 +666,7 @@ STORAGE = {
     "pasta": (365, None, None, None, "low"),
     "oats": (365, None, None, {"room": 60}, "low"),
     "quinoa": (365, None, None, {"room": 180}, "low"),
+    "nuts": (90, None, 180, {"room": 60}, "low"),
     # ---- 水果 ----
     "fruit": (7, 14, None, None, "medium"),
     "cut-fruit": (None, 1, None, None, "high"),
@@ -730,6 +758,7 @@ KCAL = {
     "pork-shoulder": (330, "table"),
     "eggs": (144, "table"),
     "tofu": (98, "table"),
+    "yogurt": (63, "table"),
     "butter": (717, "table"),
     "frozen-shrimp": (85, "table"),
     # 蔬菜
@@ -749,6 +778,7 @@ KCAL = {
     "pasta": (371, "table"),
     "oats": (377, "table"),
     "quinoa": (368, "table"),
+    "nuts": (607, "table"),
     # 水果
     "fruit": (65, "table"),
     "cut-fruit": (60, "table"),
@@ -779,6 +809,7 @@ MACRO = {
     "pork-shoulder": (14.0, 30.5, 0.0),
     "eggs": (13.0, 9.5, 1.5),
     "tofu": (8.5, 6.0, 2.0),
+    "yogurt": (3.6, 3.2, 4.6),
     "butter": (0.9, 81.0, 0.6),
     "frozen-shrimp": (18.0, 1.0, 1.0),
     # 蔬菜
@@ -798,6 +829,7 @@ MACRO = {
     "pasta": (12.0, 1.5, 75.0),
     "oats": (13.0, 6.7, 66.0),
     "quinoa": (14.0, 6.0, 64.0),
+    "nuts": (20.0, 51.0, 20.0),
     # 水果
     "fruit": (0.5, 0.2, 16.0),
     "cut-fruit": (0.5, 0.2, 14.5),
@@ -971,6 +1003,11 @@ WEEKLY = [
     ("broccoli", 1, "西兰花 1 颗"),
     ("mushroom", 1, "菌菇 1 盒"),
     ("salad-kit", 2, "净菜 2 袋"),
+    # 奶、豆、坚果：指南是奶 300~500 g/天、大豆坚果 25~35 g/天。
+    # 原来的基线全是菜与肉，钙大约只有 400 mg/天，缺的正是这三行。
+    ("yogurt", 4, "酸奶 4 盒：每天 180~200 g，补钙"),
+    ("tofu", 2, "豆腐 2 块：每周两次豆制品"),
+    ("nuts", 1, "坚果 1 袋：每天一小把（20 g 上下）"),
 ]
 
 ingredients = {
@@ -980,7 +1017,7 @@ ingredients = {
         "protein_g": [100, 150],
         "vegetable_g": [150, 250],
         "stapleDry_g": [60, 80],
-        "fruit_g": [200, 200],
+        "fruit_g": [250, 250],
         "salt_g_perDay": 5,
         "addedSugar_g_perDay": 0,
         "kcalPerMealExample": meal_kcal,
@@ -1917,28 +1954,30 @@ GRAMS = {
     ("stirfry-kit", "1 袋"): 350,
 }
 
-# 每种做法默认用油（ml），按做法给，不按调味表给——油不一定列在 seasoning 里
+# 每种做法默认用油（ml），按做法给，不按调味表给——油不一定列在 seasoning 里。
+# 拌类（生拌、焯+拌）记 0：拌的油就是那一餐的酱汁，酱汁已在 plan.json 的
+# sauces[].nutrition 里单独计过一次，这里再记一遍就是同一勺油算两遍。
 OIL_ML = {
     "烤": 5,
-    "煎": 10,
-    "煎 + 装配": 10,
+    "煎": 5,
+    "煎 + 装配": 5,
     "蒸": 0,
     "蒸煎": 5,
     "煮": 0,
     "一锅煮": 0,
-    "煮 + 拌": 8,
+    "煮 + 拌": 5,
     "煮 + 焯": 0,
-    "煮 + 炒": 10,
+    "煮 + 炒": 5,
     "浸煮": 0,
-    "炒": 10,
-    "快炒": 10,
-    "低温炒": 10,
-    "干煸": 8,
-    "炖": 8,
-    "烩": 8,
+    "炒": 5,
+    "快炒": 5,
+    "低温炒": 5,
+    "干煸": 5,
+    "炖": 5,
+    "烩": 5,
     "焯": 3,
-    "焯 + 拌": 8,
-    "生拌": 10,
+    "焯 + 拌": 0,
+    "生拌": 0,
     "装配": 0,
     "拆 + 配": 0,
     "微波或烤": 3,
@@ -2783,6 +2822,7 @@ MARKET_BASE = [
     ("pork-shoulder", "protein", [18, 28]),
     ("eggs", "protein", [9, 13]),
     ("tofu", "protein", [2.5, 4.5]),
+    ("yogurt", "protein", [9, 15]),
     ("butter", "protein", [15, 25]),
     ("frozen-shrimp", "protein", [24, 38]),
     # ---- 主食 ----
@@ -2790,6 +2830,7 @@ MARKET_BASE = [
     ("pasta", "staple", [8, 15]),
     ("oats", "staple", [12, 20]),
     ("quinoa", "staple", [18, 32]),
+    ("nuts", "staple", [12, 22]),
     # ---- 半成品 ----
     ("frozen-pizza", "semi", [15, 28]),
     ("pizza-dough", "semi", [7, 13]),
@@ -3043,7 +3084,8 @@ dump("market.json", market)
 
 # ---------------------------------------------------------------- fruit
 # 每日水果不属于任何一道菜，purchase_of 推不出来，所以单独立表。
-FRUIT_DAILY_G = [200, 200]
+# 250 g 取指南 200~350 g 的中间值：200 是下限，按下限买等于天天踩线。
+FRUIT_DAILY_G = [250, 250]
 FRUIT_WEEK_DAYS = 7
 
 FRUIT_ROLES = {

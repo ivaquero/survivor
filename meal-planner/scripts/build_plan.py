@@ -32,8 +32,9 @@ KCAL_PER_MEAL = ing["servingBasis"]["kcalPerMealExample"]  # 565
 PROTEIN_PER_MEAL_G = ing["servingBasis"]["protein_g"]  # [100, 150] 生重
 SALT_PER_DAY_G = ing["servingBasis"]["salt_g_perDay"]  # 5
 SODIUM_PER_DAY_MG = rules.salt_to_sodium(SALT_PER_DAY_G)  # 2000
-# 一餐两到三道菜分摊全天钠预算 → 单菜上限 800 mg（≈ 2 g 盐）
-SODIUM_MAX_PER_DISH_MG = 800
+# 每道菜 0.5 g 盐 = 200 mg 钠（rules.DISH_SALT_G），上限留 100 mg 给酱油蚝油。
+# 原来的 800 mg 是「日额度的 40%」被当成「单菜上限」，四道菜就顶满一天。
+SODIUM_MAX_PER_DISH_MG = 300
 # 100 g 生蛋白 ≈ 20 g 蛋白，故 20 g 是一道菜算「主菜」的下限
 PROTEIN_MIN_PER_DISH_G = 20
 # 单人一周能反复练的菜数上限：再多就变成赶进度，练不出手感
@@ -152,26 +153,60 @@ BLOCKS: list[Block] = [
     },
 ]
 
+# 酱汁也要进营养核算：一勺油醋汁就是 5 ml 油，不记就等于每餐漏 44 kcal 与 4.6 g 脂肪。
+# 数字按「一份」估，口径与菜谱的 nutrition 一致（脂肪 9 kcal/g、蛋白与碳水各 4）。
 SAUCES = [
     {
         "name": "油醋汁",
-        "ratio": "橄榄油 10 ml + 醋 5 ml + 芥末 2 g + 盐 0.5 g",
+        "ratio": "橄榄油 5 ml + 醋 5 ml + 芥末 2 g + 盐 0.2 g",
         "pair": "所有生菜、焯蔬菜",
+        "nutrition": {
+            "kcal": 46,
+            "proteinG": 0.1,
+            "fatG": 4.6,
+            "carbG": 0.6,
+            "sodiumMg": 80,
+            "oilMl": 5,
+        },
     },
     {
         "name": "柠檬胡椒",
-        "ratio": "柠檬汁 10 ml + 橄榄油 10 ml + 黑胡椒",
+        "ratio": "柠檬汁 10 ml + 橄榄油 5 ml + 黑胡椒",
         "pair": "鱼、鸡胸",
+        "nutrition": {
+            "kcal": 47,
+            "proteinG": 0.1,
+            "fatG": 4.6,
+            "carbG": 0.8,
+            "sodiumMg": 0,
+            "oilMl": 5,
+        },
     },
     {
         "name": "蒜香酸奶",
-        "ratio": "无糖酸奶 50 g + 蒜泥 + 柠檬 + 盐 0.3 g",
+        "ratio": "无糖酸奶 50 g + 蒜泥 + 柠檬 + 盐 0.2 g",
         "pair": "烤肉、烤蔬菜",
+        "nutrition": {
+            "kcal": 32,
+            "proteinG": 1.8,
+            "fatG": 1.6,
+            "carbG": 2.3,
+            "sodiumMg": 80,
+            "oilMl": 0,
+        },
     },
     {
         "name": "番茄底",
-        "ratio": "番茄膏 5 g + 橄榄油 + 蒜 + 煮面水",
+        "ratio": "番茄膏 5 g + 橄榄油 5 ml + 蒜 + 煮面水",
         "pair": "意面、炖菜",
+        "nutrition": {
+            "kcal": 49,
+            "proteinG": 0.3,
+            "fatG": 4.6,
+            "carbG": 1.2,
+            "sodiumMg": 6,
+            "oilMl": 5,
+        },
     },
 ]
 

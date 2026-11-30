@@ -17,8 +17,8 @@
       80
     ],
     "fruit_g": [
-      200,
-      200
+      250,
+      250
     ],
     "salt_g_perDay": 5,
     "addedSugar_g_perDay": 0,
@@ -447,6 +447,55 @@
         "risk": "high"
       },
       "prep": "切半，一半泡水冷藏"
+    },
+    {
+      "id": "yogurt",
+      "name": "无糖酸奶",
+      "category": "protein",
+      "source": "hemaxian",
+      "pack": {
+        "unit": "盒",
+        "netG": [
+          380,
+          420
+        ]
+      },
+      "mealsPerPack": [
+        2,
+        2
+      ],
+      "perMealG": [
+        180,
+        200
+      ],
+      "nutrition": {
+        "kcalPer100g": 63,
+        "proteinG": 3.6,
+        "fatG": 3.2,
+        "carbG": 4.6,
+        "kcalPerPack": [
+          239,
+          265
+        ],
+        "kcalPerMeal": [
+          113,
+          126
+        ],
+        "basis": "table"
+      },
+      "storage": {
+        "method": "fridge",
+        "shelfLife": {
+          "room": null,
+          "fridge": 21,
+          "freezer": null
+        },
+        "afterOpen": {
+          "fridge": 3
+        },
+        "risk": "high"
+      },
+      "prep": "原味无糖；开封后 3 天内吃完，可直接当酱汁的基底"
     },
     {
       "id": "leafy-greens",
@@ -1106,6 +1155,55 @@
         "risk": "low"
       },
       "prep": "煮前冲洗去皂苷"
+    },
+    {
+      "id": "nuts",
+      "name": "混合坚果",
+      "category": "staple",
+      "source": "hemaxian",
+      "pack": {
+        "unit": "袋",
+        "netG": [
+          140,
+          160
+        ]
+      },
+      "mealsPerPack": [
+        5,
+        5
+      ],
+      "perMealG": [
+        25,
+        30
+      ],
+      "nutrition": {
+        "kcalPer100g": 607,
+        "proteinG": 20.0,
+        "fatG": 51.0,
+        "carbG": 20.0,
+        "kcalPerPack": [
+          850,
+          971
+        ],
+        "kcalPerMeal": [
+          152,
+          182
+        ],
+        "basis": "table"
+      },
+      "storage": {
+        "method": "cool-dry",
+        "shelfLife": {
+          "room": 90,
+          "fridge": null,
+          "freezer": 180
+        },
+        "afterOpen": {
+          "room": 60
+        },
+        "risk": "low"
+      },
+      "prep": "原味不加盐；按干货计价，是加餐不占餐盘主食格，每天一小把"
     },
     {
       "id": "fruit",
@@ -2262,6 +2360,21 @@
         "item": "salad-kit",
         "units": 2,
         "note": "净菜 2 袋"
+      },
+      {
+        "item": "yogurt",
+        "units": 4,
+        "note": "酸奶 4 盒：每天 180~200 g，补钙"
+      },
+      {
+        "item": "tofu",
+        "units": 2,
+        "note": "豆腐 2 块：每周两次豆制品"
+      },
+      {
+        "item": "nuts",
+        "units": 1,
+        "note": "坚果 1 袋：每天一小把（20 g 上下）"
       }
     ]
   },
