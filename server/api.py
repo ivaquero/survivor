@@ -6,6 +6,9 @@
 一处刻意的重复：`compose` 的餐盘角色标注（蛋白 / 生菜 / 熟菜 / 主食）与酱汁选择
 在 `scripts/compose.py` 的 `render()` 里是打印格式，这里重新拼成结构化字段，
 判定仍调用 `compose.is_raw()` 与 `compose.pick_sauce()`，不另立规则。
+
+每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；`main.py` 只负责把查询串
+或 JSON 体塞进去。没有返回体的辅助函数以下划线开头。
 """
 
 from __future__ import annotations
@@ -14,19 +17,18 @@ import pathlib
 import sys
 from typing import Any
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-PKG = ROOT / "meal-planner"
-SCRIPTS = PKG / "scripts"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "meal-planner" / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-import compose as meal
-import fruit as fruit_mod
-import local as local_mod
-import price as price_mod
-import query as query_mod
-import rules
-import shelf as shelf_mod
+import compose as meal  # noqa: E402
+import fruit as fruit_mod  # noqa: E402
+import place as place_mod  # noqa: E402
+import price as price_mod  # noqa: E402
+import query as query_mod  # noqa: E402
+import rules  # noqa: E402
+import shelf as shelf_mod  # noqa: E402
 
 WEATHERS = ("heat", "rainstorm", "coldwave")
 LOCATIONS = ("tier1", "tier2", "origin")
@@ -124,7 +126,21 @@ def _standards() -> dict:
 
 
 # ---------------------------------------------------------------- 目录
-def catalog() -> dict:
+def health(_params: dict | None = None) -> dict:
+    """探活：能读到数据就算健康。发布端与巡检脚本用它判断进程是否起来了。"""
+    try:
+        n = len(query_mod.load("recipes.json")["items"])
+    except Exception:  # noqa: BLE001 — 数据坏了也要回 200，让调用方看到具体原因
+        return {"ok": False, "service": "meal-planner", "recipes": 0}
+    return {
+        "ok": True,
+        "service": "meal-planner",
+        "recipes": n,
+        "python": sys.version.split()[0],
+    }
+
+
+def catalog(_params: dict | None = None) -> dict:
     """前端一次拿齐：食材、菜谱、标准、酱汁、价格维度。
 
     UI 只做展示与筛选，不做推导——所有数值字段都由这里或 `/api/compose`
@@ -248,24 +264,6 @@ def compose_meal(payload: dict) -> dict:
     }
 
 
-# ---------------------------------------------------------------- 筛菜
-def query_recipes(payload: dict) -> dict:
-    rows = query_mod.select(
-        minutes=_int(payload.get("minutes"), None, "最长用时", 1, 240),
-        portability=_int(payload.get("portability"), None, "可移植度", 1, 3),
-        kcal_min=_int(payload.get("kcalMin"), None, "热量下限", 0, 5000),
-        kcal_max=_int(payload.get("kcalMax"), None, "热量上限", 0, 5000),
-        protein_min=_num(payload.get("proteinMin"), None, "蛋白下限", 0, 200),
-        sodium_max=_int(payload.get("sodiumMax"), None, "钠上限", 0, 5000),
-        groups=_tokens(payload.get("group")) or None,
-        line=payload.get("line") or None,
-        role=payload.get("role") or None,
-        have=_items(payload.get("have"), "item", "冰箱食材") or None,
-        text=payload.get("q") or None,
-    )
-    return {"ok": True, "count": len(rows), "rows": rows}
-
-
 # ---------------------------------------------------------------- 采购与保鲜
 def _basket_args(payload: dict):
     """采购与保鲜共用的参数面。
@@ -314,7 +312,7 @@ def shelf_split(payload: dict) -> dict:
 
 
 # ---------------------------------------------------------------- 定位与天气
-def local_at(params: dict) -> dict:
+def place(params: dict) -> dict:
     """坐标 → 城市 + 当季月份 + 天气事件 + 价格档。
 
     坐标由浏览器给（定位授权或 IP 定位），服务端只做反查与折算，不落库。
@@ -325,8 +323,8 @@ def local_at(params: dict) -> dict:
     if lat is None or lon is None:
         raise ApiError("需要 lat 与 lon 两个坐标")
     try:
-        r = local_mod.resolve(lat, lon, refresh=bool(params.get("refresh")))
-    except local_mod.LocalError as e:
+        r = place_mod.resolve(lat, lon, refresh=bool(params.get("refresh")))
+    except place_mod.PlaceError as e:
         raise ApiError(f"定位或天气服务不可用：{e}", 502)
 
     m = query_mod.load("market.json")
@@ -350,43 +348,8 @@ def fruit_week(params: dict) -> dict:
     return {"ok": True, **w}
 
 
-def fruit_pick(params: dict) -> dict:
-    month = _int(params.get("month"), price_mod.current_month(), "月份", 1, 12)
-    return {"ok": True, **fruit_mod.pick(month)}
-
-
-# ---------------------------------------------------------------- 价格
-def price_quote(params: dict) -> dict:
-    item = params.get("item")
-    if not item:
-        raise ApiError("缺少 item")
-    try:
-        q = price_mod.quote(
-            item,
-            month=_int(params.get("month"), None, "月份", 1, 12),
-            channel=_channel(params.get("channel")),
-            location=_location(params.get("location")),
-            weather=_weather(params.get("weather")),
-        )
-    except KeyError as e:
-        raise ApiError(str(e), 404)
-    return {"ok": True, **q}
-
-
-def price_rank(params: dict) -> dict:
-    try:
-        r = price_mod.rank(
-            month=_int(params.get("month"), None, "月份", 1, 12),
-            location=_location(params.get("location")),
-            weather=_weather(params.get("weather")),
-        )
-    except KeyError as e:
-        raise ApiError(str(e))
-    return {"ok": True, **r}
-
-
 # ---------------------------------------------------------------- 参考与换算
-def reference() -> dict:
+def reference(_params: dict | None = None) -> dict:
     ing = query_mod.load("ingredients.json")
     kcal = {i["id"]: i["nutrition"]["kcalPer100g"] for i in ing["items"]}
     kcal |= {

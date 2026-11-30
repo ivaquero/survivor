@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { coords } from "./local.js";
+import { coords } from "./coords.js";
 import { load as loadState, patch, state } from "./store.js";
 import { esc, skeleton } from "./ui.js";
 import * as today from "./views/today.js";
@@ -70,7 +70,7 @@ async function locate(force = false) {
     if (!c) {
       ctx.localError = "浏览器没给坐标：定位授权被拒，IP 定位也没连上";
     } else {
-      ctx.local = await api.local({ lat: c.lat, lon: c.lon, refresh: force ? 1 : "" });
+      ctx.local = await api.place({ lat: c.lat, lon: c.lon, refresh: force ? 1 : "" });
       ctx.local.source = c.source;
     }
   } catch (e) {
@@ -215,7 +215,7 @@ function errorCard(message) {
     <div class="note warn">${esc(message)}</div>
     <div class="actions"><button class="btn primary" id="retry">重试</button></div>
     <p class="sub" style="margin-top:12px;font-size:12px">
-      本地调试：<code>python app/server/app.py</code>，再访问 <code>http://localhost:8000</code>。
+      本地调试：<code>python server/main.py</code>，再访问 <code>http://localhost:8000</code>。
     </p>
   </section>`;
 }

@@ -2,7 +2,7 @@
 
 前端只负责给坐标（浏览器定位或 IP 定位），本文件做三件事：
 
-1. 坐标 → 城市：BigDataCloud 反向地理编码，`localityLanguage=zh`，无需 key。
+1. 坐标 → 城市：BigDataCloud 反向地理编码，`localityLanguage=zh-Hans`，无需 key。
 2. 坐标 → 未来三天预报：Open-Meteo，无需 key。
 3. 预报 → `market.json` 的三种天气事件（heat / rainstorm / coldwave）。
 
@@ -15,7 +15,7 @@
 所以本文件只把数值翻译成这三个 id，系数与半衰期仍只在 market.json。改判据先改
 `trigger` 那段文字，再改这里的三个常数——两边不一致时以 JSON 为准。
 
-两处失败都不阻断页面：网络不通就抛 `ApiError`，前端退回「手动选地点与天气」，
+两处失败都不阻断页面：网络不通就抛 `PlaceError`，前端退回「手动选地点与天气」，
 仍然能算出采购单，只是少了自动折算。
 """
 
@@ -95,23 +95,23 @@ CACHE_TTL = 30 * 60  # 秒；天气半小时一变足够，也省着点用免费
 CACHE_MAX = 64
 
 
-class LocalError(Exception):
+class PlaceError(Exception):
     """外部服务不可用或返回不合法。由 api 层翻成 4xx/5xx。"""
 
 
 def _get(url: str, params: dict[str, Any]) -> dict:
-    """一次 JSON GET，带上超时与 UA。任何异常都收成 LocalError。"""
+    """一次 JSON GET，带上超时与 UA。任何异常都收成 PlaceError。"""
     full = f"{url}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(full, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 — 固定 https 域名
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        raise LocalError(f"外部服务返回 {e.code}（{urllib.parse.urlparse(url).netloc}）")
+        raise PlaceError(f"外部服务返回 {e.code}（{urllib.parse.urlparse(url).netloc}）")
     except urllib.error.URLError as e:
-        raise LocalError(f"连不上 {urllib.parse.urlparse(url).netloc}：{e.reason}")
+        raise PlaceError(f"连不上 {urllib.parse.urlparse(url).netloc}：{e.reason}")
     except (TimeoutError, json.JSONDecodeError) as e:
-        raise LocalError(f"外部服务响应异常：{e.__class__.__name__}")
+        raise PlaceError(f"外部服务响应异常：{e.__class__.__name__}")
 
 
 # ---------------------------------------------------------------- 城市
@@ -123,7 +123,7 @@ def city_of(lat: float, lon: float) -> dict:
     """坐标 → 城市。反向地理编码失败不算致命，返回空城市名继续算天气。"""
     try:
         g = _get(GEOCODE_URL, {"latitude": lat, "longitude": lon, "localityLanguage": "zh-Hans"})
-    except LocalError:
+    except PlaceError:
         return {"city": "", "region": "", "country": "", "citySource": "none"}
     city = _clean_city(g.get("city") or g.get("locality") or "")
     return {
@@ -174,7 +174,7 @@ def forecast(lat: float, lon: float) -> dict:
         for i in range(len(day.get("time") or []))
     ]
     if not days:
-        raise LocalError("预报里没有逐日数据")
+        raise PlaceError("预报里没有逐日数据")
     return {
         "current": {
             "tempC": cur.get("temperature_2m"),

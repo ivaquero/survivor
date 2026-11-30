@@ -51,6 +51,13 @@ function tunePanel(ctx, open) {
     <p class="sub" style="margin:0;font-size:11.5px">
       价格档只改地区系数（一线 1.0 / 二线 0.88–0.96 / 产地 0.8–0.9）；天气只改生鲜的季节外溢价。
     </p>
+    ${
+      state.locationOverride || state.weatherOverride
+        ? `<div class="actions" style="margin-top:8px">
+             <button class="btn ghost small" data-act="auto-loc">恢复自动</button>
+           </div>`
+        : ""
+    }
   </details>`;
 }
 
@@ -77,15 +84,29 @@ function locality(ctx) {
     </div>`;
   }
 
-  const manual = state.locationOverride || state.weatherOverride;
+  // 手动指定优先：徽标与说明必须跟着「实际用于算价的」走，否则会和下面的清单打架
+  const ovLoc = state.locationOverride
+    ? ctx.catalog.locations[state.locationOverride]?.name
+    : "";
+  const ovWxId = state.weatherOverride;
+  const ovWx =
+    ovWxId === "none"
+      ? "不折算天气"
+      : ovWxId
+      ? ctx.catalog.weather.find((w) => w.id === ovWxId)?.name
+      : "";
+  const manual = [ovLoc, ovWx].filter(Boolean).join(" / ");
+  const kind = ovWxId && ovWxId !== "none" ? ovWxId : ovWxId === "none" ? "none" : L.kind;
+  const weatherName = ovWx || L.weatherName;
+  const weatherWhy = ovWxId ? "手动指定，当地预报不参与折算" : L.reason;
+
   const src = L.source === "ip" ? "IP 粗定位" : "";
+  const tail = manual ? `手动 ${manual}` : src || L.locationName;
   const where = L.city
     ? `<b>${esc(L.city)}</b><span class="loc-sub">${esc(
-        [L.region, `${L.month} 月`, manual ? "手动指定" : src || L.locationName]
-          .filter(Boolean)
-          .join(" · ")
+        [L.region, `${L.month} 月`, tail].filter(Boolean).join(" · ")
       )}</span>`
-    : `<b>已定位</b><span class="loc-sub">${esc(`${L.month} 月 · ${src || L.locationName}`)}</span>`;
+    : `<b>已定位</b><span class="loc-sub">${esc(`${L.month} 月 · ${tail}`)}</span>`;
 
   return `
   <div class="loc">
@@ -96,7 +117,7 @@ function locality(ctx) {
     </div>
 
     <div class="loc-reason">
-      ${weatherTag(L.kind, L.weatherName)}<span>${esc(L.reason)}</span>
+      ${weatherTag(kind, weatherName)}<span>${esc(weatherWhy)}</span>
     </div>
 
     <div class="loc-foot">
@@ -352,6 +373,12 @@ export function onAction(act, el, ctx) {
   }
   if (act === "relocal") {
     ctx.retryLocal();
+    return;
+  }
+  if (act === "auto-loc") {
+    patch({ locationOverride: "", weatherOverride: "" });
+    ctx.render();
+    ctx.loadShop();
     return;
   }
   if (act === "rm-dish") {

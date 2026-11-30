@@ -23,8 +23,6 @@ const DEFAULTS = {
   dishes: [],
   locationOverride: "", // 空 = 跟着定位走
   weatherOverride: "", // 空 = 跟着天气走
-  // 参考
-  refItem: "leafy-greens",
 };
 
 export const state = { ...DEFAULTS };
@@ -54,10 +52,5 @@ export function save() {
 
 export function patch(next) {
   Object.assign(state, next);
-  save();
-}
-
-export function reset() {
-  Object.assign(state, DEFAULTS);
   save();
 }

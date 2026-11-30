@@ -37,19 +37,15 @@ async function call(path, { body, params } = {}) {
   return data;
 }
 
+// 只列界面真会调用的端点：多一个没人用的封装，就多一处「改了没接上」的坑。
 export const api = {
-  health: () => call("/api/health"),
   catalog: () => call("/api/catalog"),
   reference: () => call("/api/reference"),
   compose: (body) => call("/api/compose", { body }),
-  query: (body) => call("/api/query", { body }),
   basket: (body) => call("/api/basket", { body }),
   shelfWeek: (body) => call("/api/shelf-week", { body }),
   shelfSplit: (body) => call("/api/shelf-split", { body }),
-  local: (params) => call("/api/local", { params }),
+  place: (params) => call("/api/place", { params }),
   fruit: (params) => call("/api/fruit", { params }),
-  fruitPick: (params) => call("/api/fruit-pick", { params }),
-  quote: (params) => call("/api/price-quote", { params }),
-  rank: (params) => call("/api/price-rank", { params }),
   convert: (params) => call("/api/convert", { params }),
 };
