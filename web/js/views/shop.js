@@ -111,7 +111,7 @@ function locality(ctx) {
       <span class="loc-pin" aria-hidden="true">◉</span>
       <div class="loc-where">${where}</div>
       <span class="loc-temp">${
-        L.tempC == null ? "—" : `${Math.round(L.tempC)} ℃`
+        Number.isFinite(L.tempC) ? `${Math.round(L.tempC)} ℃` : "—"
       }<small>${esc(L.codeLabel)}</small></span>
     </div>
 
