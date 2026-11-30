@@ -62,8 +62,9 @@ function budgetCard(ref) {
     <p class="sub">WHO 上限每天 ${b.dailyG} g 盐（${b.dailyMg} mg 钠）。常规每道菜 ${b.dishG} g，全天唯一一次重味可到 ${b.heavyDishG} g。</p>
     <dl class="kv">
       <dt>每天</dt><dd>${b.dailyG} g / ${b.dailyMg} mg</dd>
-      <dt>每道菜</dt><dd>${b.dishG} g / ${b.dishMg} mg</dd>
-      <dt>一餐四道合计</dt><dd>≤ ${b.mealCapMg} mg</dd>
+      <dt>每道菜</dt><dd>${b.dishG} g / ${b.dishMg} mg（只算加进去的盐）</dd>
+      <dt>一餐四道合计</dt><dd>≤ ${b.mealCapMg} mg（含食材自带钠）</dd>
+      <dt>撒盐预留</dt><dd>每天 ${b.tableSaltMg} mg，进日账</dd>
       <dt>重味上限</dt><dd>${b.heavyDishG} g / ${b.heavyDishMg} mg</dd>
     </dl>
     <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">

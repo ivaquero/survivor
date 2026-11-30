@@ -65,7 +65,7 @@ function formCard(ctx) {
         ${SODIUM_OPTS.map(
           (n) =>
             `<option value="${n}" ${Number(state.sodiumMaxPerDish) === n ? "selected" : ""}>${n} mg${
-              n === 200 ? "（库里最低档，再低必然无解）" : n === 300 ? "（默认）" : ""
+              n === 200 ? "（偏严：库里每道菜加盐 120 mg）" : n === 300 ? "（默认）" : ""
             }</option>`
         ).join("")}
       </select>
@@ -144,8 +144,8 @@ function dayCard(day, energy) {
     ${barRow("油", day.oil, "g")}
     ${barRow("热量", day.kcal, "kcal")}
     <p class="sub" style="margin:6px 0 0;font-size:12px">
-      钠 = 这一餐 ${day.sodium.meal.used} + 早餐 ${day.sodium.breakfast} + 撒盐预留 ${day.sodium.reserve} mg
-      · 下一餐最多 <b>${day.sodium.nextMealCap} mg</b>
+      钠 = 一餐 ${day.sodium.meal.used} + 早餐 ${day.sodium.breakfast} + 预留 ${day.sodium.reserve} mg
+      · 下一餐上限 <b>${day.sodium.nextMealCap} mg</b>
     </p>
     <p class="sub" style="margin:6px 0 0;font-size:12px">
       供能比 蛋白 ${energy.proteinPct}% · 脂肪 ${energy.fatPct}% · 碳水 ${energy.carbPct}%

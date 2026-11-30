@@ -189,5 +189,5 @@ python scripts/fruit.py week --month 12
 python scripts/selfcheck.py
 ```
 
-七段依次核：id 闭合、计划不变式、钠折算、价格表、保鲜期、水果表，以及最后一段
-「8 份 JSON 能不能由 `gen.py` + `build_plan.py` 逐字节重建」。
+十段依次核：id 闭合、计划不变式、供能比、钠折算、调味料账、食材钠账、价格表、保鲜期、
+水果表，以及最后一段「8 份 JSON 能不能由 `gen.py` + `build_plan.py` 逐字节重建」。

@@ -6,10 +6,10 @@
  * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-// v4：判定口径改了——一餐钠上限是日额度的 45%、每道菜记 0.5 g 盐。
-// 老状态里存着 sodiumMaxPerDish=800，对新数据（每道 200 mg）等于没有约束，
-// 直接换 key 让旧值失效，比写迁移更不容易出错。
-const KEY = "meal-planner/v4";
+// v5：单菜上限的含义变了——现在只管「加进去的盐」，食材自带的钠不进这条判据。
+// 同一列 300 mg 在 v4 是「一道菜的钠总量」，在 v5 是「你能加的那部分」，
+// 旧条件照搬会得到不同的组合。换 key 让旧值失效，比写迁移更不容易出错。
+const KEY = "meal-planner/v5";
 
 const DEFAULTS = {
   tab: "today",

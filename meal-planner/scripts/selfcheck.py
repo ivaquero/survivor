@@ -160,7 +160,7 @@ def check_plan():
 
         errs.extend(f"第 {n} 周缺 checks.{key}" for key in WEEK_CHECK_KEYS if key not in chk)
         if chk.get("sodiumWithinBudget") is not True:
-            errs.append(f"第 {n} 周有菜超过单菜钠上限 {std['sodiumMaxPerDishMg']} mg")
+            errs.append(f"第 {n} 周有菜的加盐超过上限 {std['sodiumMaxPerDishMg']} mg")
         if chk.get("semiAllowed") is not True:
             errs.append(f"第 {n} 周的半成品时点不合规（semiAllowed=false）")
 
@@ -218,7 +218,7 @@ def check_plan():
             f"{std['proteinMinPerDishG']:g} g 蛋白以上，要么改大 weakMainsMax 并写明理由"
         )
     detail = (
-        f"{len(weeks)} 周 / {total} 道菜，单菜钠全部在 "
+        f"{len(weeks)} 周 / {total} 道菜，单菜加盐全部在 "
         f"{std['sodiumMaxPerDishMg']} mg 内，每周含 {len(base_ids)} 项固定周转"
     )
     if weak:
