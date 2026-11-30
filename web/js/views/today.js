@@ -3,8 +3,6 @@ import { esc, skeleton, toast } from "../ui.js";
 
 export const label = "今晚吃什么";
 
-const SODIUM_OPTS = [200, 300, 400, 600];
-
 function formCard(ctx) {
   const chips = state.have.length
     ? state.have
@@ -43,8 +41,12 @@ function formCard(ctx) {
         <label for="proteinMin">蛋白下限</label>
         <span class="val" id="val-proteinMin">${state.proteinMin} g</span>
       </div>
-      <input id="proteinMin" type="range" min="20" max="60" step="5"
+      <input id="proteinMin" type="range" min="20" max="45" step="5"
         value="${state.proteinMin}" data-bind="proteinMin" />
+      <p class="sub" style="margin:4px 0 0;font-size:12px">
+        这是下限，不是目标。701 kcal 的一餐里 35 g 就到 20% 供能的上限了——再往上顶，
+        蛋白会挤掉碳水，而蛋白食物也是钠与钱的大头。
+      </p>
     </div>
 
     <div class="field">
@@ -58,17 +60,13 @@ function formCard(ctx) {
 
     <div class="field">
       <div class="field-head">
-        <label for="sodiumMaxPerDish">单菜加盐上限</label>
-        <span class="hint">每道菜记 0.3 g 盐 = 120 mg，不含食材自带</span>
+        <label>盐怎么放</label>
+        <span class="hint" id="salt-hint">按菜量 0.15%：100 g 的碟子 0.2 g、220 g 的炒青菜 0.3 g</span>
       </div>
-      <select id="sodiumMaxPerDish" data-bind="sodiumMaxPerDish">
-        ${SODIUM_OPTS.map(
-          (n) =>
-            `<option value="${n}" ${Number(state.sodiumMaxPerDish) === n ? "selected" : ""}>${n} mg${
-              n === 200 ? "（偏严：库里每道菜加盐 120 mg）" : n === 300 ? "（默认）" : ""
-            }</option>`
-        ).join("")}
-      </select>
+      <p class="sub" style="margin:0;font-size:12px">
+        盐跟着菜量走，不按「每道 0.3 g」发。大盘菜照小碟的盐量会淡，淡了必补——
+        补的那一撮不在账上。这一项不给调，改了就不是这道菜了。
+      </p>
     </div>
 
     <div class="field">
@@ -129,27 +127,35 @@ function barRow(label, part, unit) {
  * 今天这一层。判据按天定，只显示一餐的数字等于让用户自己心算另外两餐。
  * 三条都是后端算好的：前端只负责画宽度，不乘任何系数。
  *
- * 钠这一行是三段相加的：这一餐、固定的早餐、撒盐预留。「下一餐最多」才是可执行
- * 的那个数——只报剩余会让人以为下一餐可以放开吃，而它同样受单餐上限约束。
+ * 钠这一行是「已吃的每一餐 + 早餐 + 撒盐预留」相加。以前只算一餐，组第二餐时
+ * 第一餐被覆盖，晚餐后仍显示午餐时的数——那不是一个「天」的账。
  */
 function dayCard(day, energy) {
   const over = day.sodium.pct > 100 || day.oil.pct > 100 || day.kcal.pct > 100;
+  const meals = day.sodium.meals.length
+    ? day.sodium.meals.map((x, i) => `餐 ${i + 1} ${x}`).join(" + ")
+    : "还没记正餐";
+  // 两餐都记完时「下一餐最多 32 mg」没有意义——那不是给下一餐的额度，是余额。
+  const nextCap =
+    day.mealsLeft > 0
+      ? `· 下一餐最多 <b>${day.sodium.nextMealCap} mg</b>`
+      : "· 两餐都排完了，余额留着看，明天重新开始";
   return `
   <div class="day">
     <div class="row-between">
       <b>今天</b>
-      <span class="hint">含早餐 ${day.breakfastKcal} kcal、水果 ${day.fruitKcal} kcal、撒盐预留 ${day.reserveMg} mg</span>
+      <span class="hint">已排 ${day.mealCount} 餐 / 2 · 早餐 ${day.breakfastKcal} kcal · 水果 ${day.fruitKcal} kcal · 还剩 ${day.mealsLeft} 餐</span>
     </div>
     ${barRow("钠", day.sodium, "mg")}
     ${barRow("油", day.oil, "g")}
     ${barRow("热量", day.kcal, "kcal")}
     <p class="sub" style="margin:6px 0 0;font-size:12px">
-      钠 = 一餐 ${day.sodium.meal.used} + 早餐 ${day.sodium.breakfast} + 预留 ${day.sodium.reserve} mg
-      · 下一餐上限 <b>${day.sodium.nextMealCap} mg</b>
+      钠 = ${esc(meals)} + 早餐 ${day.sodium.breakfast} + 预留 ${day.sodium.reserve} mg ${nextCap}
     </p>
     <p class="sub" style="margin:6px 0 0;font-size:12px">
-      供能比 蛋白 ${energy.proteinPct}% · 脂肪 ${energy.fatPct}% · 碳水 ${energy.carbPct}%
-      （判据 脂肪 ≤${energy.fatMaxPct}%、碳水 ≥${energy.carbMinPct}%）
+      蔬菜 ${day.veg.used} g（两餐 ${day.veg.range[0]}~${day.veg.range[1]} g）
+      · 蛋白 ${day.protein.used} g，供能 ${day.protein.energyPct}%（上限 ${day.protein.limitEnergyPct}%）
+      · 供能比 蛋 ${energy.proteinPct}% / 脂 ${energy.fatPct}% / 碳 ${energy.carbPct}%
     </p>
     ${
       over
@@ -177,7 +183,7 @@ function resultCard(ctx) {
     <section class="card">
       <h2>凑不出一餐</h2>
       <div class="note warn">${esc(r.reason)}</div>
-      <p class="sub" style="margin-top:12px">建议顺序：放宽用时 → 补冰箱缺的那一格 → 提高单菜钠上限。钠与蛋白是这一餐的性质，别先动它们。</p>
+      <p class="sub" style="margin-top:12px">建议顺序：放宽用时 → 补冰箱缺的那一格 → 清掉「今天已记」里多余的那餐。钠与盐密度是这几道菜的性质，别先动它们。</p>
     </section>`;
   }
 
@@ -185,6 +191,18 @@ function resultCard(ctx) {
   const dev = r.derived.kcalDeviationPct;
   const semiNote = r.semi.length
     ? `<div class="note">${esc(r.semi.join("、"))} 的钠与热量按包装标示估（表里的 ≈ 就是这个意思），品牌间可达 2 倍。以实物标签为准，半份上桌就折半。</div>`
+    : "";
+  // 开了半成品却没选上：不是开关坏了，是这些品项一份就超过一餐的钠上限。
+  // 不说清楚，用户只会反复点那个勾选框。
+  const semiBlocked = r.semiBlocked.length
+    ? `<div class="note">库里 ${r.semiBlocked.length} 道半成品单独就超过一餐钠上限（${Math.min(
+        ...r.semiBlocked.map((x) => x.sodiumMg)
+      )}~${Math.max(...r.semiBlocked.map((x) => x.sodiumMg))} mg，含 ${esc(
+        r.semiBlocked
+          .slice(0, 3)
+          .map((x) => x.name)
+          .join("、")
+      )} 等），所以这次没用上——是那些品项放不进 5 g 盐/天，不是组合问题。</div>`
     : "";
 
   return `
@@ -215,14 +233,24 @@ function resultCard(ctx) {
     <div class="judge">${esc(r.judge)}</div>
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
     ${semiNote}
+    ${semiBlocked}
 
     <div class="actions">
+      <button class="btn primary" data-act="log-meal" ${state.todayMeals.length >= 2 ? "disabled" : ""}>${
+        state.todayMeals.length >= 2 ? "今天记满了" : "我吃了，记下这一餐"
+      }</button>
       <button class="btn" data-act="to-purchase">把这餐加进采购</button>
       <button class="btn ghost" data-act="copy-meal">复制成文本</button>
+      ${
+        state.todayMeals.length
+          ? `<button class="btn ghost" data-act="clear-day">清空今天</button>`
+          : ""
+      }
     </div>
     <p class="sub" style="margin:10px 0 0;font-size:12px">
-      偏差 ${dev > 0 ? "+" : ""}${dev}% · 单菜加盐上限 ${r.limits.sodiumMaxPerDish} mg · 蛋白下限 ${r.limits.proteinMin} g ·
-      同样的条件只会得到同一组菜，想换就改条件。
+      偏差 ${dev > 0 ? "+" : ""}${dev}% · 这一餐可用钠 ${r.limits.sodiumMealCap} mg（一餐上限 ${r.limits.sodiumMealCapFull}）· 
+      盐密度 ${r.limits.saltDensityPct}% · 蔬菜目标 ${r.limits.vegRange[0]}~${r.limits.vegRange[1]} g · 
+      蛋白下限 ${r.limits.proteinMin} g。同样的条件只会得到同一组菜，想换就改条件。
     </p>
   </section>`;
 }
@@ -238,14 +266,28 @@ export function onAction(act, el, ctx) {
   }
   if (act === "reset-form") {
     patch({
-      proteinMin: 40,
-      sodiumMaxPerDish: 300,
+      proteinMin: 30,
       minutes: 25,
       kcal: "",
       allowSemi: false,
       have: [],
     });
     ctx.render();
+    return;
+  }
+  if (act === "log-meal") {
+    const r = ctx.data.today;
+    if (!r || !r.ok || state.todayMeals.length >= 2) return;
+    // 只记 id：营养由后端重算，账不能由客户端决定
+    patch({ todayMeals: [...state.todayMeals, r.dishes.map((d) => d.id)].slice(0, 2) });
+    toast("已记下，按今天剩下的额度重算下一餐");
+    ctx.compose();
+    return;
+  }
+  if (act === "clear-day") {
+    patch({ todayMeals: [] });
+    toast("今天的记录已清空");
+    ctx.compose();
     return;
   }
   if (act === "rm-have") {

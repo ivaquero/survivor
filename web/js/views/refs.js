@@ -59,16 +59,16 @@ function budgetCard(ref) {
   return `
   <section class="card">
     <h2>盐预算与餐盘锚点</h2>
-    <p class="sub">WHO 上限每天 ${b.dailyG} g 盐（${b.dailyMg} mg 钠）。常规每道菜 ${b.dishG} g，全天唯一一次重味可到 ${b.heavyDishG} g。</p>
+    <p class="sub">WHO 上限每天 ${b.dailyG} g 盐（${b.dailyMg} mg 钠）。盐按菜量 0.15% 给，取到 0.1 g——不按「每道 0.3 g」发。</p>
     <dl class="kv">
       <dt>每天</dt><dd>${b.dailyG} g / ${b.dailyMg} mg</dd>
-      <dt>每道菜</dt><dd>${b.dishG} g / ${b.dishMg} mg（只算加进去的盐）</dd>
+      <dt>每 100 g 菜</dt><dd>约 ${b.densityPct} g 盐（取到 0.1 g）</dd>
+      ${b.doseTable.map((d) => `<dt>${d.servingG} g 一碟</dt><dd>${d.saltG} g / ${d.saltMg} mg</dd>`).join("")}
       <dt>一餐四道合计</dt><dd>≤ ${b.mealCapMg} mg（含食材自带钠）</dd>
       <dt>撒盐预留</dt><dd>每天 ${b.tableSaltMg} mg，进日账</dd>
-      <dt>重味上限</dt><dd>${b.heavyDishG} g / ${b.heavyDishMg} mg</dd>
     </dl>
     <div class="note" style="border-color:var(--line-strong);background:var(--surface-2);color:var(--ink-2)">
-      ${esc(b.spoonNote)}。装进限盐勺就不要再凭手感抖。
+      ${esc(b.densityNote)}
     </div>
     <h4 style="margin:16px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)">餐盘模型一餐 = ${a.kcal} kcal</h4>
     <dl class="kv" style="margin-top:6px">

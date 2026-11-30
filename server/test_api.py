@@ -101,7 +101,7 @@ class Api(unittest.TestCase):
         self.assertEqual(data["sodiumMg"], 2000)  # 盐 5 g ≈ 钠 2000 mg
 
     def test_05_compose(self) -> None:
-        status, data = self.json_of("/api/compose", {"proteinMin": 40})
+        status, data = self.json_of("/api/compose", {"proteinMin": 30})
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"], data.get("reason"))
         self.assertTrue(data["dishes"])
@@ -132,6 +132,41 @@ class Api(unittest.TestCase):
         # 供能比在同一份响应里给出，前端不自己算
         self.assertIn("fatPct", data["energy"])
         self.assertLessEqual(data["energy"]["fatPct"], 31, data["energy"])
+        # 蛋白只有下限就会变成「越多越好」：40 g 的下限在 700 kcal 里是 23% 供能。
+        # 上限 20% 是判据的一部分，不是提示。
+        self.assertLessEqual(data["energy"]["proteinPct"], 21, data["energy"])
+        # 蔬菜按克数记账：两格菜可以是 260 g 也可以是 630 g，只数「几道」看不出差别
+        lo, hi = data["limits"]["vegRange"]
+        self.assertTrue(lo <= data["totals"]["vegG"] <= hi, data["totals"])
+
+        # 第二餐：把第一餐记进 dayMeals，目标热量与钠上限都必须跟着剩下的额度走。
+        # 这是这一轮的核心契约——日账以前只有一个餐位，两餐制的第二餐没有位置。
+        first = [d["id"] for d in data["dishes"]]
+        status, second = self.json_of("/api/compose", {"proteinMin": 30, "dayMeals": [first]})
+        self.assertEqual(status, 200)
+        self.assertTrue(second["ok"], second.get("reason"))
+        day2 = second["day"]
+        self.assertEqual(day2["mealCount"], 2, day2)
+        self.assertEqual(day2["mealsLeft"], 0, day2)
+        self.assertEqual(len(day2["sodium"]["meals"]), 2, day2["sodium"])
+        self.assertEqual(
+            day2["sodium"]["used"],
+            sum(day2["sodium"]["meals"]) + day2["sodium"]["breakfast"] + day2["sodium"]["reserve"],
+            day2["sodium"],
+        )
+        # 两餐 + 早餐 + 预留必须关在日额度里；照「一餐的目标」组两顿是 110%
+        self.assertLessEqual(day2["sodium"]["pct"], 100, day2["sodium"])
+        self.assertLessEqual(day2["kcal"]["pct"], 100, day2["kcal"])
+        # 第二餐的目标 = 日额度扣掉已吃的那餐、早餐与水果——不是再按「一餐的目标」组一顿
+        rest = 2000 - day2["breakfastKcal"] - day2["fruitKcal"] - data["totals"]["kcal"]
+        self.assertEqual(second["targetKcal"], round(rest), (second["targetKcal"], rest))
+
+        # 把下限顶到 40 g 时，701 kcal 的一餐里蛋白必然 24%——这时应当放宽供能比
+        # 并明说，而不是悄悄给一份「合格」的餐。
+        status, heavy = self.json_of("/api/compose", {"proteinMin": 40})
+        self.assertEqual(status, 200)
+        self.assertEqual(heavy["relax"], "energy", heavy)
+        self.assertIn("蛋白供能", heavy["judge"], heavy["judge"])
 
     def test_06_basket(self) -> None:
         status, data = self.json_of("/api/basket", {})

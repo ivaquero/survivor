@@ -9,7 +9,7 @@ import * as refs from "./views/refs.js";
 const VIEWS = { today, shop, refs };
 // 顺序即数据源的书写顺序：VIEWS 里的键就是标签页顺序
 const ORDER = Object.keys(VIEWS);
-const NUM_BINDS = new Set(["proteinMin", "minutes", "sodiumMaxPerDish"]);
+const NUM_BINDS = new Set(["proteinMin", "minutes"]);
 
 const ctx = {
   state,
@@ -97,10 +97,11 @@ async function compose() {
     ctx.data.today = await api.compose({
       kcal: state.kcal === "" ? null : state.kcal,
       proteinMin: state.proteinMin,
-      sodiumMaxPerDish: state.sodiumMaxPerDish,
       minutes: state.minutes,
       have: state.have,
       allowSemi: state.allowSemi,
+      // 今天已经吃过的那几餐。只传菜 id，营养由后端重算——账不能由客户端决定。
+      dayMeals: state.todayMeals,
     });
   } catch (e) {
     ctx.data.today = { ok: false, reason: e.message };

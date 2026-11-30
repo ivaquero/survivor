@@ -185,9 +185,12 @@ def compose(
                     continue
                 if t["sodiumMg"] + sauce["sodiumMg"] > sodium_meal_cap:
                     continue
-                if oil_ok and oil_cap_ml is not None:
-                    if t["oilMl"] + sauce["oilMl"] > oil_cap_ml + 0.5:
-                        continue
+                if (
+                    oil_ok
+                    and oil_cap_ml is not None
+                    and t["oilMl"] + sauce["oilMl"] > oil_cap_ml + 0.5
+                ):
+                    continue
                 if veg_ok and not (veg_lo <= t["vegG"] <= veg_hi):
                     continue
                 if t["proteinG"] < protein_min:
@@ -376,14 +379,11 @@ def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
             f"拉高它的是 {worst['name']}——换一份低脂蛋白（鸡胸、虾、豆腐）比减油有效"
         )
     if e["carb"] < rules.CARB_ENERGY_MIN:
-        parts.append(
-            f"碳水供能 {e['carb']:.0%} 低于 {rules.CARB_ENERGY_MIN:.0%}，主食那一格偏小"
-        )
+        parts.append(f"碳水供能 {e['carb']:.0%} 低于 {rules.CARB_ENERGY_MIN:.0%}，主食那一格偏小")
     if not (veg_lo <= t["vegG"] <= veg_hi):
         side = "偏多" if t["vegG"] > veg_hi else "偏少"
         parts.append(
-            f"两格蔬菜 {t['vegG']} g，比 {veg_lo}~{veg_hi} g 的区间{side}——"
-            "买菜与备菜的量都跟着变"
+            f"两格蔬菜 {t['vegG']} g，比 {veg_lo}~{veg_hi} g 的区间{side}——买菜与备菜的量都跟着变"
         )
     if not parts:
         if label:
@@ -409,8 +409,7 @@ def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
         )
     if day["oil"]["left"] < 8:
         parts.append(
-            f"油只剩 {day['oil']['left']:.0f} g——下一餐改蒸、煮、凉拌，"
-            "或者把两格蔬菜都做凉拌"
+            f"油只剩 {day['oil']['left']:.0f} g——下一餐改蒸、煮、凉拌，或者把两格蔬菜都做凉拌"
         )
     if day["kcal"]["pct"] > 100:
         parts.append(

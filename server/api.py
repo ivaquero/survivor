@@ -131,10 +131,6 @@ def _channel(val: Any):
     return val
 
 
-def _standards() -> dict:
-    return query_mod.load("plan.json")["standards"]
-
-
 # ---------------------------------------------------------------- 目录
 def health(_params: dict | None = None) -> dict:
     """探活：能读到数据就算健康。发布端与巡检脚本用它判断进程是否起来了。"""
@@ -260,7 +256,6 @@ def _semi_blocked() -> list[dict]:
 
 
 def compose_meal(payload: dict) -> dict:
-    std = _standards()
     allow_semi = bool(payload.get("allowSemi"))
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
     minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
@@ -360,10 +355,7 @@ def compose_meal(payload: dict) -> dict:
         },
         # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的
         "semiBlocked": (
-            [
-                {"name": r["name"], "sodiumMg": r["nutrition"]["sodiumMg"]}
-                for r in _semi_blocked()
-            ]
+            [{"name": r["name"], "sodiumMg": r["nutrition"]["sodiumMg"]} for r in _semi_blocked()]
             if allow_semi and not any(r["line"] == "semi" for r in dishes)
             else []
         ),

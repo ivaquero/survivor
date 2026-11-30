@@ -75,7 +75,7 @@ overseas.seasonings[].id         ←  sodium.items[].overseasId
 | `scripts/price.py`      | `market.json`、`ingredients.json`、`plan.json`  | 不写文件，折价与自检                   | 要金额、要判断这周换什么     |
 | `scripts/shelf.py`      | `ingredients.json`、`plan.json`                 | 不写文件，时限与分装清单               | 要处理时限、要分装清单       |
 | `scripts/fruit.py`      | `fruit.json`、`ingredients.json`、`market.json` | 不写文件，周方案与排序                 | 要「这周水果怎么买」         |
-| `scripts/selfcheck.py`  | 全部                                            | 不写文件，七段自检                     | 改完数据或脚本               |
+| `scripts/selfcheck.py`  | 全部                                            | 不写文件，十一段自检                   | 改完数据或脚本               |
 
 `rules.py` 里还有一个被四处共用的函数：`purchase_of(菜, 菜谱, 食材, 基线)` 把配料克数聚成
 包装单元。`build_plan` 排周采购、`price.py basket --dishes`、`shelf.py --dishes` 都调它——
@@ -113,11 +113,11 @@ python scripts/query.py --have 鸡蛋,西兰花,洋葱,大米 --minutes 25
 python scripts/query.py --list
 python scripts/query.py --list recipes
 
-# 组一餐：目标热量按菜库推导、蛋白 ≥ 40 g、单菜加盐 ≤ 300 mg、25 分钟内
-python scripts/compose.py --protein 40 --sodium-max 300 --minutes 25
+# 组一餐：目标热量从日额度倒推（701）、蛋白 ≥ 30 g、25 分钟内
+python scripts/compose.py --protein 30 --minutes 25
 
-# 按餐盘锚点 521 kcal 核，而不是按菜库均值
-python scripts/compose.py --kcal 521 --protein 40
+# 按餐盘锚点 521 kcal 核，而不是按日额度
+python scripts/compose.py --kcal 521 --protein 30
 
 # 这一餐要买几盒、多少钱、先吃哪个
 python scripts/price.py basket --dishes 煎鸡胸,焯西兰花,拍黄瓜 --month 12
@@ -158,8 +158,8 @@ rules.meal_anchor({...})         # 一餐锚点，传每 100 g 热量表
 
 1. 改 `scripts/gen.py` 里对应的内联表（品类、包装、营养、火候），不要直接改 JSON。
 2. 跑 `gen.py`，再跑 `build_plan.py`。
-3. 跑 `python scripts/selfcheck.py`。七段：id 闭合、计划不变式、钠折算、价格表、保鲜期、
-   水果表、重建一致。价格与保鲜期的判据就在 `price.py` 与 `shelf.py` 里，这里只调用，
+3. 跑 `python scripts/selfcheck.py`。十一段：id 闭合、计划不变式、供能比、日账闭合、
+   钠折算、调味料账、食材钠账、价格表、保鲜期、水果表、重建一致。价格与保鲜期的判据就在 `price.py` 与 `shelf.py` 里，这里只调用，
    不用单独再跑；最后一段起两个子进程跑 `gen.py --check` 与 `build_plan.py --check`，
    逐字节比，防止「JSON 是手工改的」或「改了 gen.py 忘了重跑」。
 

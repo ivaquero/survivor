@@ -363,7 +363,6 @@ def check_energy():
     单道菜只做提示：脂肪供能 > 60% 的是「它自己就是油」（全蛋、肥肉、油炸），
     配餐时会被优先排除，列出来是为了让人知道该改哪几道。
     """
-    plan = query.load("plan.json")
     errs: list[str] = []
     rows: list[str] = []
     # 目标覆盖真实会出现的区间：日额度倒推的 701 上下各一档，外加两端的极端
@@ -500,8 +499,7 @@ def check_seasoning():
         m = SALT_TEXT.search(r.get("params") or "")
         if m and abs(float(m.group(1)) - want_salt) > 0.005:
             errs.append(
-                f"recipes[{r['id']}].params 写「盐 {m.group(1)} g」，"
-                f"实际按 {want_salt:.2f} g 记账"
+                f"recipes[{r['id']}].params 写「盐 {m.group(1)} g」，实际按 {want_salt:.2f} g 记账"
             )
 
     return (
@@ -574,7 +572,9 @@ def check_day():
     改完只看一餐的日账也一样——两餐制的第二餐在模型里没有位置。
 
     这里真组两餐（第二餐按「剩余 ÷ 剩余餐数」定热量与钠），再用日账收口。
-    三项都要过：钠、油、热量。只查钠的话，「照目标吃一天 107%」会继续被放行。
+    两项都要过：「收得全」（账上两餐之和等于逐餐再求一遍），以及「没超额度」——
+    钠、油、热量三项。只查钠的话，「照目标吃一天 107%」会继续被放行；只查超没超
+    的话，少算一餐的账（原来的 bug）永远显示不超，照样放行。
     """
     errs: list[str] = []
     meals: list[dict] = []
@@ -606,6 +606,37 @@ def check_day():
         return errs, "两餐没能都组出来，闭合无从验起"
 
     day = rules.day_budget(meals)
+
+    # 先查「收得全」，再查「超没超」。只查超没超是查不出少算的：日账以前只收一餐，
+    # 账单永远显示不超，越算越安心。这里从产物独立再求一遍和，与账上的数对。
+    na_parts = round(sum(m.get("sodiumMg", 0) for m in meals))
+    if day["sodium"]["meal"]["used"] != na_parts:
+        errs.append(
+            f"日账里两餐合计 {day['sodium']['meal']['used']} mg 钠，"
+            f"实际组出来的两餐是 {na_parts} mg——有餐没进账"
+        )
+    if day["mealCount"] != len(meals):
+        errs.append(f"日账记了 {day['mealCount']} 餐，实际组了 {len(meals)} 餐")
+    kc_parts = round(sum(m.get("kcal", 0) for m in meals) + day["breakfastKcal"] + day["fruitKcal"])
+    if abs(day["kcal"]["used"] - kc_parts) > 1:
+        errs.append(
+            f"日账热量 {day['kcal']['used']} kcal，"
+            f"两餐 + 早餐 {day['breakfastKcal']} + 水果 {day['fruitKcal']} 是 {kc_parts} kcal"
+        )
+    # nextMealCap 是第二餐真正的闸门，接口拿它当下一餐的钠上限。算错一点，第二餐
+    # 就超一点，而「超一点」在账上要等到晚饭后才看得见。按定义再求一遍。
+    want_cap = round(
+        min(
+            max(0.0, day["sodium"]["limit"] - day["sodium"]["used"]),
+            rules.meal_sodium_cap(),
+        )
+    )
+    if day["sodium"]["nextMealCap"] != want_cap:
+        errs.append(
+            f"下一餐钠上限报的是 {day['sodium']['nextMealCap']} mg，"
+            f"按「剩余与单餐上限取小」应是 {want_cap} mg"
+        )
+
     for key, label, tol in (("sodium", "钠", 0), ("oil", "油", 0.4), ("kcal", "热量", 0)):
         if day[key]["used"] > day[key]["limit"] + tol:
             errs.append(

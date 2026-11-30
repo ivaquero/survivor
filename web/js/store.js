@@ -6,20 +6,21 @@
  * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-// v5：单菜上限的含义变了——现在只管「加进去的盐」，食材自带的钠不进这条判据。
-// 同一列 300 mg 在 v4 是「一道菜的钠总量」，在 v5 是「你能加的那部分」，
-// 旧条件照搬会得到不同的组合。换 key 让旧值失效，比写迁移更不容易出错。
-const KEY = "meal-planner/v5";
+// v6：日账改成按「已吃的餐」累加，单菜加盐上限这条判据删掉了（盐改成按份量给，
+// 固定 mg 上限既拦不住大盘菜也冤枉小碟子）。旧状态里的 sodiumMaxPerDish 与
+// todayMeals 结构都不兼容，换 key 让旧值失效，比写迁移更不容易出错。
+const KEY = "meal-planner/v6";
 
 const DEFAULTS = {
   tab: "today",
   // 组一餐
-  proteinMin: 40,
-  sodiumMaxPerDish: 300,
+  proteinMin: 30,
   minutes: 25,
   kcal: "",
   allowSemi: false,
   have: [],
+  // 今天已经吃过的那几餐，每项是菜 id 的数组。只存 id，营养每次由后端重算。
+  todayMeals: [],
   // 采购
   channel: "xianfeng", // 超市；"auto" = 按品项分工，三家混买
   shopMode: "baseline", // baseline = 每周固定周转，dishes = 另加自选菜

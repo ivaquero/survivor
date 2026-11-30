@@ -872,8 +872,8 @@ PANTRY_MACRO = {
 assert set(MACRO) == set(KCAL), {i for i in set(MACRO) ^ set(KCAL) if i}
 
 # 食材自带的钠（mg/100 g 可食部）。这一列以前没有，于是「一道菜 200 mg」只代表
-# 加进去的那 0.5 g 盐——鸡胸、虾仁、鸡蛋、叶菜自带的钠全部漏账。一餐四道菜漏
-# 150~300 mg，一天漏 300~600 mg，正好藏在「这一餐 44%」和「日额度 2000」之间。
+# 加进去的那点盐——鸡胸、虾仁、鸡蛋、叶菜自带的钠全部漏账。一餐四道菜漏
+# 150~300 mg，一天漏 300~600 mg，正好藏在「这一餐 40%」和「日额度 2000」之间。
 # 生鲜取食物成分表标准值；半成品取包装标示的典型值（品牌间可达 2 倍，见 basis）。
 NATRIUM = {
     # 蛋白
@@ -2081,8 +2081,10 @@ SALT_G_PER_DISH = rules.DISH_SALT_G
 # 菜谱的 seasoning 只能出现下面两份名单里的 id——写别的会在 gen 阶段直接报错，
 # 不允许「不知道含不含钠」的调味料静默进账为 0。
 # (下锅量, 单位, 折合食盐 g, 约量)
+# 盐这一行的 0.3 g 只是「200 g 一碟」的代表值：实际下锅量由 rules.salt_dose(份量) 定，
+# 见下方 recipe_nutrition。表里留一个数，是为了让「一勺分几道」有参照。
 SEASONING = {
-    "salt": (SALT_G_PER_DISH, "g", SALT_G_PER_DISH, "2 g 平勺的六分之一"),
+    "salt": (SALT_G_PER_DISH, "g", SALT_G_PER_DISH, "200 g 一碟的代表值，实物按份量给"),
     "light-soy": (5, "ml", 0.9, "半汤匙（表：10 ml → 1.8 g）"),
     "dark-soy": (3, "ml", 0.4, "半汤匙，只上色（表：10 ml → 1.4 g）"),
     "oyster-sauce": (5, "g", 0.55, "一小勺（表：10 g → 1.1 g）"),
