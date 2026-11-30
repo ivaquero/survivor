@@ -1447,7 +1447,7 @@ R = [
         3,
         ["salt"],
         "番茄先炒出沙，不加糖不加酱油",
-        "盐 0.3 g",
+        "盐 0.5 g",
     ),
     (
         "scrambled-egg",
@@ -1672,7 +1672,7 @@ R = [
         3,
         ["salt", "olive-oil"],
         "90 秒 + 冰水",
-        "焯水盐 0.3 g，多数随水倒掉，仍按全量计",
+        "焯水盐 0.2 g，多数随水倒掉，仍按全量计",
     ),
     (
         "roast-veg-tray",
@@ -1947,7 +1947,7 @@ R = [
         30,
         2,
         ["salt", "olive-oil", "dried-thyme"],
-        "粗盐 0.3 g，手指压坑",
+        "粗盐 0.5 g，手指压坑",
         "220 ℃ 15 分钟",
     ),
     # 半成品 C 拆包
@@ -1962,7 +1962,7 @@ R = [
         2,
         ["salt", "garlic", "chili-flakes"],
         "只用肉和配菜，酱包丢弃",
-        "盐 0.3 g 重调味，酱包丢弃",
+        "盐 0.5 g 重调味，酱包丢弃",
     ),
     (
         "semi-marinated-chicken",
@@ -2157,12 +2157,18 @@ def recipe_nutrition(rid, ings, method, seasoning):
     oil = OIL_OVERRIDE.get(rid, OIL_ML[method])
     kcal += oil * OIL_KCAL_PER_ML
     f += oil * OIL_FAT_PER_ML
-    salt = sum(SEASONING_SALT_G.get(s, 0.0) for s in seasoning)
-    added = salt * rules.SALT_TO_SODIUM
     n = SERVINGS.get(rid, 1)
+    serving_g = grams / n
+    # 盐按份量给（0.15%，取到 0.1 g），其余调味料按下锅量给固定值。
+    # 按道给固定 0.3 g 时，100 g 的拍黄瓜是 0.30%、355 g 的烤盘是 0.08%——
+    # 同一餐里差 3.7 倍，淡的那盘会被人再补一撮，那一撮不在账上。
+    salt = sum(SEASONING_SALT_G.get(s, 0.0) for s in seasoning if s != "salt")
+    if "salt" in seasoning:
+        salt += rules.salt_dose(serving_g) * n
+    added = salt * rules.SALT_TO_SODIUM
     return {
         "servings": n,
-        "servingG": round(grams / n),
+        "servingG": round(serving_g),
         "kcal": round(kcal / n),
         "proteinG": round(p / n, 1),
         "fatG": round(f / n, 1),

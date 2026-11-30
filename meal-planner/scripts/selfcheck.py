@@ -3,10 +3,10 @@
     python scripts/selfcheck.py
     python scripts/selfcheck.py --json
 
-十段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 钠折算 → 调味料账 →
-食材钠账 → 价格表 → 保鲜期 → 水果表 → 重建一致。
+十一段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 日账闭合 → 钠折算 →
+调味料账 → 食材钠账 → 价格表 → 保鲜期 → 水果表 → 重建一致。
 
-前六段在本文件里算（供能比调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
+前七段在本文件里算（供能比与日账调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
 每道菜的加盐钠，食材钠账查「加盐 + 天然 = 合计」与标签钠的身份）；后四段分别调
 `price.check()`、`shelf.check()`、`fruit.check()`，以及起子进程跑 `gen.py --check`
 与 `build_plan.py --check`——判据写在各自脚本里，这里不复制一份，否则两处必然走样。
@@ -32,7 +32,7 @@ import query
 import rules
 import shelf
 
-WEEK_CHECK_KEYS = ("sodiumWithinBudget", "weakMains", "semiAllowed")
+WEEK_CHECK_KEYS = ("saltWithinDensity", "weakMains", "semiAllowed")
 SODIUM_TOLERANCE_MG = 1.0
 
 
@@ -159,8 +159,11 @@ def check_plan():
         dishes = w.get("recipes") or []
 
         errs.extend(f"第 {n} 周缺 checks.{key}" for key in WEEK_CHECK_KEYS if key not in chk)
-        if chk.get("sodiumWithinBudget") is not True:
-            errs.append(f"第 {n} 周有菜的加盐超过上限 {std['sodiumMaxPerDishMg']} mg")
+        if chk.get("saltWithinDensity") is not True:
+            errs.append(
+                f"第 {n} 周有菜的加盐密度超过 {std['saltDensityMaxPct']}%——"
+                "档位按份量给，超了说明有一道菜的盐没跟着克数走"
+            )
         if chk.get("semiAllowed") is not True:
             errs.append(f"第 {n} 周的半成品时点不合规（semiAllowed=false）")
 
@@ -218,8 +221,8 @@ def check_plan():
             f"{std['proteinMinPerDishG']:g} g 蛋白以上，要么改大 weakMainsMax 并写明理由"
         )
     detail = (
-        f"{len(weeks)} 周 / {total} 道菜，单菜加盐全部在 "
-        f"{std['sodiumMaxPerDishMg']} mg 内，每周含 {len(base_ids)} 项固定周转"
+        f"{len(weeks)} 周 / {total} 道菜，单菜加盐密度全部在 "
+        f"{std['saltDensityMaxPct']}% 内，每周含 {len(base_ids)} 项固定周转"
     )
     if weak:
         detail += (
@@ -361,33 +364,31 @@ def check_energy():
     配餐时会被优先排除，列出来是为了让人知道该改哪几道。
     """
     plan = query.load("plan.json")
-    std = plan["standards"]
     errs: list[str] = []
     rows: list[str] = []
-    # 目标取库里真实会出现的区间：中位组合 770 上下各一档
-    for target in (550, 650, 770, 900, 1050):
+    # 目标覆盖真实会出现的区间：日额度倒推的 701 上下各一档，外加两端的极端
+    for target in (550, 650, 701, 900, 1050):
         dishes, relax, _ = compose.compose(
             target,
             30.0,
-            std["sodiumMaxPerDishMg"],
             rules.meal_sodium_cap(),
             45,
         )
         if not dishes:
             errs.append(
-                f"目标 {target} kcal 凑不出组合（蛋白 30 g / 单菜钠 {std['sodiumMaxPerDishMg']} mg）"
+                f"目标 {target} kcal 凑不出组合（蛋白 30 g / 一餐钠 {rules.meal_sodium_cap()} mg）"
             )
             continue
         t = compose.totals(dishes, compose.pick_sauce(dishes))
         e = rules.energy_ratio(t)
         rows.append(
-            f"{target}→脂 {e['fat']:.0%}/碳 {e['carb']:.0%}"
-            + ("（放宽了供能比）" if relax == "energy" else "")
+            f"{target}→脂 {e['fat']:.0%}/碳 {e['carb']:.0%}/蛋 {e['protein']:.0%}"
+            + ("（放宽了）" if relax != "strict" else "")
         )
         if relax == "energy":
             errs.append(
                 f"目标 {target} kcal 只能靠放宽供能比凑出："
-                f"脂肪 {e['fat']:.0%}、碳水 {e['carb']:.0%}，"
+                f"蛋白 {e['protein']:.0%}、脂肪 {e['fat']:.0%}、碳水 {e['carb']:.0%}，"
                 "需要加低脂蛋白（鸡胸 / 虾 / 豆腐）或减主食旁的油"
             )
         if e["fat"] > rules.FAT_ENERGY_MAX + 0.01:
@@ -399,6 +400,18 @@ def check_energy():
             errs.append(
                 f"目标 {target} kcal 的一餐碳水供能 {e['carb']:.0%}，低于 "
                 f"{rules.CARB_ENERGY_MIN:.0%}：{'、'.join(r['name'] for r in dishes)}"
+            )
+        # 蛋白上限：滑杆可以把它顶上去，但一餐 20% 以内是硬线，与脂肪同理
+        if e["protein"] > rules.PROTEIN_ENERGY_MAX + 0.01:
+            errs.append(
+                f"目标 {target} kcal 的一餐蛋白供能 {e['protein']:.0%}，超 "
+                f"{rules.PROTEIN_ENERGY_MAX:.0%}：{'、'.join(r['name'] for r in dishes)}"
+            )
+        veg_lo, veg_hi = rules.VEG_PER_MEAL_G
+        if not (veg_lo <= t["vegG"] <= veg_hi):
+            errs.append(
+                f"目标 {target} kcal 的两格蔬菜 {t['vegG']} g，不在 "
+                f"{veg_lo}~{veg_hi} g 内：{'、'.join(r['name'] for r in dishes)}"
             )
 
     greasy = [
@@ -422,8 +435,9 @@ def check_seasoning():
     任何没登记的调味料都会让钠静默为 0——一道用 5 ml 生抽的菜和一道只用盐的菜会显示
     同样的钠，而实差 160 mg，且判断语会说它「达标」。
 
-    反算从 `sodium.json` 的 `dishSaltG` 出发，不 import `gen.py`：若两边都由同一份
-    表算，校验就成了「代码与自己一致」，改错了也一起错。
+    反算的输入是 `sodium.json` 的 `dishSaltG`（调味料）与 `rules.salt_dose()`
+    （盐按份量给），不 import `gen.py`：若两边都由同一份实现算，校验就成了
+    「代码与自己一致」，改错了也一起错。
     """
     sodium = query.load("sodium.json")
     recipes = query.load("recipes.json")
@@ -464,20 +478,30 @@ def check_seasoning():
             )
             continue
 
-        want_salt = sum(by_id[s]["dishSaltG"] for s in r["seasoning"] if s in by_id)
-        want = round(want_salt * conv / r["nutrition"]["servings"])
+        # 盐按份量给（`rules.salt_dose`），其余调味料按下锅量给固定值。
+        # 多份的菜（拆鸡三吃）只在整锅里放一次盐，所以盐按「每份」直接取，
+        # 其余调味料按整锅折再除份数——两者不能混成一个和。
+        per_serving = (
+            sum(by_id[s]["dishSaltG"] for s in r["seasoning"] if s in by_id and s != "salt")
+            / r["nutrition"]["servings"]
+        )
+        if "salt" in r["seasoning"]:
+            per_serving += rules.salt_dose(r["nutrition"]["servingG"])
+        want_salt = per_serving
+        want = round(want_salt * conv)
         got = r["nutrition"]["sodiumAddedMg"]
         if got != want:
             errs.append(
                 f"recipes[{r['id']}] 加盐钠 {got} mg，按调味料应为 {want} mg"
-                f"（折盐 {want_salt:g} g）"
+                f"（折盐 {want_salt:.2f} g，份量 {r['nutrition']['servingG']} g）"
             )
 
-        # 文案里写了克数就要和账对上：写 1 g 记 0.5 g，照做的人会比账多吃一倍盐
+        # 文案里写了克数就要和账对上：写 1 g 记 0.2 g，照做的人会比账多吃五倍盐
         m = SALT_TEXT.search(r.get("params") or "")
-        if m and abs(float(m.group(1)) - want_salt) > 1e-9:
+        if m and abs(float(m.group(1)) - want_salt) > 0.005:
             errs.append(
-                f"recipes[{r['id']}].params 写「盐 {m.group(1)} g」，实际按 {want_salt:g} g 记账"
+                f"recipes[{r['id']}].params 写「盐 {m.group(1)} g」，"
+                f"实际按 {want_salt:.2f} g 记账"
             )
 
     return (
@@ -542,10 +566,71 @@ def check_natural():
     )
 
 
+def check_day():
+    """日账闭合：两餐 + 早餐 + 撒盐预留必须落在日额度之内。
+
+    这是「每条判据都对、加起来超了」的门禁。判据是天的，账也必须是天的：
+    `day_budget()` 以前只收一餐，两餐各按上限组、各自合格，一天能到 145%；
+    改完只看一餐的日账也一样——两餐制的第二餐在模型里没有位置。
+
+    这里真组两餐（第二餐按「剩余 ÷ 剩余餐数」定热量与钠），再用日账收口。
+    三项都要过：钠、油、热量。只查钠的话，「照目标吃一天 107%」会继续被放行。
+    """
+    errs: list[str] = []
+    meals: list[dict] = []
+    budget = rules.day_budget([])
+
+    for i in range(rules.MEALS_PER_DAY):
+        cap = budget["sodium"]["nextMealCap"]
+        lefts = max(1, budget["mealsLeft"])
+        kcal = round(budget["kcal"]["left"] / lefts)
+        dishes, relax, _ = compose.compose(
+            kcal,
+            30.0,
+            cap,
+            45,
+            oil_cap_ml=budget["oil"]["left"] / rules.OIL_FAT_PER_ML,
+        )
+        if not dishes:
+            errs.append(
+                f"第 {i + 1} 餐凑不出组合（钠剩 {cap} mg、油剩 {budget['oil']['left']:.0f} g、"
+                f"热量剩 {budget['kcal']['left']:.0f} kcal）——放宽顺序走完之后仍无解"
+            )
+            break
+        t = compose.totals(dishes, compose.pick_sauce(dishes))
+        t["relax"] = relax
+        meals.append(t)
+        budget = rules.day_budget(meals)
+
+    if len(meals) < rules.MEALS_PER_DAY:
+        return errs, "两餐没能都组出来，闭合无从验起"
+
+    day = rules.day_budget(meals)
+    for key, label, tol in (("sodium", "钠", 0), ("oil", "油", 0.4), ("kcal", "热量", 0)):
+        if day[key]["used"] > day[key]["limit"] + tol:
+            errs.append(
+                f"两餐 + 早餐 + 预留的{label} {day[key]['used']} 超日额度 {day[key]['limit']}"
+                f"（{day[key]['pct']}%）"
+            )
+    veg_lo, veg_hi = rules.VEG_PER_MEAL_G
+    for i, m in enumerate(meals, 1):
+        if not (veg_lo <= m["vegG"] <= veg_hi):
+            errs.append(f"第 {i} 餐蔬菜 {m['vegG']} g，不在 {veg_lo}~{veg_hi} g 内")
+
+    detail = (
+        f"两餐 {meals[0]['kcal']}+{meals[1]['kcal']} kcal · 钠 {day['sodium']['used']}/"
+        f"{day['sodium']['limit']} mg（{day['sodium']['pct']}%）· 油 {day['oil']['used']:.0f}/"
+        f"{day['oil']['limit']} g · 热量 {day['kcal']['used']}/{day['kcal']['limit']} kcal"
+        f"（{day['kcal']['pct']}%）· 蔬菜 {day['veg']['used']} g"
+    )
+    return errs, detail
+
+
 STAGES: tuple[tuple[str, Callable[[], tuple[list[str], str]]], ...] = (
     ("id 闭合", check_ids),
     ("计划不变式", check_plan),
     ("供能比", check_energy),
+    ("日账闭合", check_day),
     ("钠折算", check_sodium),
     ("调味料账", check_seasoning),
     ("食材钠账", check_natural),

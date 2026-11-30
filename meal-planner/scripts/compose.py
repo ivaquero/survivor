@@ -26,6 +26,12 @@ import rules
 
 PROTEIN_GROUPS = {"egg", "poultry", "red-meat", "fish"}
 
+# 蔬菜那两格到底有多少克，只能从配料反查——按「几道菜」数是数不出克数的。
+# 一天 520~1000 g 与一天 1260 g 在盘子上看不出区别，在采购单上差一整袋。
+VEG_IDS = frozenset(
+    i["id"] for i in query.load("ingredients.json")["items"] if i["category"] == "vegetable"
+)
+
 
 def pools(allow_semi=False):
     """三个候选池：蛋白、蔬菜、主食。半成品只在 --allow-semi 时进蛋白池。"""
@@ -44,11 +50,18 @@ def pools(allow_semi=False):
 
 
 def default_target(allow_semi=False):
-    """默认目标热量：蛋白中位 + 2 × 蔬菜中位 + 主食中位。
+    """一顿正餐的目标热量：从日额度倒推（`rules.meal_kcal_target()`）。
 
-    这才是「从库里随便抓四道菜」的真实热量，也是 `judge()` 该比的基准。
-    菜库变了它跟着变，不需要谁去手改一个常数。
+    以前这里是「蛋白中位 + 2 × 蔬菜中位 + 主食中位」= 770，回答的是「从库里随便
+    抓四道菜是多少」，不是「这一顿该吃多少」。两个数各自成立却对不上账：
+    770×2 + 早餐 470 + 水果 128 = 2138，照目标吃一天是 107%，而没有任何一条判据
+    守日热量。保留 `library_median()` 只为说明「库里的份量比目标略大」。
     """
+    return rules.meal_kcal_target()
+
+
+def library_median(allow_semi=False):
+    """菜库中位组合的热量。只用于说明份量偏差，不参与判据。"""
     protein, veg, staple = pools(allow_semi)
     med = statistics.median
     return round(
@@ -79,6 +92,9 @@ def totals(dishes, sauce=None):
     carb = sum(r["nutrition"]["carbG"] for r in dishes)
     sodium = sum(r["nutrition"]["sodiumMg"] for r in dishes)
     added = sum(r["nutrition"]["sodiumAddedMg"] for r in dishes)
+    # 蔬菜只数配料里的蔬菜类食材，不按「几道菜」算：一份 355 g 的烤盘和一碟
+    # 100 g 的抱子甘蓝都只算「一格」，但差 255 g。
+    veg = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in VEG_IDS)
     label = any(r["nutrition"].get("sodiumBasis") == "label" for r in dishes)
     if sauce and sauce.get("nutrition"):
         n = sauce["nutrition"]
@@ -99,6 +115,7 @@ def totals(dishes, sauce=None):
         "sodiumNaturalMg": sodium - added,
         "sodiumBasis": "label" if label else "table",
         "servingG": sum(r["nutrition"]["servingG"] for r in dishes),
+        "vegG": round(veg),
         "oilMl": round(oil_ml, 1),
         "oilG": round(oil_ml * rules.OIL_FAT_PER_ML, 1),
         "minutes": max(r["minutes"] for r in dishes),
@@ -118,20 +135,26 @@ def stock_ok(r, stock):
 def compose(
     target_kcal,
     protein_min,
-    sodium_per_dish,
     sodium_meal_cap,
     max_minutes,
     have=None,
     allow_semi=False,
+    oil_cap_ml=None,
 ):
     """返回 (最佳组合, 用了哪一档放宽, 统计)。
 
-    优先级：不超时 → 单菜钠不超 → 蛋白达标 → 供能比合格 → 热量最接近目标。
-    放宽顺序是「用时 → 供能比」，不是反过来：能不能按时做完是便利问题，
-    脂肪供能超没超是健康问题，便利先让路。两档都放完仍无解才返回 None。
+    优先级：不超时 → 单餐钠与油不超 → 蛋白达标 → 蔬菜克数在区间内 → 供能比合格
+    → 热量最接近目标。放宽顺序是「用时 → 供能比 → 蔬菜克数」，不是反过来：
+    能不能按时做完是便利问题，脂肪供能超没超是健康问题，便利先让路。
 
-    单餐钠上限（`sodium_meal_cap`）不放宽——它是这一餐的总额度，
-    放宽它就等于把「这一餐吃掉半天份额」变成默认值。
+    单餐钠上限（`sodium_meal_cap`）不放宽——它是这一餐的总额度，放宽它就等于
+    把「这一餐吃掉半天份额」变成默认值。油的上限来自日账（今天还剩多少），
+    卡太死时后两档会让路，因为「今天油已经够了」通常意味着这一餐该改做法，
+    而不是凑不出一餐。
+
+    单菜加盐上限这一条已经删掉：45 道菜按 0.15% 的密度给药，加盐落在 80~320 mg，
+    一个固定的 300 mg 上限既拦不住大盘菜（0.8 g 盐 = 320 mg，密度只有 0.16%），
+    又会冤枉小碟子。判据换成密度，写在 selfcheck 里。
     """
     protein, veg, staple = pools(allow_semi)
     stock = {i.lower() for i in have} if have else None
@@ -139,15 +162,17 @@ def compose(
     veg = [r for r in veg if stock_ok(r, stock)]
     staple = [r for r in staple if stock_ok(r, stock)]
     sauce = sauce_budget()
+    veg_lo, veg_hi = rules.VEG_PER_MEAL_G
 
-    # (档名, 用时上限, 是否要求供能比合格)
+    # (档名, 用时上限, 是否要求供能比合格, 是否要求蔬菜克数, 是否受当日剩油约束)
     stages = (
-        ("strict", max_minutes, True),
-        ("time", None, True),
-        ("energy", None, False),
+        ("strict", max_minutes, True, True, True),
+        ("time", None, True, True, True),
+        ("energy", None, False, True, False),
+        ("veg", None, False, False, False),
     )
     best = None
-    for relax, minutes_cap, energy_ok in stages:
+    for relax, minutes_cap, energy_ok, veg_ok, oil_ok in stages:
         # 一熟一生是公式的一部分，先按它筛；实在凑不出才允许两道同类蔬菜
         for mixed in (True, False):
             for p, v1, v2, s in itertools.product(protein, veg, veg, staple):
@@ -158,10 +183,12 @@ def compose(
                 t = totals([p, v1, v2, s])
                 if minutes_cap is not None and t["minutes"] > minutes_cap:
                     continue
-                if (
-                    t["maxDishAddedSodium"] > sodium_per_dish
-                    or t["sodiumMg"] + sauce["sodiumMg"] > sodium_meal_cap
-                ):
+                if t["sodiumMg"] + sauce["sodiumMg"] > sodium_meal_cap:
+                    continue
+                if oil_ok and oil_cap_ml is not None:
+                    if t["oilMl"] + sauce["oilMl"] > oil_cap_ml + 0.5:
+                        continue
+                if veg_ok and not (veg_lo <= t["vegG"] <= veg_hi):
                     continue
                 if t["proteinG"] < protein_min:
                     continue
@@ -174,7 +201,11 @@ def compose(
                             "carbG": t["carbG"] + sauce["carbG"],
                         }
                     )
-                    if e["fat"] > rules.FAT_ENERGY_MAX or e["carb"] < rules.CARB_ENERGY_MIN:
+                    if (
+                        e["fat"] > rules.FAT_ENERGY_MAX
+                        or e["carb"] < rules.CARB_ENERGY_MIN
+                        or e["protein"] > rules.PROTEIN_ENERGY_MAX
+                    ):
                         continue
                 key = (
                     abs(t["kcal"] - target_kcal),
@@ -216,13 +247,16 @@ def sauce_budget():
     sauces = query.load("plan.json")["sauces"]
     ns = [s["nutrition"] for s in sauces if s.get("nutrition")]
     if not ns:
-        return {"kcal": 0, "proteinG": 0, "fatG": 0, "carbG": 0, "sodiumMg": 0}
+        return {"kcal": 0, "proteinG": 0, "fatG": 0, "carbG": 0, "sodiumMg": 0, "oilMl": 0}
     return {
         "kcal": max(n["kcal"] for n in ns),
         "proteinG": max(n["proteinG"] for n in ns),
         "fatG": max(n["fatG"] for n in ns),
         "carbG": max(n["carbG"] for n in ns),
         "sodiumMg": max(n["sodiumMg"] for n in ns),
+        # 一勺油醋汁就是 5 ml 油。选组合时按最肥的一条预留，否则会出现
+        # 「四道菜刚好压在当日剩油线上、酱汁一加就超」。
+        "oilMl": max(n.get("oilMl", 0) for n in ns),
     }
 
 
@@ -238,7 +272,7 @@ def sodium_cell(r):
     return f"{n['sodiumMg']:>4} mg"
 
 
-def render(dishes, t, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap, note, sauce=None):
+def render(dishes, t, target_kcal, protein_min, sodium_meal_cap, note, sauce=None, day=None):
     """一餐的表格 + 日账 + 供能比 + 一句判断。"""
     rows = [
         ("蛋白", dishes[0]),
@@ -260,27 +294,29 @@ def render(dishes, t, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap
     lines.append(f"  酱汁  {sauce['name']}：{sauce['ratio']}")
     lines.append("")
     lines.append(
-        f"  合计 {t['servingG']} g · {t['kcal']} kcal · 蛋白 {t['proteinG']} g"
-        f" · 钠 {t['sodiumMg']} mg（单餐上限 {sodium_meal_cap} mg）"
+        f"  合计 {t['servingG']} g（蔬菜 {t['vegG']} g）· {t['kcal']} kcal"
+        f" · 蛋白 {t['proteinG']} g · 钠 {t['sodiumMg']} mg（单餐上限 {sodium_meal_cap} mg）"
         f" · 最长一道 {t['minutes']} 分钟"
     )
-    day = rules.day_budget(t)
+    day = day or rules.day_budget([t])
+    served = "、".join(str(x) for x in day["sodium"]["meals"])
     lines.append(
-        f"  今天：钠 {day['sodium']['used']:.0f}/{day['sodium']['limit']} mg"
-        f"（{day['sodium']['pct']}%，含早餐 {day['breakfast']['sodiumMg']} mg"
-        f" 与撒盐预留 {day['reserveMg']} mg）"
+        f"  今天（已吃 {day['mealCount']} 餐 + 早餐）："
+        f"钠 {day['sodium']['used']:.0f}/{day['sodium']['limit']} mg（{day['sodium']['pct']}%）"
         f" · 油 {day['oil']['used']:.0f}/{day['oil']['limit']} g（{day['oil']['pct']}%）"
-        f" · 热量 {day['kcal']['used']:.0f}/{day['kcal']['limit']} kcal"
-        f"（{day['kcal']['pct']}%，含早餐 {day['breakfastKcal']} 与水果 {day['fruitKcal']} kcal）"
+        f" · 热量 {day['kcal']['used']:.0f}/{day['kcal']['limit']} kcal（{day['kcal']['pct']}%）"
+        f" · 蔬菜 {day['veg']['used']:.0f} g（两餐区间 {day['veg']['range'][0]}~{day['veg']['range'][1]}）"
     )
     lines.append(
-        f"  另一餐最多 {day['sodium']['nextMealCap']} mg 钠"
-        f"（这一餐 {day['sodium']['meal']['used']} mg，其中食材自带 {t['sodiumNaturalMg']} mg）"
+        f"  这一餐 {day['sodium']['meals'][-1] if served else 0} mg 钠"
+        f"（食材自带 {t['sodiumNaturalMg']} mg）· 还剩 {day['mealsLeft']} 餐，"
+        f"下一餐最多 {day['sodium']['nextMealCap']} mg"
     )
     e = rules.energy_ratio(t)
     lines.append(
         f"  供能比：蛋白 {e['protein']:.0%} · 脂肪 {e['fat']:.0%} · 碳水 {e['carb']:.0%}"
-        f"（判据 脂肪 ≤{rules.FAT_ENERGY_MAX:.0%}、碳水 ≥{rules.CARB_ENERGY_MIN:.0%}）"
+        f"（判据 蛋白 ≤{rules.PROTEIN_ENERGY_MAX:.0%}、脂肪 ≤{rules.FAT_ENERGY_MAX:.0%}、"
+        f"碳水 ≥{rules.CARB_ENERGY_MIN:.0%}）"
     )
     label = [r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"]
     if label:
@@ -288,25 +324,26 @@ def render(dishes, t, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap
             f"  注意：{'、'.join(label)} 的钠与热量按包装标示估，品牌间可达 2 倍；"
             "以实物标签为准，半份上桌就折半"
         )
-    lines.append(
-        f"  {judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)}"
-    )
+    lines.append(f"  {judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day)}")
     if note:
         lines.append(f"  注意：{note}")
     return "\n".join(lines)
 
 
-def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap):
+def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
     """按 menu.md 的判据给一句处理方式，不写通用建议。
 
-    判据分两层：这一餐自身（热量、蛋白、单菜加盐、供能比）与它在一天里的位置
-    （钠、油、热量各占日额度多少）。第二层现在算的是**整天**——含早餐与撒盐预留。
-    以前只算「这一餐 + 水果」，于是「还剩 1100 mg」比真实剩余多出整整一餐的钠。
+    判据分两层：这一餐自身（热量、蛋白供能、脂肪与碳水供能、蔬菜克数）与它在
+    一天里的位置（钠、油、热量各占日额度多少）。
+
+    `day` 由调用方传——组第二餐时要带上已经吃下的那一餐，否则「今天」永远只有
+    一顿。判据是「天」的，账本只有「餐」，这是前几轮反复出问题的地方。
     """
     parts = []
     label = [r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"]
     e = rules.energy_ratio(t)
-    day = rules.day_budget(t)
+    day = day or rules.day_budget([t])
+    veg_lo, veg_hi = rules.VEG_PER_MEAL_G
 
     dev = round((t["kcal"] - target_kcal) / target_kcal * 100)
     if abs(dev) > 15:
@@ -319,8 +356,14 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
         )
     if t["proteinG"] < protein_min:
         parts.append(f"蛋白差 {protein_min - t['proteinG']:.1f} g，补一枚蛋而不是补饭")
-    if t["maxDishAddedSodium"] > sodium_per_dish:
-        parts.append(f"单菜加盐 {t['maxDishAddedSodium']} mg 超上限，按减油 → 换主食 → 减芝士调")
+    if e["protein"] > rules.PROTEIN_ENERGY_MAX:
+        # 蛋白下限是个下限，不是目标：40 g 蛋白配 700 kcal 就是 23%，而蛋白食物
+        # 同时也是钠与钱的大头。超了就说明「下限」被当成了「配额」。
+        parts.append(
+            f"蛋白供能 {e['protein']:.0%} 超 {rules.PROTEIN_ENERGY_MAX:.0%}"
+            f"（{t['proteinG']} g / {t['kcal']} kcal）——把蛋白下限往下调 5 g，"
+            "比加一份菜有效"
+        )
     if e["fat"] > rules.FAT_ENERGY_MAX:
         # 脂肪贡献最大的那道，按「脂肪 kcal / 该菜 kcal」算，不按绝对克数——
         # 一份 300 kcal 的炒蛋比一份 400 kcal 的三文鱼更容易把比例拉上去
@@ -332,6 +375,16 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
             f"脂肪供能 {e['fat']:.0%} 超 {rules.FAT_ENERGY_MAX:.0%}，"
             f"拉高它的是 {worst['name']}——换一份低脂蛋白（鸡胸、虾、豆腐）比减油有效"
         )
+    if e["carb"] < rules.CARB_ENERGY_MIN:
+        parts.append(
+            f"碳水供能 {e['carb']:.0%} 低于 {rules.CARB_ENERGY_MIN:.0%}，主食那一格偏小"
+        )
+    if not (veg_lo <= t["vegG"] <= veg_hi):
+        side = "偏多" if t["vegG"] > veg_hi else "偏少"
+        parts.append(
+            f"两格蔬菜 {t['vegG']} g，比 {veg_lo}~{veg_hi} g 的区间{side}——"
+            "买菜与备菜的量都跟着变"
+        )
     if not parts:
         if label:
             parts.append(
@@ -340,21 +393,30 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
             )
         else:
             parts.append(
-                f"热量在目标 15% 内、蛋白达标、单菜加盐未超、供能比合格"
+                "热量在目标 15% 内、蛋白与供能比合格、蔬菜克数在区间内"
                 f"（钠 {t['sodiumMg']} mg 含食材自带 {t['sodiumNaturalMg']} mg）"
             )
     elif label:
         parts.append(f"另：{'、'.join(label)} 的钠按标签估，误差可达 2 倍")
 
-    # 日账：不再问「这一餐占多少」，而是问「下一餐还剩多少」
+    # 日账：不问「这一餐占多少」，问「下一餐还剩多少」。三项都要问——
+    # 只有钠有回灌通道时，「下一餐改蒸煮」是工具自己都做不到的建议。
     cap = rules.meal_sodium_cap()
     if day["sodium"]["nextMealCap"] < cap * 0.8:
         parts.append(
             f"今天已吃掉 {day['sodium']['pct']}% 的钠额度（含早餐与撒盐预留），"
             f"下一餐最多 {day['sodium']['nextMealCap']} mg，不到一餐上限 {cap} mg 的八成"
         )
-    if day["oil"]["pct"] > 50:
-        parts.append(f"油已用掉日额度的 {day['oil']['pct']}%，下一餐改蒸、煮或凉拌")
+    if day["oil"]["left"] < 8:
+        parts.append(
+            f"油只剩 {day['oil']['left']:.0f} g——下一餐改蒸、煮、凉拌，"
+            "或者把两格蔬菜都做凉拌"
+        )
+    if day["kcal"]["pct"] > 100:
+        parts.append(
+            f"今天热量已到 {day['kcal']['pct']}%（含早餐与水果），"
+            f"再吃一餐就超；下一餐按 {day['kcal']['left']:.0f} kcal 以内组"
+        )
     return "判断：" + "；".join(parts)
 
 
@@ -372,29 +434,22 @@ def diagnose(have, allow_semi):
         which = "这一格" if len(empty) == 1 else "这几格"
         return f"{'、'.join(empty)}{which}凑不出来——冰箱里的食材不够，先换一格或去采购"
     return (
-        "三格都有菜，但组合过不了判据：先放宽用时；仍不行就是钠或蛋白卡住了——"
-        "库里每道菜加盐 0.3 g（120 mg），再叠上食材自带的 30~170 mg，"
-        "单菜上限低于 200 mg 必然无解；蛋白下限也要看最强的单道菜够不够"
+        "三格都有菜，但组合过不了判据：先放宽用时，再看两格蔬菜的克数"
+        "（260~500 g）有没有解；仍不行就是钠或蛋白卡住了——"
+        "一餐钠上限 840 mg，库里最咸的一道单独就接近它"
     )
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="组一餐并核算")
-    p.add_argument("--kcal", type=int, help="目标热量；不给则按菜库中位组合推导")
+    p.add_argument("--kcal", type=int, help="目标热量；不给则按日额度倒推（约 701）")
     p.add_argument("--protein", type=float, default=30, help="蛋白下限（g），默认 30")
-    p.add_argument(
-        "--sodium-max",
-        type=int,
-        help="单菜「加盐」上限（mg），不含食材自带钠；默认取 standards",
-    )
     p.add_argument("--minutes", type=int, default=30, help="最长单菜用时，默认 30")
     p.add_argument("--have", help="冰箱里有的食材：id 或中文名，逗号分隔")
     p.add_argument("--allow-semi", action="store_true", help="允许半成品当蛋白项")
     p.add_argument("--json", action="store_true", help="打印 JSON")
     a = p.parse_args(argv)
 
-    standards = query.load("plan.json")["standards"]
-    per_dish = a.sodium_max or standards["sodiumMaxPerDishMg"]
     # 一餐的钠上限是日额度的 42%（rules.MEAL_SODIUM_SHARE，840 mg），不是日额度本身。
     # 两餐 84% + 早餐 + 撒盐预留正好一日；把这两个数混成一个，「这一餐吃掉 80% 日额度」
     # 就会被判成合格。
@@ -406,7 +461,7 @@ def main(argv=None):
         return 2
 
     target = a.kcal or default_target(a.allow_semi)
-    dishes, relax, t = compose(target, a.protein, per_dish, meal_cap, a.minutes, have, a.allow_semi)
+    dishes, relax, t = compose(target, a.protein, meal_cap, a.minutes, have, a.allow_semi)
     if not dishes:
         print(f"凑不出一餐：{diagnose(have, a.allow_semi)}")
         return 1
@@ -421,6 +476,7 @@ def main(argv=None):
             "没有脂肪与碳水都落在判据内的组合，已放宽供能比——"
             "把最肥的那道换成鸡胸、虾或豆腐，比继续减油有效"
         ),
+        "veg": "两格蔬菜的克数凑不到 260~450 g 的区间，已放宽——买菜与备菜的量会偏多或偏少",
     }[relax]
     if a.json:
         print(
@@ -439,7 +495,7 @@ def main(argv=None):
             )
         )
     else:
-        print(render(dishes, t, target, a.protein, per_dish, meal_cap, note, sauce))
+        print(render(dishes, t, target, a.protein, meal_cap, note, sauce))
     return 0
 
 

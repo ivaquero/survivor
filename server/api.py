@@ -222,28 +222,79 @@ def _plate_rows(dishes: list[dict]) -> list[dict]:
     return rows
 
 
+def _day_meals(payload: dict) -> list[dict]:
+    """把前端记下的「今天已经吃过的那几餐」还原成合计。
+
+    前端只传菜 id，营养由后端重算——账不能信客户端传来的数字，否则
+    「今天还剩多少」就成了可以自己填的报表。最多留一餐的位置给这次要组的那顿。
+    """
+    raw = payload.get("dayMeals") or []
+    if not isinstance(raw, list):
+        raise ApiError("dayMeals 必须是数组，每项是一餐的菜 id 列表")
+    rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
+    out: list[dict] = []
+    for i, ids in enumerate(raw, 1):
+        if not isinstance(ids, list) or not ids:
+            continue
+        missing = [x for x in ids if x not in rec]
+        if missing:
+            raise ApiError(f"第 {i} 餐有查不到的菜：{'、'.join(map(str, missing))}")
+        dishes = [rec[x] for x in ids]
+        out.append(meal.totals(dishes, meal.pick_sauce(dishes)))
+    return out[: max(0, rules.MEALS_PER_DAY - 1)]
+
+
+def _semi_blocked() -> list[dict]:
+    """钠单独就超过一餐上限的半成品。
+
+    `--allow-semi` 开了却一个都没选上时，用户会以为开关坏了。真相是这些品项
+    本来就放不进 5 g 盐/天的计划：冷冻意面一份 1200 mg，是日额度的 60%。
+    与其让它静默落选，不如把这道算术摆出来。
+    """
+    cap = rules.meal_sodium_cap()
+    return [
+        r
+        for r in query_mod.load("recipes.json")["items"]
+        if r["line"] == "semi" and r["nutrition"]["sodiumMg"] > cap
+    ]
+
+
 def compose_meal(payload: dict) -> dict:
     std = _standards()
     allow_semi = bool(payload.get("allowSemi"))
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
-    per_dish = _int(
-        payload.get("sodiumMaxPerDish"),
-        std["sodiumMaxPerDishMg"],
-        "单菜钠上限",
-        1,
-        5000,
-    )
     minutes = _int(payload.get("minutes"), 30, "最长用时", 1, 240)
-    # 一餐的钠上限是日额度的 42%（rules.MEAL_SODIUM_SHARE，840 mg），不是日额度本身。
-    # 两餐 84% + 早餐 + 撒盐预留正好一日；把这两个数混用，就会让「这一餐吃掉 80%
-    # 日额度」被判成合格。
-    meal_cap = rules.meal_sodium_cap()
     kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
     have = _items(payload.get("have"), "item", "冰箱食材")
 
-    target = kcal or meal.default_target(allow_semi)
+    # 日账先算：已吃的那几餐决定这一餐的目标热量、钠与油的上限。
+    # 一餐的钠上限是日额度的 42%（840 mg），两餐 84% + 早餐 + 撒盐预留正好一日；
+    # 但它只是「上限」，真正能给多少要看今天还剩多少。
+    prior = _day_meals(payload)
+    budget = rules.day_budget(prior)
+    lefts = max(1, budget["mealsLeft"])
+    meal_cap = budget["sodium"]["nextMealCap"]
+    oil_cap_ml = budget["oil"]["left"] / rules.OIL_FAT_PER_ML
+    target = kcal or round(budget["kcal"]["left"] / lefts)
+
+    if meal_cap < 300:
+        return {
+            "ok": False,
+            "reason": (
+                f"今天的钠只剩 {meal_cap} mg（日额度 2000，已吃 {budget['sodium']['used']}），"
+                "凑不出一餐。把已记的那餐删掉，或者接受今天超一点、明天减回来"
+            ),
+            "targetKcal": target,
+        }
+
     dishes, relax, _ = meal.compose(
-        target, protein_min, per_dish, meal_cap, minutes, have or None, allow_semi
+        target,
+        protein_min,
+        meal_cap,
+        minutes,
+        have or None,
+        allow_semi,
+        oil_cap_ml=oil_cap_ml,
     )
     if not dishes:
         # diagnose() 的原文是命令行口吻，把开关名换成界面上的说法
@@ -254,7 +305,8 @@ def compose_meal(payload: dict) -> dict:
         "": "",
         "strict": "",
         "time": "库里没有能按时做完的组合，已放宽用时，实际最长一道超了",
-        "energy": "没有脂肪与碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+        "energy": "没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+        "veg": "两格蔬菜的克数凑不到区间内，已放宽——买菜与备菜的量会偏多或偏少",
     }.get(relax, "")
 
     sauce = meal.pick_sauce(dishes)
@@ -262,7 +314,7 @@ def compose_meal(payload: dict) -> dict:
     # 不并就会让日油账少掉那 5 ml、日钠账少掉 80 mg。
     totals = meal.totals(dishes, sauce)
     energy = rules.energy_ratio(totals)
-    day = rules.day_budget(totals)
+    today = rules.day_budget([*prior, totals])
     return {
         "ok": True,
         "dishes": _plate_rows(dishes),
@@ -270,36 +322,51 @@ def compose_meal(payload: dict) -> dict:
         "relax": relax,
         "targetKcal": target,
         "note": note,
-        "judge": meal.judge(totals, dishes, target, protein_min, per_dish, meal_cap),
+        "judge": meal.judge(totals, dishes, target, protein_min, meal_cap, today),
         "sauce": sauce,
         # 「按标签估」的身份跟着配料走，不跟着菜谱的 line 走：生鲜线上也能用到调味
         # 鱼排这类半成品主料，按 line 判会把它当生鲜菜，误差提示就没了。
         "semi": [r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"],
-        # 今天这一层：钠、油、热量各占日额度多少，剩下多少。判据按天定，
-        # 界面必须能回答「还剩多少」，否则用户只会看到一餐的数字然后自己猜。
-        # 三段都算进来了：这一餐 + 固定的早餐 + 撒盐预留。
-        "day": day,
+        # 今天这一层：已吃的每一餐 + 这一餐 + 早餐 + 撒盐预留，对着日额度算。
+        # 只算「这一餐」时，两餐制的第二餐在模型里没有位置，晚餐后仍显示午餐的数。
+        "day": today,
         "energy": {
             "proteinPct": round(energy["protein"] * 100),
             "fatPct": round(energy["fat"] * 100),
             "carbPct": round(energy["carb"] * 100),
+            "proteinMaxPct": round(rules.PROTEIN_ENERGY_MAX * 100),
             "fatMaxPct": round(rules.FAT_ENERGY_MAX * 100),
             "carbMinPct": round(rules.CARB_ENERGY_MIN * 100),
         },
         # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍
         "derived": {
             "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
-            "sodiumMealPct": day["sodium"]["meal"]["pct"],
-            "sodiumDayPct": day["sodium"]["pct"],
-            "sodiumNextMealCap": day["sodium"]["nextMealCap"],
+            "sodiumMealPct": today["sodium"]["meal"]["pct"],
+            "sodiumDayPct": today["sodium"]["pct"],
+            "sodiumNextMealCap": today["sodium"]["nextMealCap"],
+            "kcalDayPct": today["kcal"]["pct"],
+            "proteinEnergyPct": round(energy["protein"] * 100),
             "proteinShortG": round(max(0.0, protein_min - totals["proteinG"]), 1),
         },
         "limits": {
             "proteinMin": protein_min,
-            "sodiumMaxPerDish": per_dish,
             "minutes": minutes,
+            # 这一餐实际可用的钠上限：取「今天剩的」与「一餐上限」的较小值
             "sodiumMealCap": meal_cap,
+            "sodiumMealCapFull": rules.meal_sodium_cap(),
+            "saltDensityPct": round(rules.SALT_DENSITY * 100, 2),
+            "vegRange": list(rules.VEG_PER_MEAL_G),
+            "mealsLeft": today["mealsLeft"],
         },
+        # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的
+        "semiBlocked": (
+            [
+                {"name": r["name"], "sodiumMg": r["nutrition"]["sodiumMg"]}
+                for r in _semi_blocked()
+            ]
+            if allow_semi and not any(r["line"] == "semi" for r in dishes)
+            else []
+        ),
     }
 
 

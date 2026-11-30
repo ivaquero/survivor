@@ -31,19 +31,27 @@ CONVECTION_DELTA_C = 20
 
 # ---------------------------------------------------------------- 盐的预算
 DAILY_SALT_G = 5  # WHO 上限，克/天
-# 常规每道菜的额度。0.5 g/道 是上一轮的取值：四道 2 g，看着正好是日额度的 40%——
-# 但那 40% 只算了「加进去的盐」，没算食材自带的钠。把天然钠（一餐 150~300 mg）
-# 和早餐、撒盐预留都算上，0.5 g/道 会顶到日额度的 145%。0.3 g/道（120 mg）时
-# 四道 480 mg + 天然钠约 300 mg ≈ 780 mg，一餐落在日额度的 39%。
+# 盐按「克」给，不按「道」给。同样 0.3 g，摊在 100 g 的拍黄瓜上是 0.30%，摊在
+# 355 g 的烤蔬菜盘上是 0.08%——同一餐里差 3.7 倍。大盘菜淡到没味、小碟子偏咸，
+# 最后都变成临场补盐，把预留吃穿。
+# 0.15% 是清炒的常见下限量：700 g 食物对应 1.05 g 盐（420 mg 钠），四道菜仍在
+# 840 mg 的一餐上限之内。取到 0.1 g 的整数档，厨房秤能称、勺子能分。
+SALT_DENSITY = 0.0015
+SALT_DOSE_MIN_G = 0.1
+SALT_DOSE_MAX_G = 1.0
+# 200 g 一碟的代表值，只用于「一勺分几道」这类口径与展示，不是每道菜的实际用量
 DISH_SALT_G = 0.3
-DISH_SALT_G_HEAVY = 0.5  # 重味那一餐的参考上限；菜谱一律按 DISH_SALT_G 记账，
-# 差额留给临场调味（蘸料、撒盐），由 TABLE_SALT_G_PER_DAY 统一预留，不进单道菜
-SALT_SPOON_G = 2.0  # 2 g 平勺，装六成（约 1.2 g）正好四道菜各 0.3 g
+DISH_SALT_G_HEAVY = 0.5  # 重味那一餐的参考上限，同样只是参考
+SALT_SPOON_G = 2.0  # 2 g 平勺，约分四道 200 g 的菜
 
 # ---------------------------------------------------------------- 日的额度
 # 指南按天定判据，不按餐定。这三项是一餐折算进日额度的分母。
 DAILY_OIL_G = 25  # 烹调油 25~30 g/天，取下限
 DAILY_KCAL = 2000  # 轻体力成年人的中性值；不是个人目标，只用来算占比
+# 一天两顿正餐（午餐、晚餐），早餐单独记一段。组餐器一次只组一顿，所以「下一餐
+# 的目标」= 日额度里剩的 ÷ 还剩几顿。以前没有这个除法，两餐各自按「一餐的目标」
+# 组，合起来必然超。
+MEALS_PER_DAY = 2
 # 一餐能吃掉的日钠额度上限。两餐各 42%、早餐约 7%、撒盐预留 8%，合计 99%——
 # 这个分配是从日额度倒推的，不是先定 45% 再看剩下多少。
 MEAL_SODIUM_SHARE = 0.42
@@ -71,6 +79,15 @@ BREAKFAST = (
 # 由另外两餐（早餐燕麦、午餐主食）补齐。
 FAT_ENERGY_MAX = 0.30
 CARB_ENERGY_MIN = 0.40
+# 蛋白只有下限就变成了「越多越好」：界面滑杆给到 40 g，在 701 kcal 的一餐里是
+# 23% 供能（指南 10~15%，AMDR 上限 20%），一天 127 g，60 kg 的人是 2.1 g/kg。
+# 蛋白不是越多越好的营养素：多出来的部分要脱氨排出，且蛋白食物是钠与钱的大头。
+PROTEIN_ENERGY_MAX = 0.20
+# 一餐两格蔬菜的克数区间。指南是 300~500 g/天，两蔬菜格的公式天然落在 520~900，
+# 本计划取 700 g/天（高于指南，不是上限）。区间是来防两头的：下限防「两碟 100 g
+# 的小菜」，上限防「355 g 烤盘 + 275 g 拌菜」把一天推到 1.2 kg——买菜与备菜都跟不上。
+VEG_PER_MEAL_G = (260, 450)
+VEG_DAILY_G = 700
 # 单道菜的脂肪供能超过这个数，说明它自己就是油（全蛋、肥肉、油炸），
 # 配餐时会明显拉高一餐的脂肪。只作提示，不作判据。
 DISH_FAT_WARN = 0.60
@@ -103,6 +120,21 @@ def salt_to_sodium(salt_g):
 def sodium_to_salt(mg):
     """钠毫克数 → 食盐克数。"""
     return mg / SALT_TO_SODIUM
+
+
+def salt_dose(serving_g):
+    """一道菜该放多少盐：按 0.15% 折，取到 0.1 g，并夹在 0.1~1.0 g 之间。
+
+    按份量给是这一条的全部意义：固定 0.3 g/道 时，100 g 的拍黄瓜是 0.30%、
+    355 g 的烤蔬菜盘是 0.08%，同一餐里差 3.7 倍。盐少的那盘没味道，人多半会
+    再补一撮——那一撮不在账上。
+
+    取到 0.1 g 是量具决定的：2 g 平勺只能分到 0.1 g 的精度，更细的档位写进菜谱
+    也没人照做。上下限防的是极端份量：20 g 的蘸碟不该放 0.1 g，800 g 的烤盘
+    也不该放到 1.2 g。
+    """
+    g = min(SALT_DOSE_MAX_G, max(SALT_DOSE_MIN_G, serving_g * SALT_DENSITY))
+    return _r(g * 10) / 10
 
 
 def kj_to_kcal(kj):
@@ -257,7 +289,11 @@ def purchase_of(recipe_ids, recipes, ingredients, baseline=None):
 
 
 def salt_budget():
-    """一天的盐预算如何分摊到餐与菜。"""
+    """一天的盐如何分摊到餐与菜。
+
+    盐没有「每道一个固定数」——那是按道给，不按克给，同一餐里咸淡能差 3.7 倍。
+    实际下锅量由 `salt_dose(份量克数)` 定，这里把几档列出来供对照。
+    """
     day_mg = salt_to_sodium(DAILY_SALT_G)
     return {
         "dailyG": DAILY_SALT_G,
@@ -268,9 +304,23 @@ def salt_budget():
         "heavyDishMg": round(salt_to_sodium(DISH_SALT_G_HEAVY)),
         "spoonG": SALT_SPOON_G,
         "spoonNote": (
-            f"2 g 平勺装六成（约 1.2 g），正好四道菜各 {DISH_SALT_G:g} g；"
+            "盐按菜量给：2 g 平勺大约分四道 200 g 的菜；"
             "生抽 5 ml 折 0.9 g 盐，用它就少放盐——两者同计，别叠着放"
         ),
+        "densityPct": round(SALT_DENSITY * 100, 2),
+        "densityNote": (
+            f"每 100 g 菜约 {SALT_DENSITY * 100:.2f} g 盐，取到 0.1 g："
+            "100 g 的拍黄瓜 0.2 g、220 g 的炒青菜 0.3 g、355 g 的烤盘 0.5 g。"
+            "同样一勺盐摊在大盘菜上会淡——淡了可以补，咸了补不回来"
+        ),
+        "doseTable": [
+            {
+                "servingG": g,
+                "saltG": salt_dose(g),
+                "saltMg": round(salt_to_sodium(salt_dose(g))),
+            }
+            for g in (100, 150, 200, 300, 400)
+        ],
         "mealCapMg": meal_sodium_cap(),
         "mealCapNote": (
             f"一餐合计不超过日额度的 {MEAL_SODIUM_SHARE:.0%}"
@@ -360,26 +410,44 @@ def breakfast():
     return _BREAKFAST
 
 
-def day_budget(totals, fruit_kcal=None, morning=None):
-    """一天的账：这一餐 + 早餐 + 临场调味预留，三段一起对着日额度算。
+def meal_kcal_target():
+    """一顿正餐的目标热量：日额度扣掉早餐与水果，再按两餐均分。
 
-    三段各有来处——组出来的那餐是变量，早餐是固定组合，撒盐预留是用户手里那撮盐。
-    以前只算第一段（再加水果），于是「今天还剩」比真实剩余多出三块：一餐的天然钠、
-    一整个早餐、一天的撒盐，加起来 1100 mg 上下，全都落在判据之外。
+    `compose.default_target()` 以前取菜库中位组合（770），那回答的是「随便抓四道菜
+    是多少」，不是「这一顿该吃多少」。两个数各自成立却对不上账：770×2 + 470 + 128
+    = 2138，照目标吃一天是 107%，而没有任何一条判据守日热量。
+    现在只剩一个来源：日额度。
+    """
+    return _r((DAILY_KCAL - breakfast()["kcal"] - fruit_daily_kcal()) / MEALS_PER_DAY)
+
+
+def day_budget(meals, fruit_kcal=None, morning=None):
+    """一天的账：已吃的每一餐 + 早餐 + 临场调味预留，对着日额度算。
+
+    `meals` 是**列表**——一天两顿正餐。以前只收一餐，于是「今天」既不是「到现在
+    为止」也不是「一整天」：它是「一餐 + 早餐 + 水果」，闭式 42%×2 里的第二餐在
+    数据模型里没有位置。组第二餐时第一餐被覆盖，晚餐后仍显示午餐时的数。
+
+    传一个 dict 也认（当成只有一餐），给命令行与旧调用方留路。
 
     `left` 是「今天真还能吃多少」；`nextMealCap` 是下一餐的可用上限，取剩余与单餐
     上限的较小值——只报剩余会让人以为下一餐可以放开吃。
     """
+    if isinstance(meals, dict):
+        meals = [meals]
+    meals = list(meals or [])
     if fruit_kcal is None:
         fruit_kcal = fruit_daily_kcal()
     bf = morning if morning is not None else breakfast()
     reserve = round(salt_to_sodium(TABLE_SALT_G_PER_DAY))
     na_limit = round(salt_to_sodium(DAILY_SALT_G))
 
-    na_meal = totals.get("sodiumMg", 0)
+    na_meal = sum(m.get("sodiumMg", 0) for m in meals)
     na_used = na_meal + bf["sodiumMg"] + reserve
-    oil_g = totals.get("oilG", 0.0)
-    kcal = totals.get("kcal", 0) + bf["kcal"] + fruit_kcal
+    oil_g = sum(m.get("oilG", 0.0) for m in meals)
+    kcal = sum(m.get("kcal", 0) for m in meals) + bf["kcal"] + fruit_kcal
+    protein = sum(m.get("proteinG", 0) for m in meals) + bf["proteinG"]
+    veg = sum(m.get("vegG", 0) for m in meals)
 
     def part(used, limit):
         return {
@@ -392,14 +460,32 @@ def day_budget(totals, fruit_kcal=None, morning=None):
     sodium = part(na_used, na_limit)
     sodium |= {
         "meal": {"used": round(na_meal), "pct": round(na_meal / na_limit * 100)},
+        "meals": [round(m.get("sodiumMg", 0)) for m in meals],
         "breakfast": bf["sodiumMg"],
         "reserve": reserve,
         "nextMealCap": round(min(max(0.0, na_limit - na_used), meal_sodium_cap())),
+    }
+    # 蔬菜不是一个「额度」，给区间而不是给上限：指南 300~500 g 是下限性质，
+    # 两蔬菜格的公式把一天推到 520~900。写成百分比会让人以为 840 g 是「超标」。
+    veg_part = {
+        "used": round(veg),
+        "reference": VEG_DAILY_G,
+        "range": [VEG_PER_MEAL_G[0] * MEALS_PER_DAY, VEG_PER_MEAL_G[1] * MEALS_PER_DAY],
     }
     return {
         "sodium": sodium,
         "oil": part(oil_g, DAILY_OIL_G),
         "kcal": part(kcal, DAILY_KCAL),
+        "veg": veg_part,
+        # 蛋白只有下限就变成「越多越好」：40 g 的下限在 701 kcal 里就是 23% 供能。
+        # 这里给的是日口径的供能占比，与一餐的判据分开看。
+        "protein": {
+            "used": round(protein, 1),
+            "energyPct": round(protein * 4 / kcal * 100) if kcal else 0,
+            "limitEnergyPct": round(PROTEIN_ENERGY_MAX * 100),
+        },
+        "mealCount": len(meals),
+        "mealsLeft": max(0, MEALS_PER_DAY - len(meals)),
         "fruitKcal": round(fruit_kcal),
         "breakfastKcal": bf["kcal"],
         "breakfast": bf,
