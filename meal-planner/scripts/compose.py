@@ -320,10 +320,7 @@ def judge(t, dishes, target_kcal, protein_min, sodium_per_dish, sodium_meal_cap)
     if t["proteinG"] < protein_min:
         parts.append(f"蛋白差 {protein_min - t['proteinG']:.1f} g，补一枚蛋而不是补饭")
     if t["maxDishAddedSodium"] > sodium_per_dish:
-        parts.append(
-            f"单菜加盐 {t['maxDishAddedSodium']} mg 超上限，"
-            "按减油 → 换主食 → 减芝士调"
-        )
+        parts.append(f"单菜加盐 {t['maxDishAddedSodium']} mg 超上限，按减油 → 换主食 → 减芝士调")
     if e["fat"] > rules.FAT_ENERGY_MAX:
         # 脂肪贡献最大的那道，按「脂肪 kcal / 该菜 kcal」算，不按绝对克数——
         # 一份 300 kcal 的炒蛋比一份 400 kcal 的三文鱼更容易把比例拉上去

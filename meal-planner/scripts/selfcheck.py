@@ -523,14 +523,12 @@ def check_natural():
         n = r["nutrition"]
         added, nat, tot = n["sodiumAddedMg"], n["sodiumNaturalMg"], n["sodiumMg"]
         if abs(added + nat - tot) > 1:
-            errs.append(
-                f"recipes[{r['id']}] 钠不闭合：加盐 {added} + 天然 {nat} ≠ 合计 {tot}"
-            )
+            errs.append(f"recipes[{r['id']}] 钠不闭合：加盐 {added} + 天然 {nat} ≠ 合计 {tot}")
         if nat <= 0:
-            errs.append(
-                f"recipes[{r['id']}] 天然钠为 0：库里没有零钠食材的菜，多半是漏了用量克数"
-            )
-        want = "label" if any(basis_of.get(i["id"]) == "label" for i in r["ingredients"]) else "table"
+            errs.append(f"recipes[{r['id']}] 天然钠为 0：库里没有零钠食材的菜，多半是漏了用量克数")
+        want = (
+            "label" if any(basis_of.get(i["id"]) == "label" for i in r["ingredients"]) else "table"
+        )
         if n.get("sodiumBasis") != want:
             errs.append(
                 f"recipes[{r['id']}].sodiumBasis={n.get('sodiumBasis')!r}，"
@@ -540,8 +538,7 @@ def check_natural():
     labeled = sum(1 for r in recipes["items"] if r["nutrition"].get("sodiumBasis") == "label")
     return (
         errs,
-        f"{len(basis_of)} 项食材的钠已登记（{labeled} 道菜用到标签钠），"
-        "每道菜的合计 = 加盐 + 天然",
+        f"{len(basis_of)} 项食材的钠已登记（{labeled} 道菜用到标签钠），每道菜的合计 = 加盐 + 天然",
     )
 
 

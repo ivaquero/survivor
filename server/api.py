@@ -274,9 +274,7 @@ def compose_meal(payload: dict) -> dict:
         "sauce": sauce,
         # 「按标签估」的身份跟着配料走，不跟着菜谱的 line 走：生鲜线上也能用到调味
         # 鱼排这类半成品主料，按 line 判会把它当生鲜菜，误差提示就没了。
-        "semi": [
-            r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"
-        ],
+        "semi": [r["name"] for r in dishes if r["nutrition"].get("sodiumBasis") == "label"],
         # 今天这一层：钠、油、热量各占日额度多少，剩下多少。判据按天定，
         # 界面必须能回答「还剩多少」，否则用户只会看到一餐的数字然后自己猜。
         # 三段都算进来了：这一餐 + 固定的早餐 + 撒盐预留。

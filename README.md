@@ -39,7 +39,7 @@ pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
 pnpm test      # HTTP 层门禁：真起服务打 17 条断言
-pnpm verify    # selfcheck 九段 + ruff + pnpm check + pnpm test，发布前跑这个
+pnpm verify    # selfcheck 十段 + ruff + pnpm check + pnpm test，发布前跑这个
 ```
 
 **没有构建步骤是刻意的。** 四屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
@@ -102,33 +102,47 @@ survivor/
    「网页一份数、脚本一份数」，等于把 `selfcheck.py` 白做。
 2. **数据不复制。** `server/` 与 `web/` 不持有任何 JSON 副本，运行时读
    `meal-planner/data/`；整仓上传，天然单源。
-3. **发布前跑自检。** `python scripts/selfcheck.py` 九段全绿才发布。
+3. **发布前跑自检。** `python scripts/selfcheck.py` 十段全绿才发布。
 
 ## 营养判据：按天算，不按餐算
 
-指南的每个数字都是日额度，所以一餐必须能折回「今天还剩多少」。此前只有一个例外：
-钠的日额度被当成单餐上限用，四道菜各 1 g 盐就吃掉 80%，然后让用户「其余两餐不放盐」。
-现在四层是分开的：
+指南的每个数字都是日额度，所以一餐必须能折回「今天还剩多少」。这里踩过两次同一个坑：
+
+第一次是把钠的日额度当单餐上限，四道菜各 1 g 盐就吃掉 80%，然后让用户「其余两餐不放盐」。
+第二次是只把「加进去的盐」算进账——食材自带的钠、早餐、撒盐预留都不在账上，于是每一条
+判据单独看都合格，加起来是日额度的 145%。现在是四层加三段：
 
 | 层 | 数字 | 出处 |
 | :--- | :--- | :--- |
-| 每道菜 | 0.5 g 盐 = 200 mg 钠 | `rules.DISH_SALT_G` |
-| 单菜上限 | 300 mg（≈ 0.75 g 盐当量） | `standards.sodiumMaxPerDishMg` |
-| 一餐合计 | 900 mg = 日额度的 45% | `rules.meal_sodium_cap()` |
+| 每道菜加盐 | 0.3 g 盐 = 120 mg 钠 | `rules.DISH_SALT_G` |
+| 单菜加入上限 | 300 mg（只算调味料，不含食材自带） | `standards.sodiumMaxPerDishMg` |
+| 一餐合计 | 840 mg = 日额度的 42%（含食材自带钠） | `rules.meal_sodium_cap()` |
 | 一天 | 钠 2000 mg、油 25 g、热量 2000 kcal | `rules.DAILY_*` |
 
-单菜上限不是「0.5 g 盐之外再白送 100 mg」，而是**一道菜的钠总量天花板**。所以放了
-5 ml 生抽（360 mg）的菜就超线了——要放酱油，得从盐里扣，`/api/refs` 的盐预算里写着
-「用它就少放盐，两者同计」。
+| 日账三段 | 钠 |
+| :--- | ---: |
+| 这一餐 | ≤ 840 mg |
+| 早餐（燕麦 + 酸奶 + 蛋 + 坚果） | ≈ 150 mg |
+| 撒盐预留 0.4 g | 160 mg |
+| 两餐合计 | 84% + 7% + 8% ≈ 99% |
 
-**钠不是「有没有盐」一个开关。** `recipes.json` 的 `nutrition.sodiumMg` 是 `seasoning[]`
-里每一项的累加：盐 200、生抽 5 ml 360、蚝油 5 g 220、豆瓣酱 5 g 240、味噌 5 g 240、
-鸡精 1 g 200、帕玛森 5 g 60。下锅量存在 `sodium.json` 的 `dishDose` / `dishSaltG`，
-与「一汤匙」的对照量（`refAmount`）分开——后者只用于比较钠密度，不是菜谱的账。
-菜谱引用一个两边都没登记的调味料，`gen.py` 直接报错，不允许静默记 0。
+单菜上限管的是**能调的那部分**：虾仁自带 165 mg/100 g、鸡蛋 131 mg/100 g，洗不掉，
+不该记在厨师头上；它们进一餐的合计与日账，那才是真正要压的地方。
 
-`/api/compose` 除了这一餐的绝对值，还返回 `day`：钠、油、热量各占日额度的百分比与
-剩余量（热量含每天 250 g 水果，约 128 kcal）。前端只画宽度，不乘任何系数。
+**钠不是「有没有盐」一个开关。** 每道菜的钠分两栏：`sodiumAddedMg` 是 `seasoning[]`
+里每一项的累加（盐 120、生抽 5 ml 360、蚝油 5 g 220、豆瓣酱 5 g 240、味噌 5 g 240、
+鸡精 1 g 200、帕玛森 5 g 60），`sodiumMg` 再加上食材自带（`ingredients.json` 的
+`sodiumMgPer100g`）。下锅量存在 `sodium.json` 的 `dishDose` / `dishSaltG`，与「一汤匙」
+的对照量（`refAmount`）分开——后者只用于比较钠密度，不是菜谱的账。菜谱引用一个两边都
+没登记的调味料，`gen.py` 直接报错，不允许静默记 0。
+
+半成品的钠按包装标示估，`sodiumBasis: "label"` 标着它、界面显示成 `≈`。以前记 0
+（「未计，读标签」），冷冻意面在日账里显示「钠 0%」——那不是保守，是把最咸的一餐
+报成最淡的一餐。这个标记跟着**配料**走，不跟着菜谱的 `line` 走：生鲜线上也能用到
+调味鱼排这类半成品主料，按 line 判会漏掉提示（720 mg 显示成 200 mg）。
+
+`/api/compose` 除了这一餐的绝对值，还返回 `day`：钠、油、热量各占日额度的百分比、
+剩余量，以及 `nextMealCap`（下一餐最多还能吃多少）。前端只画宽度，不乘任何系数。
 
 **供能比按一餐判，不按单道菜判。** 一份鸡腿排 280 kcal、碳水 0，单菜口径下脂肪恒为
 65%——那是「一道菜只占餐盘四分之一」的正常结果，按单菜判，45 道菜没有一道能过。
@@ -164,7 +178,7 @@ survivor/
 cd meal-planner
 uv run python scripts/gen.py
 uv run python scripts/build_plan.py
-uv run python scripts/selfcheck.py        # 九段全绿
+uv run python scripts/selfcheck.py        # 十段全绿
 ```
 
 网页刷新即生效——`api.py` 每次请求都重新读 `data/`，没有中间缓存，也不需要构建。
@@ -176,7 +190,7 @@ Python；零依赖所以不必先装任何东西）。服务监听 `PORT`、绑�
 单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
-发布前跑 `pnpm verify`（自检九段 + ruff + 前端 lint/格式 + HTTP 门禁）。
+发布前跑 `pnpm verify`（自检十段 + ruff + 前端 lint/格式 + HTTP 门禁）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。

@@ -113,7 +113,7 @@ python scripts/query.py --have 鸡蛋,西兰花,洋葱,大米 --minutes 25
 python scripts/query.py --list
 python scripts/query.py --list recipes
 
-# 组一餐：目标热量按菜库推导、蛋白 ≥ 40 g、单菜钠 ≤ 300 mg、25 分钟内
+# 组一餐：目标热量按菜库推导、蛋白 ≥ 40 g、单菜加盐 ≤ 300 mg、25 分钟内
 python scripts/compose.py --protein 40 --sodium-max 300 --minutes 25
 
 # 按餐盘锚点 521 kcal 核，而不是按菜库均值

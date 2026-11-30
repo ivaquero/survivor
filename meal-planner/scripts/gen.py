@@ -981,6 +981,7 @@ PANTRY_NATRIUM = {
 
 assert set(PANTRY_NATRIUM) == set(PANTRY_KCAL), set(PANTRY_NATRIUM) ^ set(PANTRY_KCAL)
 
+
 def sodium_basis(iid):
     """食材钠的可靠性：表格值（生鲜、调料）还是包装标示（半成品）。"""
     if iid not in KCAL:
@@ -2114,9 +2115,7 @@ NO_SODIUM_SEASONING = {
 SERVINGS = {"semi-rotisserie": 3}
 
 NUTRI_ALL = {i: (KCAL[i][0], *MACRO[i], NATRIUM[i]) for i in KCAL}
-NUTRI_ALL |= {
-    i: ((PANTRY_KCAL[i] or 0), *PANTRY_MACRO[i], PANTRY_NATRIUM[i]) for i in PANTRY_KCAL
-}
+NUTRI_ALL |= {i: ((PANTRY_KCAL[i] or 0), *PANTRY_MACRO[i], PANTRY_NATRIUM[i]) for i in PANTRY_KCAL}
 
 # 逐菜例外：做法表给 0，文案里却明确倒了油。蒜蓉娃娃菜是「蒸好淋热油 5 ml」，
 # 按做法记 0 会让日油账少 5 ml（44 kcal、4.6 g 脂肪）——与「文案写 1 g 盐、

@@ -90,8 +90,8 @@ class Api(unittest.TestCase):
         self.assertTrue(data["sodiumRank"])
         # 下锅量与一汤匙的对照量是两个量纲：前者是菜谱的账，后者只用于比钠密度
         salt = next(x for x in data["sodiumRank"] if x["id"] == "salt")
-        self.assertEqual(salt["dishSaltG"], 0.5)
-        self.assertEqual(salt["dishSodiumMg"], 200)
+        self.assertEqual(salt["dishSaltG"], 0.3)
+        self.assertEqual(salt["dishSodiumMg"], 120)
         self.assertEqual(salt["refDose"], {"value": 1, "unit": "g"})
         self.assertTrue(all(x["dishSodiumMg"] > 0 for x in data["sodiumRank"]))
 
@@ -113,8 +113,20 @@ class Api(unittest.TestCase):
             self.assertIn(key, day)
             for field in ("used", "limit", "pct", "left"):
                 self.assertIn(field, day[key])
-        # 钠按日额度算：一餐 40% 上下，不是「日上限 80%」
-        self.assertLessEqual(day["sodium"]["pct"], 47, day)
+        # 钠按日额度算：这一餐 42% 上下，不是「日上限 80%」
+        self.assertLessEqual(day["sodium"]["meal"]["pct"], 43, day)
+        # 日账是三段相加：这一餐 + 早餐 + 撒盐预留。少一段就闭不上，
+        # 加起来会比真实剩余多出一整餐的量。
+        self.assertEqual(
+            day["sodium"]["used"],
+            day["sodium"]["meal"]["used"] + day["sodium"]["breakfast"] + day["sodium"]["reserve"],
+            day["sodium"],
+        )
+        self.assertGreater(day["sodium"]["breakfast"], 0, "早餐必须进账")
+        # 下一餐的可用上限不能超过单餐上限，否则「剩 1100 mg」会把一天撑爆
+        self.assertLessEqual(day["sodium"]["nextMealCap"], data["limits"]["sodiumMealCap"])
+        # 吃完这一餐仍在日额度内——这是三段账的意义：两餐 + 早餐 + 预留要关得上
+        self.assertLessEqual(day["sodium"]["pct"], 100, day["sodium"])
         # 油必须把酱汁算进去，否则日油账会少掉那 5 ml
         self.assertGreater(data["totals"]["oilMl"], 0)
         # 供能比在同一份响应里给出，前端不自己算
