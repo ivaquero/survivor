@@ -75,7 +75,7 @@ overseas.seasonings[].id         ←  sodium.items[].overseasId
 | `scripts/price.py`      | `market.json`、`ingredients.json`、`plan.json`  | 不写文件，折价与自检                   | 要金额、要判断这周换什么     |
 | `scripts/shelf.py`      | `ingredients.json`、`plan.json`                 | 不写文件，时限与分装清单               | 要处理时限、要分装清单       |
 | `scripts/fruit.py`      | `fruit.json`、`ingredients.json`、`market.json` | 不写文件，周方案与排序                 | 要「这周水果怎么买」         |
-| `scripts/selfcheck.py`  | 全部                                            | 不写文件，十一段自检                   | 改完数据或脚本               |
+| `scripts/selfcheck.py`  | 全部                                            | 不写文件，十二段自检                   | 改完数据或脚本               |
 
 `rules.py` 里还有一个被四处共用的函数：`purchase_of(菜, 菜谱, 食材, 基线)` 把配料克数聚成
 包装单元。`build_plan` 排周采购、`price.py basket --dishes`、`shelf.py --dishes` 都调它——
@@ -158,7 +158,7 @@ rules.meal_anchor({...})         # 一餐锚点，传每 100 g 热量表
 
 1. 改 `scripts/gen.py` 里对应的内联表（品类、包装、营养、火候），不要直接改 JSON。
 2. 跑 `gen.py`，再跑 `build_plan.py`。
-3. 跑 `python scripts/selfcheck.py`。十一段：id 闭合、计划不变式、供能比、日账闭合、
+3. 跑 `python scripts/selfcheck.py`。十二段：id 闭合、计划不变式、供能比、日账闭合、周额度、
    钠折算、调味料账、食材钠账、价格表、保鲜期、水果表、重建一致。价格与保鲜期的判据就在 `price.py` 与 `shelf.py` 里，这里只调用，
    不用单独再跑；最后一段起两个子进程跑 `gen.py --check` 与 `build_plan.py --check`，
    逐字节比，防止「JSON 是手工改的」或「改了 gen.py 忘了重跑」。

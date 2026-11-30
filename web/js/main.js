@@ -100,8 +100,9 @@ async function compose() {
       minutes: state.minutes,
       have: state.have,
       allowSemi: state.allowSemi,
-      // 今天已经吃过的那几餐。只传菜 id，营养由后端重算——账不能由客户端决定。
+      // 今天与最近七天已经吃过的餐。只传菜 id，营养由后端重算——账不能由客户端决定。
       dayMeals: state.todayMeals,
+      weekMeals: state.weekLog,
     });
   } catch (e) {
     ctx.data.today = { ok: false, reason: e.message };

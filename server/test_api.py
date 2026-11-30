@@ -171,6 +171,33 @@ class Api(unittest.TestCase):
         # 薯类按主食计，不计进蔬菜克数——烤蔬菜盘的 200 g 土豆不该算成蔬菜
         self.assertGreaterEqual(data["totals"].get("starchG", 0), 0)
 
+        # 周账：前端只传最近七天的菜 id，额度由后端重算。早餐 7 枚已把
+        # 蛋类周上限 350 g 用满，所以正餐的蛋必须是 0 g。
+        week = data["week"]
+        self.assertEqual(week["egg"]["breakfastG"], 350, week)
+        self.assertEqual(week["egg"]["mealG"], 0, week)
+        self.assertEqual(week["egg"]["usedG"], week["egg"]["limitG"], week)
+        # 传两天的餐进去：鱼按「天」计次（一天两餐鱼只算一次），肉按克数累加。
+        second_ids = [d["id"] for d in second["dishes"]]
+        status, history = self.json_of(
+            "/api/compose",
+            {
+                "proteinMin": 30,
+                "weekMeals": {
+                    "2026-11-28": [first],
+                    "2026-11-29": [second_ids],
+                },
+            },
+        )
+        self.assertEqual(status, 200)
+        w = history["week"]
+        self.assertEqual(w["daysRecorded"], 2, w)
+        self.assertGreaterEqual(w["fish"]["times"], 1, w)
+        self.assertGreater(w["meat"]["usedG"], 0, w)
+        self.assertEqual(w["egg"]["mealG"], 0, w)
+        # 周账只展示与提示，不回灌这一餐的筛选：同样的条件仍得同一组菜。
+        self.assertEqual([d["id"] for d in history["dishes"]], first, history)
+
         # 把下限顶到 40 g 时，701 kcal 的一餐里蛋白必然 24%——这时应当放宽供能比
         # 并明说，而不是悄悄给一份「合格」的餐。
         status, heavy = self.json_of("/api/compose", {"proteinMin": 40})

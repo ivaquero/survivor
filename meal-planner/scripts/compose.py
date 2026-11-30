@@ -116,6 +116,15 @@ def totals(dishes, sauce=None):
     main_ids = sorted(
         {it["id"] for r in dishes for it in r["ingredients"] if it["id"] in PROTEIN_IDS}
     )
+    # 同类主料的克数进合计，周账才知道「这周鱼吃了几次、肉吃了多少克」。
+    # 按菜的 group 归类：一道菜可能含两种蛋白（如肉末蒸蛋），以它登记的主组为准。
+    group_g: dict[str, int] = {}
+    for r in dishes:
+        if r["group"] not in PROTEIN_GROUPS:
+            continue
+        grams = sum(it["g"] for it in r["ingredients"] if it["id"] in PROTEIN_IDS)
+        group_g[r["group"]] = group_g.get(r["group"], 0) + grams
+    group_g = {k: round(v) for k, v in group_g.items()}
     if sauce and sauce.get("nutrition"):
         n = sauce["nutrition"]
         kcal += n["kcal"]
@@ -141,6 +150,7 @@ def totals(dishes, sauce=None):
         "oilG": round(oil_ml * rules.OIL_FAT_PER_ML, 1),
         "minutes": max(r["minutes"] for r in dishes),
         "mainIds": main_ids,
+        "groupG": group_g,
         "maxDishAddedSodium": max(r["nutrition"]["sodiumAddedMg"] for r in dishes),
         "maxDishSodium": max(r["nutrition"]["sodiumMg"] for r in dishes),
     }

@@ -1,4 +1,4 @@
-import { patch, state } from "../store.js";
+import { clearDay, logMeal, patch, state } from "../store.js";
 import { esc, skeleton, toast } from "../ui.js";
 
 export const label = "今晚吃什么";
@@ -165,6 +165,39 @@ function dayCard(day, energy) {
   </div>`;
 }
 
+/**
+ * 这一周的账。`week` 是后端从最近七天的菜 id 重算出来的，前端只画。
+ * 蛋那一行要说清楚：正餐不排蛋是账面结果（早餐 7 枚已用满周额度），
+ * 不是「蛋不健康」——不说，用户会以为组餐器坏了。
+ */
+function weekCard(week) {
+  if (!week) return "";
+  const e = week.egg;
+  const f = week.fish;
+  const m = week.meat;
+  const eggNote =
+    e.mealG > 0
+      ? `正餐另有 ${e.mealG} g 蛋，一周 ${e.usedG} g 已超 ${e.limitG} g 上限。`
+      : `蛋的 ${e.approxCount} 枚全来自每日早餐：一周 ${e.usedG} g 正好用满 ${e.limitG} g 上限，正餐因此不排蛋。`;
+  return `
+  <div class="week">
+    <div class="row-between">
+      <b>这一周</b>
+      <span class="hint">最近 ${week.daysRecorded} 天有记录 · 按指南周额度</span>
+    </div>
+    <div class="week-grid">
+      <div><span>蛋</span><b>${e.approxCount} 枚</b><small>早餐 ${e.breakfastG} g + 正餐 ${e.mealG} g / ${e.limitG} g</small></div>
+      <div><span>鱼虾</span><b>${f.times} 次</b><small>至少 ${f.minTimes} 次 · ${
+        f.met ? "已够" : `还差 ${f.minTimes - f.times} 次`
+      }</small></div>
+      <div><span>畜禽肉</span><b>${m.usedG} g</b><small>上限 ${m.limitG} g · 剩 ${m.leftG} g</small></div>
+    </div>
+    <p class="sub fine">
+      ${eggNote} 周账只翻最近 7 天，跨天不会把记录清掉；清今天只减今天。
+    </p>
+  </div>`;
+}
+
 function resultCard(ctx) {
   const r = ctx.data.today;
 
@@ -229,6 +262,7 @@ function resultCard(ctx) {
     </div>
 
     ${dayCard(r.day, r.energy)}
+    ${weekCard(r.week)}
 
     <div class="judge">${esc(r.judge)}</div>
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
@@ -278,15 +312,15 @@ export function onAction(act, el, ctx) {
   if (act === "log-meal") {
     const r = ctx.data.today;
     if (!r || !r.ok || state.todayMeals.length >= 2) return;
-    // 只记 id：营养由后端重算，账不能由客户端决定
-    patch({ todayMeals: [...state.todayMeals, r.dishes.map((d) => d.id)].slice(0, 2) });
+    // 只记 id：营养由后端重算，账不能由客户端决定。今天与周账一起写。
+    logMeal(r.dishes.map((d) => d.id));
     toast("已记下，按今天剩下的额度重算下一餐");
     ctx.compose();
     return;
   }
   if (act === "clear-day") {
-    patch({ todayMeals: [] });
-    toast("今天的记录已清空");
+    clearDay();
+    toast("今天清空了，前几天还在周账里");
     ctx.compose();
     return;
   }

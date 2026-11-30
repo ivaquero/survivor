@@ -71,6 +71,14 @@ BREAKFAST = (
     ("eggs", 50, "鸡蛋 1 枚"),
     ("nuts", 20, "混合坚果 20 g"),
 )
+BREAKFAST_EGG_G = next(g for iid, g, _ in BREAKFAST if iid == "eggs")
+
+# ---------------------------------------------------------------- 周的额度
+# 日账守得住「今天不超」，守不住「这周天天都这么吃」。指南里这几条是按周给的，
+# 以前只写在文档里，组餐器不看。现在前端记 7 天菜 id，后端重算后对周额度。
+WEEK_EGG_MAX_G = 350  # 蛋类 300~350 g/周，约每天一枚；早餐已占满
+WEEK_FISH_MIN_TIMES = 2  # 每周至少 2 次鱼（指南准则四）
+WEEK_MEAT_MAX_G = 500  # 畜禽肉 300~500 g/周，取上限
 
 # ---------------------------------------------------------------- 供能比
 # 中国居民膳食指南：脂肪 20%~30%，碳水 50%~65%。判据按**一餐**算，不按单道菜算：
@@ -501,6 +509,60 @@ def day_budget(meals, fruit_kcal=None, morning=None):
         "breakfastKcal": bf["kcal"],
         "breakfast": bf,
         "reserveMg": reserve,
+    }
+
+
+def week_budget(days):
+    """一周的动物性食物账。`days` 是几天、每天几餐：[[totals, ...], ...]。
+
+    每餐的 `groupG` 由 `compose.totals()` 按菜的主组给出主料克数。前端只存菜 id，
+    这里拿到的是后端重算过的合计——周账不能由客户端填。
+
+    早餐按「七天、每天一枚」记：它是固定组合，不进组餐器，但 7 × 50 g = 350 g
+    正好把指南蛋类周上限用完。这是正餐不排蛋的账面依据，不是说蛋不健康。
+    鱼按「天」计次：一天里两餐都吃鱼只算一次，以免把频次刷上去。
+    """
+    days = list(days or [])
+    egg_meal_g = 0
+    fish_times = 0
+    meat_g = 0
+    soy_times = 0
+    for meals in days:
+        per_day: dict[str, int] = {}
+        for m in meals or []:
+            for k, v in (m.get("groupG") or {}).items():
+                per_day[k] = per_day.get(k, 0) + v
+        egg_meal_g += per_day.get("egg", 0)
+        meat_g += per_day.get("poultry", 0) + per_day.get("red-meat", 0)
+        if per_day.get("fish", 0) > 0:
+            fish_times += 1
+        if per_day.get("soy", 0) > 0:
+            soy_times += 1
+
+    egg_bf_g = BREAKFAST_EGG_G * 7
+    egg_used_g = egg_bf_g + egg_meal_g
+    return {
+        "daysRecorded": len(days),
+        "egg": {
+            "usedG": egg_used_g,
+            "breakfastG": egg_bf_g,
+            "mealG": egg_meal_g,
+            "limitG": WEEK_EGG_MAX_G,
+            "pct": round(egg_used_g / WEEK_EGG_MAX_G * 100),
+            "approxCount": round(egg_used_g / BREAKFAST_EGG_G),
+        },
+        "fish": {
+            "times": fish_times,
+            "minTimes": WEEK_FISH_MIN_TIMES,
+            "met": fish_times >= WEEK_FISH_MIN_TIMES,
+        },
+        "meat": {
+            "usedG": round(meat_g),
+            "limitG": WEEK_MEAT_MAX_G,
+            "pct": round(meat_g / WEEK_MEAT_MAX_G * 100),
+            "leftG": round(max(0, WEEK_MEAT_MAX_G - meat_g)),
+        },
+        "soy": {"times": soy_times},
     }
 
 

@@ -3,10 +3,10 @@
     python scripts/selfcheck.py
     python scripts/selfcheck.py --json
 
-十一段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 日账闭合 → 钠折算 →
+十二段，顺序从底向上：id 闭合 → 计划不变式 → 供能比 → 日账闭合 → 周额度 → 钠折算 →
 调味料账 → 食材钠账 → 价格表 → 保鲜期 → 水果表 → 重建一致。
 
-前七段在本文件里算（供能比与日账调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
+前八段在本文件里算（供能比与日账调 `compose()` 真组几餐，调味料账从 `sodium.json` 反算
 每道菜的加盐钠，食材钠账查「加盐 + 天然 = 合计」与标签钠的身份）；后四段分别调
 `price.check()`、`shelf.check()`、`fruit.check()`，以及起子进程跑 `gen.py --check`
 与 `build_plan.py --check`——判据写在各自脚本里，这里不复制一份，否则两处必然走样。
@@ -645,22 +645,15 @@ def check_natural():
     )
 
 
-def check_day():
-    """日账闭合：两餐 + 早餐 + 撒盐预留必须落在日额度之内。
+def sample_day():
+    """真组一天两餐：第二餐按剩余额度，且排除当天已吃过的主料。
 
-    这是「每条判据都对、加起来超了」的门禁。判据是天的，账也必须是天的：
-    `day_budget()` 以前只收一餐，两餐各按上限组、各自合格，一天能到 145%；
-    改完只看一餐的日账也一样——两餐制的第二餐在模型里没有位置。
-
-    这里真组两餐（第二餐按「剩余 ÷ 剩余餐数」定热量与钠，且排除当天已吃过的主料），
-    再用日账收口。三项都要过：「收得全」（账上两餐之和等于逐餐再求一遍）、「没超额度」
-    （钠、油、热量）、「不重复」（同一主料一天内不出现两次，早餐那枚蛋也不在正餐）。
-    只查超没超的话，少算一餐的账（原来的 bug）永远显示不超，照样放行。
+    日账段与周账段共用这份样本——各组各的会出现「日账过了周账没过」却说不清
+    差在哪。返回 (错误, 两餐合计)。
     """
     errs: list[str] = []
     meals: list[dict] = []
     budget = rules.day_budget([])
-
     for i in range(rules.MEALS_PER_DAY):
         cap = budget["sodium"]["nextMealCap"]
         lefts = max(1, budget["mealsLeft"])
@@ -683,7 +676,21 @@ def check_day():
         t["relax"] = relax
         meals.append(t)
         budget = rules.day_budget(meals)
+    return errs, meals
 
+
+def check_day():
+    """日账闭合：两餐 + 早餐 + 撒盐预留必须落在日额度之内。
+
+    这是「每条判据都对、加起来超了」的门禁。判据是天的，账也必须是天的：
+    `day_budget()` 以前只收一餐，两餐各按上限组、各自合格，一天能到 145%；
+    改完只看一餐的日账也一样——两餐制的第二餐在模型里没有位置。
+
+    三项都要过：「收得全」（账上两餐之和等于逐餐再求一遍）、「没超额度」
+    （钠、油、热量）、「不重复」（同一主料一天内不出现两次，早餐那枚蛋也不在正餐）。
+    只查超没超的话，少算一餐的账（原来的 bug）永远显示不超，照样放行。
+    """
+    errs, meals = sample_day()
     if len(meals) < rules.MEALS_PER_DAY:
         return errs, "两餐没能都组出来，闭合无从验起"
 
@@ -751,11 +758,64 @@ def check_day():
     return errs, detail
 
 
+def check_week():
+    """周账：指南按周给的几条，不能只写在文档里。
+
+    拿 sample_day() 组出的两餐当一周里两天的样本喂给 week_budget()。守三件事：
+    蛋的周额度（早餐 7 枚正好用满，正餐不许再吃）、鱼至少两次、畜禽肉不超 500 g。
+    还要从 totals 的 groupG 逐餐反算肉与鱼，防止周账算错还自我一致——那是
+    前几轮踩过的坑：代码改了、账跟着改，两边对得上却都不是事实。
+    """
+    errs, meals = sample_day()
+    if len(meals) < rules.MEALS_PER_DAY:
+        return errs, "两餐没能都组出来，周账无从验起"
+
+    days = [meals, meals]  # 同一套两餐当一周里两天：鱼两次达标，肉两餐不超上限
+    week = rules.week_budget(days)
+
+    # 用 .get 而不是 []：数据源整列缺失时该报「周账对不上」，不是抛 KeyError 让自检崩掉
+    meat_direct = sum(
+        (m.get("groupG") or {}).get("poultry", 0) + (m.get("groupG") or {}).get("red-meat", 0)
+        for day in days
+        for m in day
+    )
+    if week["meat"]["usedG"] != round(meat_direct):
+        errs.append(f"周账肉 {week['meat']['usedG']} g，逐餐再算是 {round(meat_direct)} g")
+    fish_direct = sum(
+        1 for day in days if sum((m.get("groupG") or {}).get("fish", 0) for m in day) > 0
+    )
+    if week["fish"]["times"] != fish_direct:
+        errs.append(f"周账鱼 {week['fish']['times']} 次，逐日再算是 {fish_direct} 次")
+
+    egg = week["egg"]
+    if egg["breakfastG"] != rules.BREAKFAST_EGG_G * 7:
+        errs.append(
+            f"周账早餐蛋 {egg['breakfastG']} g，按每天 {rules.BREAKFAST_EGG_G} g 算应是 "
+            f"{rules.BREAKFAST_EGG_G * 7} g"
+        )
+    if egg["mealG"] != 0:
+        errs.append(f"正餐里有 {egg['mealG']} g 蛋，早餐 7 枚已把周额度用满")
+    if egg["usedG"] > egg["limitG"]:
+        errs.append(f"一周蛋 {egg['usedG']} g 超 {egg['limitG']} g 上限")
+    if not week["fish"]["met"]:
+        errs.append(f"一周鱼 {week['fish']['times']} 次，不足指南的 {week['fish']['minTimes']} 次")
+    if week["meat"]["usedG"] > week["meat"]["limitG"]:
+        errs.append(f"一周畜禽肉 {week['meat']['usedG']} g 超 {week['meat']['limitG']} g 上限")
+
+    detail = (
+        f"蛋 {egg['approxCount']} 枚（早餐 {egg['breakfastG']} g + 正餐 {egg['mealG']} g）"
+        f" · 鱼 {week['fish']['times']}/{week['fish']['minTimes']} 次"
+        f" · 肉 {week['meat']['usedG']}/{week['meat']['limitG']} g"
+    )
+    return errs, detail
+
+
 STAGES: tuple[tuple[str, Callable[[], tuple[list[str], str]]], ...] = (
     ("id 闭合", check_ids),
     ("计划不变式", check_plan),
     ("供能比", check_energy),
     ("日账闭合", check_day),
+    ("周额度", check_week),
     ("钠折算", check_sodium),
     ("调味料账", check_seasoning),
     ("食材钠账", check_natural),

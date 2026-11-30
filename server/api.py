@@ -218,15 +218,15 @@ def _plate_rows(dishes: list[dict]) -> list[dict]:
     return rows
 
 
-def _day_meals(payload: dict) -> list[dict]:
-    """把前端记下的「今天已经吃过的那几餐」还原成合计。
+def _meals_from_ids(raw, label: str) -> list[dict]:
+    """把 [[菜 id, ...], ...] 还原成营养合计。
 
     前端只传菜 id，营养由后端重算——账不能信客户端传来的数字，否则
-    「今天还剩多少」就成了可以自己填的报表。最多留一餐的位置给这次要组的那顿。
+    「今天还剩多少」「这周吃了几次鱼」都成了可以自己填的报表。
+    日账与周账共用这一条还原路径，不各写一套。
     """
-    raw = payload.get("dayMeals") or []
     if not isinstance(raw, list):
-        raise ApiError("dayMeals 必须是数组，每项是一餐的菜 id 列表")
+        raise ApiError(f"{label} 必须是数组，每项是一餐的菜 id 列表")
     rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
     out: list[dict] = []
     for i, ids in enumerate(raw, 1):
@@ -234,10 +234,24 @@ def _day_meals(payload: dict) -> list[dict]:
             continue
         missing = [x for x in ids if x not in rec]
         if missing:
-            raise ApiError(f"第 {i} 餐有查不到的菜：{'、'.join(map(str, missing))}")
+            raise ApiError(f"{label} 第 {i} 餐有查不到的菜：{'、'.join(map(str, missing))}")
         dishes = [rec[x] for x in ids]
         out.append(meal.totals(dishes, meal.pick_sauce(dishes)))
+    return out
+
+
+def _day_meals(payload: dict) -> list[dict]:
+    """今天已记的那几餐。最多留一餐的位置给这次要组的那顿。"""
+    out = _meals_from_ids(payload.get("dayMeals") or [], "dayMeals")
     return out[: max(0, rules.MEALS_PER_DAY - 1)]
+
+
+def _week_meals(payload: dict) -> list[list[dict]]:
+    """最近七天的餐，按日期分组。日期只作键，不起算——顺序由前端给。"""
+    raw = payload.get("weekMeals") or {}
+    if not isinstance(raw, dict):
+        raise ApiError("weekMeals 必须是对象：日期 → 当天各餐的菜 id 列表")
+    return [_meals_from_ids(v, f"weekMeals[{k}]") for k, v in raw.items()]
 
 
 def _semi_blocked() -> list[dict]:
@@ -267,6 +281,8 @@ def compose_meal(payload: dict) -> dict:
     # 但它只是「上限」，真正能给多少要看今天还剩多少。
     prior = _day_meals(payload)
     budget = rules.day_budget(prior)
+    # 周账只读不写：它记最近七天已经吃下的餐，不参与这一餐的筛选（见下面的说明）。
+    week = rules.week_budget(_week_meals(payload))
     lefts = max(1, budget["mealsLeft"])
     meal_cap = budget["sodium"]["nextMealCap"]
     oil_cap_ml = budget["oil"]["left"] / rules.OIL_FAT_PER_ML
@@ -362,6 +378,9 @@ def compose_meal(payload: dict) -> dict:
             if allow_semi and not any(r["line"] == "semi" for r in dishes)
             else []
         ),
+        # 这一周的动物性食物账：蛋/鱼/肉按指南的周额度对。只展示与提示，
+        # 不回灌筛选——周内「还差几次鱼」是趋势，不能硬塞进今天这一餐。
+        "week": week,
     }
 
 

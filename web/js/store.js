@@ -6,10 +6,26 @@
  * `priceInputs()`），用户手动改过才写 `locationOverride` / `weatherOverride`。
  */
 
-// v6：日账改成按「已吃的餐」累加，单菜加盐上限这条判据删掉了（盐改成按份量给，
-// 固定 mg 上限既拦不住大盘菜也冤枉小碟子）。旧状态里的 sodiumMaxPerDish 与
-// todayMeals 结构都不兼容，换 key 让旧值失效，比写迁移更不容易出错。
-const KEY = "meal-planner/v6";
+// v7：加了一周的记录。v6 的 todayMeals 结构没变，但周账靠 weekLog，
+// 旧状态里没有这个字段；沿用旧 key 会让「这一周」从零开始还混着昨天的今天。
+// 换 key 让旧值失效，比写迁移更不容易出错。
+const KEY = "meal-planner/v7";
+
+// 本地日期，不用 toISOString()：那是 UTC，晚上十点以后会跳到第二天。
+export function todayKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function lastSevenDays(log) {
+  const keep = new Set();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    keep.add(todayKey(d));
+  }
+  return Object.fromEntries(Object.entries(log || {}).filter(([k]) => keep.has(k)));
+}
 
 const DEFAULTS = {
   tab: "today",
@@ -20,7 +36,10 @@ const DEFAULTS = {
   allowSemi: false,
   have: [],
   // 今天已经吃过的那几餐，每项是菜 id 的数组。只存 id，营养每次由后端重算。
+  // 它是 weekLog[今天] 的镜像：记账时两处一起写，跨天由 load() 从 weekLog 恢复。
   todayMeals: [],
+  // 最近七天的餐：日期 → 当天的餐（每项是菜 id 数组）。后端算周额度用。
+  weekLog: {},
   // 采购
   channel: "xianfeng", // 超市；"auto" = 按品项分工，三家混买
   shopMode: "baseline", // baseline = 每周固定周转，dishes = 另加自选菜
@@ -42,6 +61,9 @@ export function load() {
   } catch {
     /* 存储不可用（隐私模式）时按默认值走，不阻断使用 */
   }
+  // 跨天翻页：今天从周账里取，昨天及更早留在 weekLog 里给周额度看。
+  state.weekLog = lastSevenDays(state.weekLog);
+  state.todayMeals = state.weekLog[todayKey()] || [];
 }
 
 export function save() {
@@ -57,4 +79,18 @@ export function save() {
 export function patch(next) {
   Object.assign(state, next);
   save();
+}
+
+/** 记下这一餐：今天与周账一起写，避免两处不同步。 */
+export function logMeal(ids) {
+  const k = todayKey();
+  const day = [...(state.weekLog[k] || []), ids].slice(0, 2);
+  patch({ todayMeals: day, weekLog: { ...state.weekLog, [k]: day } });
+}
+
+/** 只清今天，不动前几天——周额度不因为按错一次按钮就归零。 */
+export function clearDay() {
+  const next = { ...state.weekLog };
+  delete next[todayKey()];
+  patch({ todayMeals: [], weekLog: next });
 }
