@@ -231,16 +231,20 @@ def _plate_rows(dishes: list[dict]) -> list[dict]:
     return rows
 
 
-def _meals_from_ids(raw, label: str) -> list[dict]:
+def _meals_from_ids(raw, label: str, rec=None) -> list[dict]:
     """把 [[菜 id, ...], ...] 还原成营养合计。
 
     前端只传菜 id，营养由后端重算——账不能信客户端传来的数字，否则
     「今天还剩多少」「这周吃了几次鱼」都成了可以自己填的报表。
     日账与周账共用这一条还原路径，不各写一套。
+
+    `rec` 是已加载的菜谱索引。一次组餐要还原「今天」与「最近七天」两处，
+    不给就会各自 load 一遍 recipes.json——同一请求里重复解析同一份文件。
     """
     if not isinstance(raw, list):
         raise ApiError(f"{label} 必须是数组，每项是一餐的菜 id 列表")
-    rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
+    if rec is None:
+        rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
     out: list[dict] = []
     for i, ids in enumerate(raw, 1):
         if not isinstance(ids, list) or not ids:
@@ -253,18 +257,24 @@ def _meals_from_ids(raw, label: str) -> list[dict]:
     return out
 
 
-def _day_meals(payload: dict) -> list[dict]:
-    """今天已记的那几餐。最多留一餐的位置给这次要组的那顿。"""
-    out = _meals_from_ids(payload.get("dayMeals") or [], "dayMeals")
-    return out[: max(0, rules.MEALS_PER_DAY - 1)]
+def _day_meals(payload: dict, rec=None) -> list[dict]:
+    """今天已记的那几餐。
+
+    前端最多记两餐；这里**全部收下**，不再裁切。以前裁到 `MEALS_PER_DAY - 1`
+    是为了「给这次要组的那顿留位」，但组餐本来就是把这一顿算成一个新组合去
+    和已吃的比，把已吃的丢掉会让「今天还剩多少」凭空多出一餐的量。前端点
+    「记下这一餐」时，需要的是「已吃的 + 这一餐」都进账；要替换其中一餐，
+    它会先清掉再记。
+    """
+    return _meals_from_ids(payload.get("dayMeals") or [], "dayMeals", rec)
 
 
-def _week_meals(payload: dict) -> list[list[dict]]:
+def _week_meals(payload: dict, rec=None) -> list[list[dict]]:
     """最近七天的餐，按日期分组。日期只作键，不起算——顺序由前端给。"""
     raw = payload.get("weekMeals") or {}
     if not isinstance(raw, dict):
         raise ApiError("weekMeals 必须是对象：日期 → 当天各餐的菜 id 列表")
-    return [_meals_from_ids(v, f"weekMeals[{k}]") for k, v in raw.items()]
+    return [_meals_from_ids(v, f"weekMeals[{k}]", rec) for k, v in raw.items()]
 
 
 def _semi_blocked() -> list[dict]:
@@ -282,6 +292,26 @@ def _semi_blocked() -> list[dict]:
     ]
 
 
+def _semi_blocked_note(dishes: list[dict], allow_semi: bool) -> list[dict]:
+    """开了半成品却没选上时，给出可直接印的理由（含钠区间与前三道）。
+
+    区间与摘要在这里算：界面原来自己 `Math.min/Math.max` 那串钠值，
+    属于对业务数字的比较而不是格式化——放在后端，口径只有一处。
+    """
+    if not allow_semi or any(r["line"] == "semi" for r in dishes):
+        return []
+    rows = _semi_blocked()
+    if not rows:
+        return []
+    mgs = [r["nutrition"]["sodiumMg"] for r in rows]
+    return {
+        "count": len(rows),
+        "minMg": min(mgs),
+        "maxMg": max(mgs),
+        "names": [r["name"] for r in rows[:3]],
+    }
+
+
 def compose_meal(payload: dict) -> dict:
     allow_semi = bool(payload.get("allowSemi"))
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
@@ -292,10 +322,12 @@ def compose_meal(payload: dict) -> dict:
     # 日账先算：已吃的那几餐决定这一餐的目标热量、钠与油的上限。
     # 一餐的钠上限是日额度的 42%（840 mg），两餐 84% + 早餐 + 撒盐预留正好一日；
     # 但它只是「上限」，真正能给多少要看今天还剩多少。
-    prior = _day_meals(payload)
+    # 菜谱索引在这里取一次，日账与周账共用——两处各 load 一遍是白解析同一份文件。
+    rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
+    prior = _day_meals(payload, rec)
     budget = rules.day_budget(prior)
     # 周账只读不写：它记最近七天已经吃下的餐，不参与这一餐的筛选（见下面的说明）。
-    week = rules.week_budget(_week_meals(payload))
+    week = rules.week_budget(_week_meals(payload, rec))
     lefts = max(1, budget["mealsLeft"])
     meal_cap = budget["sodium"]["nextMealCap"]
     oil_cap_ml = budget["oil"]["left"] / rules.OIL_FAT_PER_ML
@@ -307,6 +339,18 @@ def compose_meal(payload: dict) -> dict:
             "reason": (
                 f"今天的钠只剩 {meal_cap} mg（日额度 2000，已吃 {budget['sodium']['used']}），"
                 "凑不出一餐。把已记的那餐删掉，或者接受今天超一点、明天减回来"
+            ),
+            "targetKcal": target,
+        }
+    # 两餐都记满时「今天」没有空位了。仍组一餐的话，返回的 nextMealCap 会被读成
+    # 「下一餐还能吃多少」，而它其实已经是余额、不是额度——前端靠 mealsLeft 挡住了，
+    # 但命令行与将来的调用方拿到的是一份语义已经越界的餐。
+    if budget["mealsLeft"] <= 0:
+        return {
+            "ok": False,
+            "reason": (
+                "今天两餐都记满了，再组就是第三顿。要换菜就把已记的那餐删掉，"
+                "明天的额度从 2000 mg 重新开始"
             ),
             "targetKcal": target,
         }
@@ -342,6 +386,16 @@ def compose_meal(payload: dict) -> dict:
     totals = meal.totals(dishes, sauce)
     energy = rules.energy_ratio(totals)
     today = rules.day_budget([*prior, totals])
+    # 条形宽度在这里算好：钠/油/热量三行都是「占日额度多少」，超过 100 时截到满格
+    # 另记 `over`。界面原来自己 Math.min(100, pct) 并比较 pct>100，那是对业务数字
+    # 的处理，不是格式化——宽度算法放在后端，前端只把 width 填进 style。
+    for key in ("sodium", "oil", "kcal"):
+        part = today[key]
+        part["barPct"] = min(100, part["pct"])
+        part["over"] = part["pct"] > 100
+    # 周账里的「还差几次鱼」也在这里算：界面原来做 f.minTimes - f.times，
+    # 那个差额是额度语义的一部分，不应该由展示层决定。
+    week["fish"]["shortTimes"] = max(0, week["fish"]["minTimes"] - week["fish"]["times"])
     return {
         "ok": True,
         "dishes": _plate_rows(dishes),
@@ -361,36 +415,27 @@ def compose_meal(payload: dict) -> dict:
             "proteinPct": round(energy["protein"] * 100),
             "fatPct": round(energy["fat"] * 100),
             "carbPct": round(energy["carb"] * 100),
-            "proteinMaxPct": round(rules.PROTEIN_ENERGY_MAX * 100),
-            "fatMaxPct": round(rules.FAT_ENERGY_MAX * 100),
-            "carbMinPct": round(rules.CARB_ENERGY_MIN * 100),
         },
-        # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍
+        # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍。
+        # 只留前端真读的三个：其余算出来没人看，却各是一次除法与取整，
+        # 而且没人读就没人发现它算错。要加回来先加读取方。
         "derived": {
             "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
-            "sodiumMealPct": today["sodium"]["meal"]["pct"],
             "sodiumDayPct": today["sodium"]["pct"],
             "sodiumNextMealCap": today["sodium"]["nextMealCap"],
-            "kcalDayPct": today["kcal"]["pct"],
-            "proteinEnergyPct": round(energy["protein"] * 100),
-            "proteinShortG": round(max(0.0, protein_min - totals["proteinG"]), 1),
         },
         "limits": {
             "proteinMin": protein_min,
-            "minutes": minutes,
             # 这一餐实际可用的钠上限：取「今天剩的」与「一餐上限」的较小值
             "sodiumMealCap": meal_cap,
             "sodiumMealCapFull": rules.meal_sodium_cap(),
             "saltDensityPct": round(rules.SALT_DENSITY * 100, 2),
             "vegRange": list(rules.VEG_PER_MEAL_G),
-            "mealsLeft": today["mealsLeft"],
         },
-        # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的
-        "semiBlocked": (
-            [{"name": r["name"], "sodiumMg": r["nutrition"]["sodiumMg"]} for r in _semi_blocked()]
-            if allow_semi and not any(r["line"] == "semi" for r in dishes)
-            else []
-        ),
+        # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的。
+        # 钠的区间与这句摘要都在这里算好：前端只负责印字，不自己求 min/max——
+        # 那是对业务数字的比较，不是格式化，界面上再算一遍就成了第二处口径。
+        "semiBlocked": _semi_blocked_note(dishes, allow_semi),
         # 这一周的动物性食物账：蛋/鱼/肉按指南的周额度对。只展示与提示，
         # 不回灌筛选——周内「还差几次鱼」是趋势，不能硬塞进今天这一餐。
         "week": week,
@@ -582,8 +627,8 @@ def convert(params: dict) -> dict:
         fan = _truthy(params.get("fan"), True)
         out["celsius"] = c
         out["fan"] = fan
-        out["fanC"] = rules.oven_setting(c, fan=True)
-        out["fahrenheit"] = (
-            round(c * 9 / 5 + 32) if not fan else round(rules.oven_setting(c, True) * 9 / 5 + 32)
-        )
+        # 两个数都要跟着 fan 走：原来这里写死 fan=True，上下火烤箱 200 ℃
+        # 会被报成风扇设定 180 ℃，只有华氏那一项跟着变——同一行里两套口径。
+        out["fanC"] = rules.oven_setting(c, fan=fan)
+        out["fahrenheit"] = round(rules.oven_setting(c, fan=fan) * 9 / 5 + 32)
     return out

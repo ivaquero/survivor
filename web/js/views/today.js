@@ -114,11 +114,11 @@ function dishRow(d) {
 
 function barRow(label, part, unit) {
   const num = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
-  const width = Math.min(100, part.pct);
+  // 宽度与「有没有超」都是后端算好的（day.*.barPct / .over）：这里只填数字。
   return `
     <div class="day-row">
       <span class="t">${label}</span>
-      <span class="bar"><i style="width:${width}%" data-over="${part.pct > 100 ? 1 : 0}"></i></span>
+      <span class="bar"><i style="width:${part.barPct}%" data-over="${part.over ? 1 : 0}"></i></span>
       <span class="n"><b>${part.pct}%</b><span>剩 ${num(part.left)} ${unit}</span></span>
     </div>`;
 }
@@ -131,7 +131,7 @@ function barRow(label, part, unit) {
  * 第一餐被覆盖，晚餐后仍显示午餐时的数——那不是一个「天」的账。
  */
 function dayCard(day, energy) {
-  const over = day.sodium.pct > 100 || day.oil.pct > 100 || day.kcal.pct > 100;
+  const over = day.sodium.over || day.oil.over || day.kcal.over;
   const meals = day.sodium.meals.length
     ? day.sodium.meals.map((x, i) => `餐 ${i + 1} ${x}`).join(" + ")
     : "还没记正餐";
@@ -188,7 +188,7 @@ function weekCard(week) {
     <div class="week-grid">
       <div><span>蛋</span><b>${e.approxCount} 枚</b><small>早餐 ${e.breakfastG} g + 正餐 ${e.mealG} g / ${e.limitG} g</small></div>
       <div><span>鱼虾</span><b>${f.times} 次</b><small>至少 ${f.minTimes} 次 · ${
-        f.met ? "已够" : `还差 ${f.minTimes - f.times} 次`
+        f.met ? "已够" : `还差 ${f.shortTimes} 次`
       }</small></div>
       <div><span>畜禽肉</span><b>${m.usedG} g</b><small>上限 ${m.limitG} g · 剩 ${m.leftG} g</small></div>
     </div>
@@ -226,15 +226,12 @@ function resultCard(ctx) {
     ? `<div class="note">${esc(r.semi.join("、"))} 的钠与热量按包装标示估（表里的 ≈ 就是这个意思），品牌间可达 2 倍。以实物标签为准，半份上桌就折半。</div>`
     : "";
   // 开了半成品却没选上：不是开关坏了，是这些品项一份就超过一餐的钠上限。
-  // 不说清楚，用户只会反复点那个勾选框。
-  const semiBlocked = r.semiBlocked.length
-    ? `<div class="note">库里 ${r.semiBlocked.length} 道半成品单独就超过一餐钠上限（${Math.min(
-        ...r.semiBlocked.map((x) => x.sodiumMg)
-      )}~${Math.max(...r.semiBlocked.map((x) => x.sodiumMg))} mg，含 ${esc(
-        r.semiBlocked
-          .slice(0, 3)
-          .map((x) => x.name)
-          .join("、")
+  // 不说清楚，用户只会反复点那个勾选框。区间与前三道都由后端给，这里只印。
+  const semiBlocked = r.semiBlocked?.count
+    ? `<div class="note">库里 ${r.semiBlocked.count} 道半成品单独就超过一餐钠上限（${
+        r.semiBlocked.minMg
+      }~${r.semiBlocked.maxMg} mg，含 ${esc(
+        r.semiBlocked.names.join("、")
       )} 等），所以这次没用上——是那些品项放不进 5 g 盐/天，不是组合问题。</div>`
     : "";
 

@@ -299,6 +299,65 @@ class Api(unittest.TestCase):
         status, data = self.json_of("/api/convert?saltG=nan")
         self.assertEqual(status, 400)
 
+    def test_19_oven_fan_flag(self) -> None:
+        """上下火与风扇是两个设定温度，不能都按风扇报。
+
+        原来 `fanC` 写死 fan=True：上下火烤箱 200 ℃ 被报成 180 ℃，只有华氏
+        那一项跟着 fan 变——同一行里两套口径。这条断言钉住两个数都要跟。
+        """
+        _, fan = self.json_of("/api/convert?celsius=200")
+        self.assertEqual(fan["fanC"], 180, "默认按风扇，200 ℃ 降 20")
+        self.assertEqual(fan["fahrenheit"], 356)
+        _, plain = self.json_of("/api/convert?celsius=200&fan=0")
+        self.assertEqual(plain["fanC"], 200, "上下火不降，别再套风扇的 20 ℃")
+        self.assertEqual(plain["fahrenheit"], 392, "华氏取实际设定温度")
+        self.assertFalse(plain["fan"])
+
+    def test_20_rate_limit_not_reset_by_flood(self) -> None:
+        """填满 IP 表不得把所有窗口一起清掉。
+
+        计数表满时若整表 clear，任何客户端构造一批不同 IP 各打一次，就能让正在
+        被限流的人重新开始计数——限流等于不存在。XFF 可伪造，所以这条路不需要
+        任何真本事就能走。这里直接打满表，再确认已超限的那个 IP 仍被拦。
+        """
+        main.guard._HITS.clear()
+        victim = "203.0.113.7"
+        for _ in range(main.PLACE_LIMIT + 1):
+            main.guard.allow(victim, main.PLACE_LIMIT, main.PLACE_WINDOW)
+        self.assertFalse(main.guard.allow(victim, main.PLACE_LIMIT, main.PLACE_WINDOW))
+        # 用超过表上限的不同 IP 把它挤满
+        for i in range(main.guard.HITS_MAX + 20):
+            main.guard.allow(f"198.51.100.{i % 250}-{i}", main.PLACE_LIMIT, main.PLACE_WINDOW)
+        self.assertLessEqual(len(main.guard._HITS), main.guard.HITS_MAX, "表不得超上限")
+        self.assertFalse(
+            main.guard.allow(victim, main.PLACE_LIMIT, main.PLACE_WINDOW),
+            "刷表不得把已超限 IP 的窗口重置",
+        )
+
+    def test_21_compose_meals_left(self) -> None:
+        """两餐记满后再组餐要明说，不能悄悄给第三顿。
+
+        前端靠按钮文案挡住了，但接口层返回 ok=true 时，`nextMealCap` 会被读成
+        「下一餐还能吃多少」——它其实已经是余额。命令行与将来的调用方都看这个字段。
+        """
+        _, first = self.json_of("/api/compose", {"proteinMin": 30})
+        m1 = [d["id"] for d in first["dishes"]]
+        self.assertEqual(first["day"]["mealsLeft"], 1)
+        _, second = self.json_of("/api/compose", {"proteinMin": 30, "dayMeals": [m1]})
+        m2 = [d["id"] for d in second["dishes"]]
+        self.assertEqual(second["day"]["mealsLeft"], 0)
+        self.assertEqual(second["day"]["mealCount"], 2)
+        # 已吃两餐的钠必须都进账：少算一餐会让「今天还剩」凭空多出一餐的量
+        self.assertEqual(
+            second["day"]["sodium"]["meals"],
+            [first["totals"]["sodiumMg"], second["totals"]["sodiumMg"]],
+        )
+        status, third = self.json_of("/api/compose", {"proteinMin": 30, "dayMeals": [m1, m2]})
+        self.assertEqual(status, 200)
+        self.assertFalse(third["ok"], "两餐记满后不应再给一餐")
+        self.assertIn("第三顿", third["reason"])
+        self.assertNotIn("dishes", third)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -15,7 +15,7 @@ import time
 
 SLOTS = 32  # ≤10 人的场景，3 倍余量；再多也只是把 503 推迟
 SLOT_WAIT = 1.0  # 拿不到就快速失败，不排队——排队只会把延迟叠成雪崩
-HITS_MAX = 512  # IP 表上限，满了整清，不做 LRU
+HITS_MAX = 512  # IP 表上限；满了先清过窗的，仍满则拒绝新 IP（不整表清空）
 
 _SLOTS = threading.BoundedSemaphore(SLOTS)
 _LOCK = threading.Lock()
@@ -32,14 +32,29 @@ def release() -> None:
 
 
 def allow(ip: str, limit: int, window: float) -> bool:
-    """固定窗口计数：`window` 秒内同一 IP 最多 `limit` 次。"""
+    """固定窗口计数：`window` 秒内同一 IP 最多 `limit` 次。
+
+    表满时先清已过窗的记录，仍满就拒绝这个新 IP，不整表清空。整清会把所有人的
+    窗口一起归零：客户端 IP 取自可伪造的 XFF，任何人构造 512 个不同 IP 各打一次，
+    就能让正在被限流的人重新开始计数——那等于限流不存在。
+    """
     now = time.monotonic()
     with _LOCK:
         start, n = _HITS.get(ip, (now, 0))
         if now - start >= window:
             start, n = now, 0
         n += 1
-        if len(_HITS) >= HITS_MAX:
-            _HITS.clear()
+        if ip not in _HITS and len(_HITS) >= HITS_MAX:
+            # 先清已经过窗的记录——它们本来就不该再被计数。
+            now_ = time.monotonic()
+            stale = [k for k, (s, _) in _HITS.items() if now_ - s >= window]
+            for k in stale:
+                del _HITS[k]
+            if len(_HITS) >= HITS_MAX:
+                # 表里全是有效窗口内的 IP，仍要放新 IP 进来就只能挤掉某个人——
+                # 而「挤掉谁」由攻击者决定，被挤掉的计数会从零开始，等于没限流。
+                # 所以这时对新 IP 直接拒绝：宁可挡住陌生的第 513 个 IP，
+                # 也不重置任何已经在计数的人。这是失败关闭，不是失败放开。
+                return False
         _HITS[ip] = (start, n)
         return n <= limit
