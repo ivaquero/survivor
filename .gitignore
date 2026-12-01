@@ -23,8 +23,8 @@ node_modules/
 
 # AI
 .workbuddy
-.tmp-*
-.tmp_*
+.acl-out
+.tmp*
 review-pages
 
 # Extras
