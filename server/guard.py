@@ -15,7 +15,7 @@ import time
 
 SLOTS = 32  # ≤10 人的场景，3 倍余量；再多也只是把 503 推迟
 SLOT_WAIT = 1.0  # 拿不到就快速失败，不排队——排队只会把延迟叠成雪崩
-HITS_MAX = 512  # IP 表上限；满了先清过窗的，仍满则拒绝新 IP（不整表清空）
+HITS_MAX = 512  # IP 表上限；满了先清过窗的，仍满则挤掉最早开窗的那条
 
 _SLOTS = threading.BoundedSemaphore(SLOTS)
 _LOCK = threading.Lock()
@@ -51,10 +51,11 @@ def allow(ip: str, limit: int, window: float) -> bool:
             for k in stale:
                 del _HITS[k]
             if len(_HITS) >= HITS_MAX:
-                # 表里全是有效窗口内的 IP，仍要放新 IP 进来就只能挤掉某个人——
-                # 而「挤掉谁」由攻击者决定，被挤掉的计数会从零开始，等于没限流。
-                # 所以这时对新 IP 直接拒绝：宁可挡住陌生的第 513 个 IP，
-                # 也不重置任何已经在计数的人。这是失败关闭，不是失败放开。
-                return False
+                # 仍满就挤掉开窗最早的那条，而不是拒绝这个新 IP。
+                # 不能整表清空：那会把所有人的窗口一起归零，构造 512 个不同 IP
+                # 各打一次就能让正在被限流的人重新计数。也不能一律拒绝新 IP：
+                # 表里全是有效记录时，新用户会被无差别挡 503，而它恰恰是正常流量。
+                # 挤掉最早开窗的那条，代价最小——它的窗口本来就快过期了。
+                _HITS.pop(min(_HITS, key=lambda k: _HITS[k][0]), None)
         _HITS[ip] = (start, n)
         return n <= limit

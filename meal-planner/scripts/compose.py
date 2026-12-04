@@ -122,7 +122,7 @@ def is_raw(r):
     return "生" in r["method"] or "拌" in r["method"]
 
 
-def totals(dishes, sauce=None, veg=None, protein=None):
+def totals(dishes, sauce=None, veg_set=None, protein_set=None):
     """一餐的合计。用时取最长那道，不求和——灶上是一起做的。
 
     `sauce` 给了就把酱汁的营养加进去。酱汁也是这一餐吃下去的一部分：一勺油醋汁
@@ -131,41 +131,42 @@ def totals(dishes, sauce=None, veg=None, protein=None):
     钠分两栏：`sodiumAddedMg` 是能调的那部分（调味料），`sodiumMg` 是加上食材
     自带钠之后的总量。判据看前者，日账看后者。
 
-    `veg` / `protein` 是调用方已经取好的分类集合，给出来就不必每次重取。
+    `veg_set` / `protein_set` 是调用方已经取好的分类集合，给出来就不必每次重取。
     `compose()` 要枚举上万种组合、每种算两遍合计，而取集合每次都 stat 一次
     `ingredients.json`——实测单次请求就这样 stat 了 16 万次，430 ms 里八成耗在这里。
     不给这两个参数时行为与从前完全一致，命令行与自检的调用点不用改。
     """
-    if veg is None:
-        veg = veg_ids()
-    if protein is None:
-        protein = protein_ids()
+    if veg_set is None:
+        veg_set = veg_ids()
+    if protein_set is None:
+        protein_set = protein_ids()
     oil_ml = sum(r["nutrition"]["oilMl"] for r in dishes)
     kcal = sum(r["nutrition"]["kcal"] for r in dishes)
-    protein_g = sum(r["nutrition"]["proteinG"] for r in dishes)
+    protein = sum(r["nutrition"]["proteinG"] for r in dishes)
     fat = sum(r["nutrition"]["fatG"] for r in dishes)
     carb = sum(r["nutrition"]["carbG"] for r in dishes)
     sodium = sum(r["nutrition"]["sodiumMg"] for r in dishes)
     added = sum(r["nutrition"]["sodiumAddedMg"] for r in dishes)
     # 蔬菜只数配料里的蔬菜类食材，不按「几道菜」算：一份 355 g 的烤盘和一碟
     # 100 g 的抱子甘蓝都只算「一格」，但差 255 g。
-    veg_g = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in veg)
+    veg = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in veg_set)
     starch = sum(it["g"] for r in dishes for it in r["ingredients"] if it["id"] in STARCH_IDS)
     label = any(r["nutrition"].get("sodiumBasis") == "label" for r in dishes)
     # 蛋白主料 id 进合计，日账才能知道「今天已经吃过哪些蛋白」——早餐那枚蛋
     # 已经用掉了蛋类周额度的七分之一，正餐再选蛋就是一天 5 枚、胆固醇 1000 mg。
     # 只记蛋白类：两格蔬菜与主食天天用，不算「重复」。
-    main_ids = sorted({it["id"] for r in dishes for it in r["ingredients"] if it["id"] in protein})
+    main_ids = sorted(
+        {it["id"] for r in dishes for it in r["ingredients"] if it["id"] in protein_set}
+    )
     # 同类主料的克数进合计，周账才知道「这周鱼吃了几次、肉吃了多少克」。
     # 按菜的 group 归类：一道菜可能含两种蛋白（如肉末蒸蛋），以它登记的主组为准。
     group_g: dict[str, int] = {}
     for r in dishes:
         if r["group"] not in PROTEIN_GROUPS:
             continue
-        grams = sum(it["g"] for it in r["ingredients"] if it["id"] in protein)
+        grams = sum(it["g"] for it in r["ingredients"] if it["id"] in protein_set)
         group_g[r["group"]] = group_g.get(r["group"], 0) + grams
     group_g = {k: round(v) for k, v in group_g.items()}
-    protein = protein_g
     if sauce and sauce.get("nutrition"):
         n = sauce["nutrition"]
         kcal += n["kcal"]
@@ -185,7 +186,7 @@ def totals(dishes, sauce=None, veg=None, protein=None):
         "sodiumNaturalMg": sodium - added,
         "sodiumBasis": "label" if label else "table",
         "servingG": sum(r["nutrition"]["servingG"] for r in dishes),
-        "vegG": round(veg_g),
+        "vegG": round(veg),
         "starchG": round(starch),
         "oilMl": round(oil_ml, 1),
         "oilG": round(oil_ml * rules.OIL_FAT_PER_ML, 1),
@@ -271,7 +272,7 @@ def compose(
                     continue
                 if mixed and is_raw(v1) == is_raw(v2):
                     continue
-                t = totals([p, v1, v2, s], veg=veg_set, protein=protein_set)
+                t = totals([p, v1, v2, s], veg_set=veg_set, protein_set=protein_set)
                 # 目标热量是日额度的剩余，不是可以随意越过的中位值。以前只把它
                 # 当排序键：strict 档里供能比合格的组合可能整体超目标 20%，
                 # 明明有低热量的组合，却因为蛋白供能略高被 strict 筛掉。

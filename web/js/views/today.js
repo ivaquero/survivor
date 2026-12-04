@@ -311,6 +311,13 @@ export function onAction(act, el, ctx) {
     if (!r || !r.ok || state.todayMeals.length >= 2) return;
     // 只记 id：营养由后端重算，账不能由客户端决定。今天与周账一起写。
     logMeal(r.dishes.map((d) => d.id));
+    if (state.todayMeals.length >= 2) {
+      // 两餐都记满了，今天没有空位。这时再组一餐会被后端拒（「再组就是第三顿」），
+      // 结果卡片会变成错误提示，把刚记下的那一餐连同数字一起盖掉。记满就只重绘。
+      toast("今天两餐都记下了，明天重新开始");
+      ctx.render();
+      return;
+    }
     toast("已记下，按今天剩下的额度重算下一餐");
     ctx.compose();
     return;

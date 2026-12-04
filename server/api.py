@@ -277,32 +277,34 @@ def _week_meals(payload: dict, rec=None) -> list[list[dict]]:
     return [_meals_from_ids(v, f"weekMeals[{k}]", rec) for k, v in raw.items()]
 
 
-def _semi_blocked() -> list[dict]:
+def _semi_blocked(rec=None) -> list[dict]:
     """钠单独就超过一餐上限的半成品。
 
     `--allow-semi` 开了却一个都没选上时，用户会以为开关坏了。真相是这些品项
     本来就放不进 5 g 盐/天的计划：冷冻意面一份 1200 mg，是日额度的 60%。
     与其让它静默落选，不如把这道算术摆出来。
+
+    `rec` 是调用方已经加载好的菜谱索引；不给时自己读一次。
     """
     cap = rules.meal_sodium_cap()
-    return [
-        r
-        for r in query_mod.load("recipes.json")["items"]
-        if r["line"] == "semi" and r["nutrition"]["sodiumMg"] > cap
-    ]
+    items = query_mod.load("recipes.json")["items"] if rec is None else rec.values()
+    return [r for r in items if r["line"] == "semi" and r["nutrition"]["sodiumMg"] > cap]
 
 
-def _semi_blocked_note(dishes: list[dict], allow_semi: bool) -> list[dict]:
+def _semi_blocked_note(dishes: list[dict], allow_semi: bool, rec=None) -> dict | None:
     """开了半成品却没选上时，给出可直接印的理由（含钠区间与前三道）。
 
     区间与摘要在这里算：界面原来自己 `Math.min/Math.max` 那串钠值，
     属于对业务数字的比较而不是格式化——放在后端，口径只有一处。
+
+    没东西要说时返回 `None`，不是空列表：调用方判断「有没有这句说明」用
+    `if note` 就够，不必区分空列表与空对象两种假值。
     """
     if not allow_semi or any(r["line"] == "semi" for r in dishes):
-        return []
-    rows = _semi_blocked()
+        return None
+    rows = _semi_blocked(rec)
     if not rows:
-        return []
+        return None
     mgs = [r["nutrition"]["sodiumMg"] for r in rows]
     return {
         "count": len(rows),
@@ -435,7 +437,7 @@ def compose_meal(payload: dict) -> dict:
         # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的。
         # 钠的区间与这句摘要都在这里算好：前端只负责印字，不自己求 min/max——
         # 那是对业务数字的比较，不是格式化，界面上再算一遍就成了第二处口径。
-        "semiBlocked": _semi_blocked_note(dishes, allow_semi),
+        "semiBlocked": _semi_blocked_note(dishes, allow_semi, rec),
         # 这一周的动物性食物账：蛋/鱼/肉按指南的周额度对。只展示与提示，
         # 不回灌筛选——周内「还差几次鱼」是趋势，不能硬塞进今天这一餐。
         "week": week,

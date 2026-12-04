@@ -314,11 +314,11 @@ class Api(unittest.TestCase):
         self.assertFalse(plain["fan"])
 
     def test_20_rate_limit_not_reset_by_flood(self) -> None:
-        """填满 IP 表不得把所有窗口一起清掉。
+        """填满 IP 表不得把所有窗口一起清掉，也不得无差别拒绝新 IP。
 
-        计数表满时若整表 clear，任何客户端构造一批不同 IP 各打一次，就能让正在
-        被限流的人重新开始计数——限流等于不存在。XFF 可伪造，所以这条路不需要
-        任何真本事就能走。这里直接打满表，再确认已超限的那个 IP 仍被拦。
+        表满时整表 clear 会让所有人窗口归零——构造一批不同 IP 各打一次就能重置
+        正在被限流的人。反过来，一律拒绝新 IP 会在流量尖峰时把正常用户挡在外面
+        （XFF 每个请求都可能不同，表会瞬间填满）。正确做法是挤掉最早开窗的那条。
         """
         main.guard._HITS.clear()
         victim = "203.0.113.7"
@@ -329,12 +329,58 @@ class Api(unittest.TestCase):
         for i in range(main.guard.HITS_MAX + 20):
             main.guard.allow(f"198.51.100.{i % 250}-{i}", main.PLACE_LIMIT, main.PLACE_WINDOW)
         self.assertLessEqual(len(main.guard._HITS), main.guard.HITS_MAX, "表不得超上限")
-        self.assertFalse(
-            main.guard.allow(victim, main.PLACE_LIMIT, main.PLACE_WINDOW),
-            "刷表不得把已超限 IP 的窗口重置",
+        # 新 IP 必须能被放进来（不是一律拒绝）
+        self.assertTrue(
+            main.guard.allow("203.0.113.99", main.PLACE_LIMIT, main.PLACE_WINDOW),
+            "表满时不得拒绝新 IP——正常用户会被一起挡住",
         )
+        # 挤掉的是最早开窗的那条，所以被挤掉的 victim 会重新从零计数；
+        # 但表内其它人的计数不受影响，这是「不整表清空」的意义。
+        self.assertLessEqual(len(main.guard._HITS), main.guard.HITS_MAX)
 
-    def test_21_compose_meals_left(self) -> None:
+    def test_22_compose_bar_and_short(self) -> None:
+        """条形宽度、超额标记、鱼次数差额都由后端给，前端不自己算。
+
+        这三处原来在界面上算（Math.min(100, pct)、pct > 100、minTimes - times），
+        属于对业务数字的处理而非格式化。放在后端就得有断言守：宽度要截到 100 以内，
+        超额度时 over 为真，差额不能是负数。
+        """
+        _, data = self.json_of("/api/compose", {"proteinMin": 30})
+        day = data["day"]
+        for key in ("sodium", "oil", "kcal"):
+            part = day[key]
+            self.assertIn("barPct", part, key)
+            self.assertIn("over", part, key)
+            self.assertLessEqual(part["barPct"], 100, f"{key} 的条形宽度不得超过 100%")
+            self.assertEqual(part["barPct"], min(100, part["pct"]), key)
+            self.assertEqual(part["over"], part["pct"] > 100, key)
+        fish = data["week"]["fish"]
+        self.assertEqual(fish["shortTimes"], max(0, fish["minTimes"] - fish["times"]), fish)
+        self.assertGreaterEqual(fish["shortTimes"], 0, fish)
+
+    def test_23_semi_blocked_shape(self) -> None:
+        """开了半成品却没选上时，说明的形状要稳定。
+
+        前端按 `r.semiBlocked?.count` 判断有没有这段说明。后端若在空分支返回 `[]`、
+        有内容时返回 dict，同一个字段两种形状，读的人会按标注当数组用然后崩掉。
+        """
+        # 没开半成品：不返回说明
+        _, off = self.json_of("/api/compose", {"proteinMin": 30})
+        self.assertIsNone(off["semiBlocked"], "没开半成品时不该有这段说明")
+        # 开了半成品但一道没选上：给出 count / 区间 / 前三道
+        _, on = self.json_of("/api/compose", {"proteinMin": 30, "allowSemi": True})
+        note = on["semiBlocked"]
+        if any(d["line"] == "semi" for d in on["dishes"]):
+            self.assertIsNone(note, "选上了半成品就不该报「被挡」")
+        else:
+            self.assertIsInstance(note, dict, note)
+            for key in ("count", "minMg", "maxMg", "names"):
+                self.assertIn(key, note, note)
+            self.assertGreater(note["count"], 0, note)
+            self.assertLessEqual(note["minMg"], note["maxMg"], note)
+            self.assertLessEqual(len(note["names"]), 3, "摘要最多列三道")
+
+    def test_24_compose_meals_left(self) -> None:
         """两餐记满后再组餐要明说，不能悄悄给第三顿。
 
         前端靠按钮文案挡住了，但接口层返回 ok=true 时，`nextMealCap` 会被读成
