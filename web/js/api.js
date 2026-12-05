@@ -1,9 +1,14 @@
 /**
  * 接口封装。所有业务数字都由后端给出，这里不做任何换算或聚合。
+ *
+ * 后端地址来自 config.js 的 `window.__API_BASE__`：空串表示同源；
+ * 前端独立托管时填后端地址。去掉尾部斜杠，拼路径时不会出现 `//`。
  */
 
+const API_BASE = String(window.__API_BASE__ ?? "").replace(/\/+$/, "");
+
 async function call(path, { body, params } = {}) {
-  let url = path;
+  let url = API_BASE + path;
   if (params) {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {

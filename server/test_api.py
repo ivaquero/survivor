@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import threading
 import unittest
@@ -17,6 +18,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import main
+import webio
 
 
 class Api(unittest.TestCase):
@@ -39,13 +41,13 @@ class Api(unittest.TestCase):
         cls.thread.join(timeout=5)
 
     # ---------------------------------------------------------------- 辅助
-    def call(self, path: str, body=None, headers=None):
+    def call(self, path: str, body=None, headers=None, method=None):
         """返回 (状态码, 首部, 原始响应体)。4xx/5xx 不抛异常——状态码本身是被测对象。"""
         data, hdrs = None, dict(headers or {})
         if body is not None:
             data = body if isinstance(body, bytes) else json.dumps(body).encode()
             hdrs.setdefault("Content-Type", "application/json")
-        req = urllib.request.Request(self.base + path, data=data, headers=hdrs)
+        req = urllib.request.Request(self.base + path, data=data, headers=hdrs, method=method)
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 return r.status, r.headers, r.read()
@@ -403,6 +405,62 @@ class Api(unittest.TestCase):
         self.assertFalse(third["ok"], "两餐记满后不应再给一餐")
         self.assertIn("第三顿", third["reason"])
         self.assertNotIn("dishes", third)
+
+    def test_25_cors_whitelist(self) -> None:
+        """跨域只在白名单内放行；未配置时不发任何 CORS 头。"""
+        old = os.environ.get("ALLOW_ORIGINS")
+        try:
+            os.environ.pop("ALLOW_ORIGINS", None)
+            _, headers, _ = self.call("/api/health", headers={"Origin": "https://example.test"})
+            self.assertNotIn("Access-Control-Allow-Origin", headers, "未配置白名单时不得放行")
+
+            os.environ["ALLOW_ORIGINS"] = "https://example.test"
+            status, headers, _ = self.call(
+                "/api/health", headers={"Origin": "https://example.test"}
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(headers["Access-Control-Allow-Origin"], "https://example.test")
+            self.assertIn("Origin", headers.get("Vary", ""))
+
+            _, headers, _ = self.call("/api/health", headers={"Origin": "https://evil.test"})
+            self.assertNotIn("Access-Control-Allow-Origin", headers, "白名单外不得回声")
+
+            status, headers, _ = self.call(
+                "/api/compose",
+                headers={
+                    "Origin": "https://example.test",
+                    "Access-Control-Request-Method": "POST",
+                },
+                method="OPTIONS",
+            )
+            self.assertEqual(status, 204)
+            self.assertEqual(headers["Access-Control-Allow-Origin"], "https://example.test")
+            self.assertIn("POST", headers["Access-Control-Allow-Methods"])
+            self.assertIn("Content-Type", headers["Access-Control-Allow-Headers"])
+
+            status, headers, _ = self.call(
+                "/api/compose",
+                headers={"Origin": "https://evil.test"},
+                method="OPTIONS",
+            )
+            self.assertEqual(status, 204)
+            self.assertNotIn("Access-Control-Allow-Origin", headers)
+        finally:
+            if old is None:
+                os.environ.pop("ALLOW_ORIGINS", None)
+            else:
+                os.environ["ALLOW_ORIGINS"] = old
+
+    def test_26_api_only_mode(self) -> None:
+        """WEB_ROOT 为空串时只服务 API，静态资源一律 404。"""
+        old = webio.WEB
+        webio.set_web_root(None)
+        try:
+            self.assertEqual(self.call("/")[0], 404)
+            self.assertEqual(self.call("/app.css")[0], 404)
+            self.assertEqual(self.json_of("/api/health")[0], 200)
+        finally:
+            webio.set_web_root(old)
 
 
 if __name__ == "__main__":

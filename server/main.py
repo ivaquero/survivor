@@ -47,6 +47,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         self._dispatch("POST")
 
+    def do_OPTIONS(self) -> None:
+        """跨域预检。只有 `/api/*` 有语义，静态资源不走 CORS。"""
+        path = urllib.parse.urlparse(self.path).path
+        if not path.startswith("/api/"):
+            return webio.send_fail(self, 404, f"没有这个接口：{path}")
+        webio.handle_preflight(self)
+
     def _dispatch(self, method: str) -> None:
         self._t0 = time.perf_counter()
         parsed = urllib.parse.urlparse(self.path)
@@ -104,7 +111,8 @@ def main() -> None:
     host = os.environ.get("HOST") or "0.0.0.0"
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
-    print(f"meal-planner 已启动 http://{host}:{port}（静态目录 {webio.WEB}）", flush=True)
+    static = str(webio.WEB) if webio.WEB else "未启用（API-only）"
+    print(f"meal-planner 已启动 http://{host}:{port}（静态目录 {static}）", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
