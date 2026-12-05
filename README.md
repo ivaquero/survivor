@@ -1,20 +1,25 @@
 # survivor —— 求生助手
 
-一个技能加一层外壳：`meal-planner/` 是规则与数据的真源（也是可被智能体调用的技能），
-`server/` + `web/` 把它包成能在手机上打开、可分享链接的网页应用。
+本地单机 Web 应用：`meal-planner/` 是规则与数据的真源，`server/` 提供 JSON API，
+`web/` 是无构建前端。默认同源单进程，也可以把前端独立托管、后端只开 API。
 
 **规则与数字只在 `meal-planner/` 里写一次**，网页只负责收条件、显示结果。
+架构见 [`docs/architecture.md`](docs/architecture.md)，领域规则见
+[`docs/domain-rules.md`](docs/domain-rules.md)，组餐的数学模型见
+[`docs/meal-planning-math.md`](docs/meal-planning-math.md)。
 
 ## 跑起来
 
 ```bash
 uv sync                        # 建 .venv，装 scipy（仅可选的 MILP 组餐后端用）
-pnpm dev                       # = uv run server/main.py；前端无依赖，不必 install
-PORT=8123 uv run server/main.py
+pnpm install                   # 装前端检查工具（oxlint / oxfmt，版本锁定）
+pnpm dev                       # = uv run server/main.py
+PORT=8123 pnpm start           # = uv run python -m server
 ```
 
-打开 `http://localhost:8000`。标准库 `http.server` 直接起。默认组餐走零依赖的枚举
-后端，不加载 scipy；设 `SURVIVOR_SOLVER=milp` 才切到 scipy + HiGHS 的 MILP 后端
+打开 `http://localhost:8000`。默认只绑 `127.0.0.1`；需要局域网或容器访问时设
+`HOST=0.0.0.0`。标准库 `http.server` 直接起。默认组餐走零依赖的枚举后端，
+不加载 scipy；设 `SURVIVOR_SOLVER=milp` 才切到 scipy + HiGHS 的 MILP 后端
 （结果等价，见下）。
 
 ## 工具链
@@ -25,25 +30,25 @@ PORT=8123 uv run server/main.py
 | :--- | :--------------- | :----------------------------------------------- | :----------------------------------------------- |
 | 后端 | **uv**           | `pyproject.toml` / `uv.lock` / `.python-version` | 建虚拟环境、锁 Python 版本、`uv run` 启动        |
 | 后端 | ruff（系统装）   | `pyproject.toml` 的 `[tool.ruff]`                | 静态检查，不进项目依赖                           |
-| 前端 | **pnpm**         | `package.json` / `pnpm-lock.yaml`                | 任务入口（`dev/lint/fmt/check`），不装第三方依赖 |
-| 前端 | oxlint（系统装） | `.oxlintrc.json`                                 | 静态检查，Rust 实现                              |
-| 前端 | oxfmt（系统装）  | `.oxfmtrc.json` / `.oxfmtignore`                 | 格式化，Rust 实现                                |
+| 前端 | **pnpm**         | `package.json` / `pnpm-lock.yaml`                | 前端工具链与任务入口（`dev/lint/fmt/check/golden`） |
+| 前端 | oxlint           | `package.json` devDependencies / `.oxlintrc.json` | 静态检查，Rust 实现，版本锁定                    |
+| 前端 | oxfmt            | `package.json` devDependencies / `.oxfmtrc.json`  | 格式化，Rust 实现，版本锁定                      |
 
-`.python-version` 钉 3.14，与 `requires-python = ">=3.14"`、ruff 的 `target-version = "py314"`
-三处一致。发布沙箱只用 `python server/main.py`、不装依赖，所以线上的实际下界比这低
-（`datetime.UTC` 要 3.11，`Path.is_relative_to` 要 3.9）；本地统一在 3.14 上跑，避免出现
-「本机能跑、线上不行」这种只有发布时才暴露的差异。
+`.python-version` 钉 3.14，ruff 的 `target-version = "py314"`，本地统一在 3.14 上跑；
+`pyproject.toml` 的 `requires-python = ">=3.11"` 是代码下界（`datetime.UTC` 要 3.11、
+`Path.is_relative_to` 要 3.9）。发布沙箱直接用 `python server/main.py`、不读 pyproject，
+所以线上实际下界更低，不会出现「本机能跑、线上不行」的差异。
 
 组餐有两个等价后端，默认走枚举，MILP 按需启用：
 
 ```bash
 # 默认：compose.compose()，零依赖，~1 ms
-SURVIVOR_SOLVER=milp uv run server/main.py   # scipy + HiGHS，~6~13 ms，结果相同
+SURVIVOR_SOLVER=milp uv run python -m server   # scipy + HiGHS，~6–12 ms，结果相同
 uv run python meal-planner/scripts/test_milp.py   # 2880 组参数验两后端等价
 ```
 
 MILP 把「1 蛋白 + 2 蔬菜 + 1 主食」建成 0-1 整数模型，四档放宽与字典序判据
-全部线性化，交给 HiGHS 求解。它比枚举慢 5~11 倍，但组合规模增大时变量数几乎不变
+全部线性化，交给 HiGHS 求解。它比枚举慢 6–9 倍，但组合规模增大时变量数几乎不变
 （枚举随蔬菜数平方增长），是菜库扩容时的备选。默认不加载 scipy，发布沙箱不必装。
 
 前端脚本：
@@ -52,17 +57,19 @@ MILP 把「1 蛋白 + 2 蔬菜 + 1 主食」建成 0-1 整数模型，四档放�
 pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代码
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
-pnpm test      # HTTP 层门禁：真起服务打 17 条断言
-pnpm verify    # selfcheck 十二段 + ruff + pnpm check + pnpm test，发布前跑这个
+pnpm test      # HTTP 层门禁：真起服务打 28 条断言
+pnpm golden    # 15 个确定性响应的基线，重构期间守行为
+pnpm milp      # 2880 组参数验两后端等价
+pnpm verify    # 上面全部 + selfcheck 十二段 + ruff，发布前跑这个
 ```
 
-**没有构建步骤是刻意的。** 四屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
+**没有构建步骤是刻意的。** 三屏原生 ES modules 不值得为它引入 Vite：省掉产物目录、
 省掉反向代理的 `allowedHosts` 问题、上传体积保持在一百多 KB。代价是失去编译期检查，
 所以用 oxlint 补上——它只查正确性，不管风格，风格归 oxfmt。
 
-检查和格式化都用 oxc 的 Rust 二进制（`scoop install oxlint oxfmt`），不进
-`node_modules`，也不为它们维护版本：`node_modules` 因此是空的，`pnpm install`
-可以直接跳过。8 个文件，oxlint 10 ms、oxfmt 7 ms。
+检查和格式化都用 oxc 的 Rust 二进制，版本锁在 `package.json` 的 devDependencies
+（`pnpm install` 后从 `node_modules/.bin` 解析），不再依赖系统全局安装。
+8 个文件，oxlint 10 ms、oxfmt 7 ms。
 
 两处迁移细节值得记：oxlint 默认只开 `correctness`，`no-undef` 因为面向 TypeScript
 而默认关闭，纯 JS 项目必须在 `.oxlintrc.json` 里显式打开并配 `env.browser`；oxfmt 的
@@ -76,38 +83,50 @@ pnpm verify    # selfcheck 十二段 + ruff + pnpm check + pnpm test，发布前
 survivor/
 ├── pyproject.toml         # uv：Python 版本、scipy 依赖（MILP 后端）、ruff 配置
 ├── uv.lock
-├── package.json           # pnpm：任务入口，无第三方依赖
+├── package.json           # pnpm：前端工具链（oxlint/oxfmt）与任务入口
 ├── pnpm-lock.yaml
+├── Dockerfile / .dockerignore
 ├── .oxlintrc.json         # 规则：correctness + no-undef / no-var
 ├── .oxfmtrc.json          # 格式化口径（与 prettier 一致）
 ├── .oxfmtignore           # 排除 css / html / md
 ├── meal-planner/          # 规则 + 数据 + 命令行脚本（唯一真源）
-│   ├── SKILL.md
-│   ├── data/              # 7 份 JSON，全部由 scripts/gen.py 生成
+│   ├── data/              # 8 份 JSON，全部由 scripts/gen.py 生成
 │   ├── scripts/           # 排餐、报价、保鲜、自检
-│   └── references/        # 技能文档
-├── server/                # 后端：四件事各一个文件
-│   ├── main.py            # 入口：路由表 + 静态资源（ETag / gzip）+ 单端口
+│   └── references/        # 10 篇领域文档（判断与口径）
+├── server/                # 后端：组装 / 路由 / 输出 三层
+│   ├── main.py            # 入口：只做组装与分发
+│   ├── routes.py          # 路由表、查询串/JSON 体解析
+│   ├── webio.py           # JSON/错误响应、gzip、ETag、静态资源、CORS
 │   ├── api.py             # 端点：参数校验、异常翻译、字段裁剪
-│   ├── geo.py             # 坐标 → 城市 / 月份 / 天气事件 / 价格档（外部两个免费接口）
+│   ├── geo.py             # 坐标 → 城市 / 月份 / 天气事件 / 价格档
 │   ├── guard.py           # 并发闸门与按 IP 计数：防误用，不是安全边界
-│   └── test_api.py        # HTTP 层门禁：真起服务，17 条断言
+│   ├── __main__.py        # python -m server
+│   └── test_api.py        # HTTP 层门禁：真起服务，28 项
+├── tests/
+│   ├── golden.py          # 响应基线录制 / 校验
+│   └── golden/            # 15 个确定性响应的 JSON
+├── docs/
+│   ├── architecture.md    # 进程模型、目录边界、两种托管模式
+│   ├── domain-rules.md    # 铁律、判据、日账、采购口径
+│   └── meal-planning-math.md
 └── web/                   # 前端：原生 ES modules，无构建
     ├── index.html
+    ├── config.js          # window.__API_BASE__：空串 = 同源
     ├── app.css
     └── js/
         ├── main.js        # 路由、事件委托、数据加载
-        ├── api.js         # fetch 封装，只列界面真会调用的端点
+        ├── api.js         # fetch 封装，统一读 API_BASE
         ├── coords.js      # 只负责拿坐标：浏览器定位 → IP 定位 → 放弃
         ├── store.js       # localStorage：只存条件，不存算出来的数字
         ├── ui.js          # 格式化与骨架屏
         └── views/         # 今晚吃什么 / 采购 / 参考
 ```
 
-每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；换 FastAPI 只改 `main.py`
-的路由表。`server/` 下的模块名刻意不与 `meal-planner/scripts/` 重名：两个目录同时在
-`sys.path` 上，同名会让 import 静默指向另一边，所以地理折算叫 `geo.py`——`place.py`
-这个名字留着，等哪天 `scripts/` 下也出现同名模块，就成了「改了不生效」的坑。
+每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；换 FastAPI 只改
+`routes.py` 的路由表。`server/` 下的模块名刻意不与 `meal-planner/scripts/` 重名：
+两个目录同时在 `sys.path` 上，同名会让 import 静默指向另一边，所以地理折算叫
+`geo.py`——`place.py` 这个名字留着，等哪天 `scripts/` 下也出现同名模块，就成了
+「改了不生效」的坑。同理，输出层叫 `webio.py` 而不是 `http.py`，后者会遮蔽标准库。
 
 ## 三条硬约束
 
@@ -212,17 +231,21 @@ uv run python scripts/build_plan.py
 uv run python scripts/selfcheck.py        # 十二段全绿
 ```
 
-网页刷新即生效——`api.py` 每次请求都重新读 `data/`，早餐、水果热量与食材分类这几处派生缓存
-按文件 mtime 自动失效（改完不用重启），也不需要构建。
+网页刷新即生效——`query.load()` 按 `(mtime_ns, size)` 缓存 JSON，文件一改指纹就变，
+下一次请求重读；早餐、水果热量与食材分类这几处派生值也跟着失效。改完不用重启，
+也不需要构建。
 
 ## 发布
 
-发布目录取仓库根，启动命令 `python server/main.py`（沙箱不一定有 uv，但一定有
-Python；默认枚举后端不加载 scipy，所以不必先装任何东西）。服务监听 `PORT`、绑定 `0.0.0.0`，
-单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
+发布目录取仓库根，启动命令 `python server/main.py` 或 `python -m server`
+（沙箱不一定有 uv，但一定有 Python；默认枚举后端不加载 scipy，所以不必先装任何东西）。
+默认绑定 `127.0.0.1`，需要对外服务时显式 `HOST=0.0.0.0`——单端口同时供页面与接口。
+也可以直接 `docker build -t survivor . && docker run -p 8000:8000 survivor`，
+镜像已设好 `HOST=0.0.0.0`。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
-发布前跑 `pnpm verify`（自检十二段 + ruff + 前端 lint/格式 + HTTP 门禁）。
+发布前跑 `pnpm verify`（自检十二段 + ruff + 前端 lint/格式 + HTTP 28 项 + golden 15 个响应
++ MILP 2880 组等价性）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。
@@ -240,5 +263,5 @@ Python；默认枚举后端不加载 scipy，所以不必先装任何东西）�
 - 坐标不落库：只用来查天气，服务端内存缓存 30 分钟后自然过期。
 - 不做 DDoS 防护：只有进程内的并发闸门与计数，挡不住连接层的洪泛。
 - 不生成菜谱：库里有 48 道菜，没有就说没有，不按印象编。
-- 没有周计划/练习集：九周课程是技能里的教学内容，不是产品功能；采购只按
+- 没有周计划/练习集：九周课程是 `references/` 里的教学材料，不是产品功能；采购只按
   「每周固定周转 ∪ 自选菜」算。
