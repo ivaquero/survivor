@@ -7,6 +7,7 @@
   "description": "求生助手的前端静态资源（原生 ES modules，无构建步骤）",
   "scripts": {
     "dev": "uv run server/main.py",
+    "start": "uv run python -m server",
     "lint": "oxlint -c .oxlintrc.json web/js",
     "fmt": "oxfmt --ignore-path .oxfmtignore web/js",
     "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",

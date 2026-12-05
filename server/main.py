@@ -108,7 +108,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT") or 8000)
-    host = os.environ.get("HOST") or "0.0.0.0"
+    # 单用户本地应用：默认只绑本机。容器里要对外服务时显式设 HOST=0.0.0.0。
+    host = os.environ.get("HOST") or "127.0.0.1"
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
     static = str(webio.WEB) if webio.WEB else "未启用（API-only）"

@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+node_modules
+__pycache__
+*.py[cod]
+.ruff_cache
+.workbuddy
+.acl-out
+docs
+tests
