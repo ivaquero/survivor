@@ -16,7 +16,6 @@
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import re
 import statistics
@@ -206,6 +205,28 @@ def stock_ok(r, stock):
     return {i["id"] for i in r["ingredients"]} - skip <= stock
 
 
+def _dish_stats(r, veg_set):
+    """一道菜参与筛选所需的八个标量，按 totals() 的加法顺序预聚合。
+
+    compose() 要对约 2900 种组合逐一过判据。原实现每种组合都调一次 totals()，
+    而 totals() 每次重建一个 20 字段的字典、跑 8 个 sum 生成器、算 mainIds 集合
+    与 groupG——profile 显示这部分占单次请求 92% 的时间，其中九成字段在筛选阶段
+    根本没人读。这里把每道菜压成 (kcal, protein, fat, carb, sodium, oil, minutes,
+    vegG)，组合时只做定长加法；胜出的那一份再交给 totals() 生成完整结果。
+    """
+    n = r["nutrition"]
+    return (
+        n["kcal"],
+        n["proteinG"],
+        n["fatG"],
+        n["carbG"],
+        n["sodiumMg"],
+        n["oilMl"],
+        r["minutes"],
+        sum(it["g"] for it in r["ingredients"] if it["id"] in veg_set),
+    )
+
+
 def compose(
     target_kcal,
     protein_min,
@@ -260,81 +281,135 @@ def compose(
         ("veg", None, False, False, False),
     )
     best = None
-    # 分类集合在这里取一次就够：totals() 每次现取会 stat ingredients.json 一次，
-    # 而下面要枚举上万种组合、每种算两遍合计。文件改了仍然即时生效——这次请求
-    # 已经重新取过，下一次请求再取。
+    # 分类集合在这里取一次就够：文件改了仍然即时生效——这次请求已经重新取过，
+    # 下一次请求再取。每道菜的八个判据标量也只算一次，枚举时只剩定长加法。
     veg_set, protein_set = veg_ids(), protein_ids()
+    pstats = [_dish_stats(r, veg_set) for r in protein]
+    vstats = [_dish_stats(r, veg_set) for r in veg]
+    sstats = [_dish_stats(r, veg_set) for r in staple]
+    vraw = [is_raw(r) for r in veg]
+    # 与 itertools.product(protein, veg, veg, staple) 同序：v1 外层、v2 内层，
+    # 只留 id 递增的一对。预先拍平，避免每层重建 product 迭代器。
+    vpairs = [
+        (i, j) for i in range(len(veg)) for j in range(len(veg)) if veg[i]["id"] < veg[j]["id"]
+    ]
+    sk = sauce["kcal"]
+    sna = sauce["sodiumMg"]
+    soil = sauce["oilMl"]
+    sp = sauce["proteinG"]
+    sf = sauce["fatG"]
+    sc = sauce["carbG"]
+    kcal_ceiling = max(target_kcal * 1.05, target_kcal + 100)
+    fat_max, carb_min, protein_max = (
+        rules.FAT_ENERGY_MAX,
+        rules.CARB_ENERGY_MIN,
+        rules.PROTEIN_ENERGY_MAX,
+    )
+
     for relax, minutes_cap, energy_ok, veg_ok, oil_ok in stages:
         # 一熟一生是公式的一部分，先按它筛；实在凑不出才允许两道同类蔬菜
         for mixed in (True, False):
-            for p, v1, v2, s in itertools.product(protein, veg, veg, staple):
-                if v1["id"] >= v2["id"]:
-                    continue
-                if mixed and is_raw(v1) == is_raw(v2):
-                    continue
-                t = totals([p, v1, v2, s], veg_set=veg_set, protein_set=protein_set)
-                # 目标热量是日额度的剩余，不是可以随意越过的中位值。以前只把它
-                # 当排序键：strict 档里供能比合格的组合可能整体超目标 20%，
-                # 明明有低热量的组合，却因为蛋白供能略高被 strict 筛掉。
-                # 给一档留 5% 噪声、再加 100 kcal 的绝对余量（小目标下蔬菜 260 g
-                # 加 30 g 蛋白本身就接近下限，只按百分比会把 550 判成无解）。
-                # 超了就不进这一档，交给下一档放宽去找。
-                if t["kcal"] + sauce["kcal"] > max(target_kcal * 1.05, target_kcal + 100):
-                    continue
-                if minutes_cap is not None and t["minutes"] > minutes_cap:
-                    continue
-                if t["sodiumMg"] + sauce["sodiumMg"] > sodium_meal_cap:
-                    continue
-                if (
-                    oil_ok
-                    and oil_cap_ml is not None
-                    and t["oilMl"] + sauce["oilMl"] > oil_cap_ml + 0.5
-                ):
-                    continue
-                if veg_ok and not (veg_lo <= t["vegG"] <= veg_hi):
-                    continue
-                if t["proteinG"] < protein_min:
-                    continue
-                if energy_ok:
-                    e = rules.energy_ratio(
-                        {
-                            "kcal": t["kcal"] + sauce["kcal"],
-                            "proteinG": t["proteinG"] + sauce["proteinG"],
-                            "fatG": t["fatG"] + sauce["fatG"],
-                            "carbG": t["carbG"] + sauce["carbG"],
-                        }
-                    )
-                    if (
-                        e["fat"] > rules.FAT_ENERGY_MAX
-                        or e["carb"] < rules.CARB_ENERGY_MIN
-                        or e["protein"] > rules.PROTEIN_ENERGY_MAX
-                    ):
+            for p, pa in zip(protein, pstats):
+                for i, j in vpairs:
+                    if mixed and vraw[i] == vraw[j]:
                         continue
-                # 先分「不超目标 / 超目标」，再比接近程度。以前只按绝对差排序，
-                # 第二餐只剩 653 kcal 时会挑 795 的菜（差 142），而库里其实有
-                # 570 的组合（差 83）——只差一点热量，一天却从 100% 顶到 107%。
-                # 目标热量是日额度的剩余，不是可以随意超过的中位值。
-                # 酱汁的热量要算进去再比：筛选时用了 sauce_budget 预留，出结果后
-                # 又并进实际酱汁，key 却只看四道菜——于是「700 ≤ 目标 701」的组合
-                # 加一勺油醋汁变成 744，日热量悄悄多 44 kcal。
-                kcal_with_sauce = t["kcal"] + sauce["kcal"]
-                key = (
-                    kcal_with_sauce > target_kcal,
-                    abs(kcal_with_sauce - target_kcal),
-                    t["sodiumMg"],
-                    p["id"],
-                    v1["id"],
-                    v2["id"],
-                )
-                if best is None or key < best[0]:
-                    best = (key, [p, v1, v2, s], t, relax)
+                    va, vb = vstats[i], vstats[j]
+                    for s, sa in zip(staple, sstats):
+                        # 加法顺序与 totals() 的 sum() 一致，浮点舍入才逐位相同。
+                        kcal = pa[0] + va[0] + vb[0] + sa[0]
+                        if kcal + sk > kcal_ceiling:
+                            continue
+                        mins = max(pa[6], va[6])
+                        mins = max(mins, vb[6])
+                        mins = max(mins, sa[6])
+                        if minutes_cap is not None and mins > minutes_cap:
+                            continue
+                        na = pa[4] + va[4] + vb[4] + sa[4]
+                        if na + sna > sodium_meal_cap:
+                            continue
+                        oil = round(pa[5] + va[5] + vb[5] + sa[5], 1)
+                        if oil_ok and oil_cap_ml is not None and oil + soil > oil_cap_ml + 0.5:
+                            continue
+                        veg_g = round(pa[7] + va[7] + vb[7] + sa[7])
+                        if veg_ok and not (veg_lo <= veg_g <= veg_hi):
+                            continue
+                        prot = round(pa[1] + va[1] + vb[1] + sa[1], 1)
+                        if prot < protein_min:
+                            continue
+                        if energy_ok:
+                            k = kcal + sk
+                            if k <= 0:
+                                e_fat = e_carb = e_prot = 0.0
+                            else:
+                                e_prot = (prot + sp) * 4 / k
+                                e_fat = (round(pa[2] + va[2] + vb[2] + sa[2], 1) + sf) * 9 / k
+                                e_carb = (round(pa[3] + va[3] + vb[3] + sa[3], 1) + sc) * 4 / k
+                            if e_fat > fat_max or e_carb < carb_min or e_prot > protein_max:
+                                continue
+                        # 先分「不超目标 / 超目标」，再比接近程度。目标热量是日额度
+                        # 的剩余，不是可以随意超过的中位值；酱汁热量算进去再比。
+                        kcal_with_sauce = kcal + sk
+                        key = (
+                            kcal_with_sauce > target_kcal,
+                            abs(kcal_with_sauce - target_kcal),
+                            na,
+                            p["id"],
+                            veg[i]["id"],
+                            veg[j]["id"],
+                        )
+                        if best is None or key < best[0]:
+                            best = (key, [p, veg[i], veg[j], s], relax)
             if best is not None:
                 break
         if best is not None:
             break
     if best is None:
         return None, "impossible", {}
-    return best[1], best[3], best[2]
+    # 胜出的这一份才生成完整 totals()——其余组合的 20 字段字典从没被读过。
+    return best[1], best[2], totals(best[1], veg_set=veg_set, protein_set=protein_set)
+
+
+def solve(
+    target_kcal,
+    protein_min,
+    sodium_meal_cap,
+    max_minutes,
+    have=None,
+    allow_semi=False,
+    oil_cap_ml=None,
+    exclude_ids=None,
+):
+    """统一求解入口：默认走本文件的枚举（零依赖），设 SURVIVOR_SOLVER=milp 走 MILP。
+
+     两个后端接口与返回值完全一致（`test_milp.py` 用 2880 组参数守着）。
+     MILP 慢 5~11 倍但组合数增长时不敏感；枚举是当前默认。导入 compose_milp
+    只在启用时发生，默认路径不加载 scipy。
+    """
+    import os
+
+    if os.environ.get("SURVIVOR_SOLVER", "").strip().lower() != "milp":
+        return compose(
+            target_kcal,
+            protein_min,
+            sodium_meal_cap,
+            max_minutes,
+            have,
+            allow_semi,
+            oil_cap_ml,
+            exclude_ids,
+        )
+    from compose_milp import compose_milp
+
+    return compose_milp(
+        target_kcal,
+        protein_min,
+        sodium_meal_cap,
+        max_minutes,
+        have,
+        allow_semi,
+        oil_cap_ml,
+        exclude_ids,
+    )
 
 
 def pick_sauce(dishes):

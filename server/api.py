@@ -357,7 +357,7 @@ def compose_meal(payload: dict) -> dict:
             "targetKcal": target,
         }
 
-    dishes, relax, _ = meal.compose(
+    dishes, relax, _ = meal.solve(
         target,
         protein_min,
         meal_cap,

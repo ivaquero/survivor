@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "求生助手"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "scipy>=1.17.1",
+]
 
 [build-system]
 requires = ["setuptools>=68"]

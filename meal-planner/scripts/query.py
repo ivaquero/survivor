@@ -22,9 +22,29 @@ HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 
 
+# 进程内数据缓存。key 是文件名，value 是 (mtime_ns, size, 解析结果)。
+# 指纹与 rules.data_stamp 同一口径：文件没动就返回同一份对象，改了立刻重读，
+# 所以「改完 data/ 刷新页面即生效」的承诺不变。只读消费——调用方不修改返回对象。
+_CACHE: dict[str, tuple[int, int, object]] = {}
+
+
 def load(name):
-    """读 data/ 下的 JSON。模块顶层不读文件，导入时不产生副作用。"""
-    return json.loads((DATA / name).read_text(encoding="utf-8"))
+    """读 data/ 下的 JSON，按文件指纹缓存。模块顶层不读文件，导入时无副作用。
+
+    一次 /api/compose 原本要解析同一份 JSON 十几次：pools 读 recipes 与
+    ingredients，sauce_budget 读 plan，veg_ids / protein_ids 又各读一次。
+    实测 20 次调用里有 62 次 load，占重写后剩余耗时的 half。缓存只加一次
+    stat，命中时省掉 read_text + json.loads。
+    """
+    path = DATA / name
+    st = path.stat()
+    stamp = (st.st_mtime_ns, st.st_size)
+    hit = _CACHE.get(name)
+    if hit and hit[0] == stamp[0] and hit[1] == stamp[1]:
+        return hit[2]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    _CACHE[name] = (stamp[0], stamp[1], data)
+    return data
 
 
 class UsageError(ValueError):

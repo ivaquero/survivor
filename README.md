@@ -8,12 +8,14 @@
 ## 跑起来
 
 ```bash
-uv sync                        # 建 .venv（运行时零依赖，只是把解释器钉到 3.14）
+uv sync                        # 建 .venv，装 scipy（仅可选的 MILP 组餐后端用）
 pnpm dev                       # = uv run server/main.py；前端无依赖，不必 install
 PORT=8123 uv run server/main.py
 ```
 
-打开 `http://localhost:8000`。标准库 `http.server` 直接起，没有安装依赖这一步。
+打开 `http://localhost:8000`。标准库 `http.server` 直接起。默认组餐走零依赖的枚举
+后端，不加载 scipy；设 `SURVIVOR_SOLVER=milp` 才切到 scipy + HiGHS 的 MILP 后端
+（结果等价，见下）。
 
 ## 工具链
 
@@ -31,6 +33,18 @@ PORT=8123 uv run server/main.py
 三处一致。发布沙箱只用 `python server/main.py`、不装依赖，所以线上的实际下界比这低
 （`datetime.UTC` 要 3.11，`Path.is_relative_to` 要 3.9）；本地统一在 3.14 上跑，避免出现
 「本机能跑、线上不行」这种只有发布时才暴露的差异。
+
+组餐有两个等价后端，默认走枚举，MILP 按需启用：
+
+```bash
+# 默认：compose.compose()，零依赖，~1 ms
+SURVIVOR_SOLVER=milp uv run server/main.py   # scipy + HiGHS，~6~13 ms，结果相同
+uv run python meal-planner/scripts/test_milp.py   # 2880 组参数验两后端等价
+```
+
+MILP 把「1 蛋白 + 2 蔬菜 + 1 主食」建成 0-1 整数模型，四档放宽与字典序判据
+全部线性化，交给 HiGHS 求解。它比枚举慢 5~11 倍，但组合规模增大时变量数几乎不变
+（枚举随蔬菜数平方增长），是菜库扩容时的备选。默认不加载 scipy，发布沙箱不必装。
 
 前端脚本：
 
@@ -60,7 +74,7 @@ pnpm verify    # selfcheck 十二段 + ruff + pnpm check + pnpm test，发布前
 
 ```text
 survivor/
-├── pyproject.toml         # uv：Python 版本、零依赖声明、ruff 配置
+├── pyproject.toml         # uv：Python 版本、scipy 依赖（MILP 后端）、ruff 配置
 ├── uv.lock
 ├── package.json           # pnpm：任务入口，无第三方依赖
 ├── pnpm-lock.yaml
@@ -204,7 +218,7 @@ uv run python scripts/selfcheck.py        # 十二段全绿
 ## 发布
 
 发布目录取仓库根，启动命令 `python server/main.py`（沙箱不一定有 uv，但一定有
-Python；零依赖所以不必先装任何东西）。服务监听 `PORT`、绑定 `0.0.0.0`，
+Python；默认枚举后端不加载 scipy，所以不必先装任何东西）。服务监听 `PORT`、绑定 `0.0.0.0`，
 单端口同时供页面与接口。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
