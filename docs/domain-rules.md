@@ -2,7 +2,7 @@
 
 数字的真源只有两处：`survivor/data/` 的 JSON 与 `survivor/scripts/rules.py`。
 本文写「怎么判、为什么」，不重复具体数值；组餐的数学建模与 MILP 推导见
-[`meal-planning-math.md`](./math.md)。
+[`math.md`](./math.md)。
 
 ## 适用范围
 

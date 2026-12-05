@@ -13,9 +13,9 @@
     "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",
     "test": "uv run python server/test_api.py",
     "golden": "uv run python tests/golden.py",
-    "boundaries": "uv run psurvivortest_boundaries.py",
-    "milp": "uv run python mesurvivorcripts/test_milp.py",survivorsurvivor
-    "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff format --check meal-planner/scripts server tests && ruff check meal-planner/scripts server tests && pnpm check && pnpm test && pnpm boundaries && pnpm golden && pnpm milp"
+    "boundaries": "uv run python tests/test_boundaries.py",
+    "milp": "uv run python survivor/scripts/test_milp.py",
+    "verify": "uv run python survivor/scripts/selfcheck.py && ruff format --check survivor/scripts server tests && ruff check survivor/scripts server tests && pnpm check && pnpm test && pnpm boundaries && pnpm golden && pnpm milp"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",

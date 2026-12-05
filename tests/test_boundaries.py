@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
-sys.path.insert(0, str(ROOT / "meal-planner" / "scripts"))
+sys.path.insert(0, str(ROOT / "survivor" / "scripts"))
 
 import compose  # noqa: E402 — 路径调整之后才能导入
 import geo  # noqa: E402

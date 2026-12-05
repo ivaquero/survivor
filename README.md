@@ -6,7 +6,7 @@
 **规则与数字只在 `survivor/` 里写一次**，网页只负责收条件、显示结果。
 架构见 [`docs/architecture.md`](docs/architecture.md)，领域规则见
 [`docs/domain-rules.md`](docs/domain-rules.md)，组餐的数学模型见
-[`docs/meal-planning-math.md`](docs/math.md)。
+[`docs/math.md`](docs/math.md)。
 
 ## 跑起来
 
@@ -17,7 +17,7 @@ pnpm dev                       # = uv run server/main.py
 PORT=8123 pnpm start           # = uv run python -m server
 ```
 
-打开 `http://localhost:8000`。默认只绑 `127.0.0.1`；需要局域网或容器访问时设
+打开 `http://localhost:8000`。默认只绑 `127.0.0.1`；需要局域网访问时设
 `HOST=0.0.0.0`。标准库 `http.server` 直接起。默认组餐走零依赖的枚举后端，
 不加载 scipy；设 `SURVIVOR_SOLVER=milp` 才切到 scipy + HiGHS 的 MILP 后端
 （结果等价，见下）。
@@ -86,11 +86,10 @@ survivor/
 ├── uv.lock
 ├── package.json           # pnpm：前端工具链（oxlint/oxfmt）与任务入口
 ├── pnpm-lock.yaml
-├── Dockerfile / .dockerignore
 ├── .oxlintrc.json         # 规则：correctness + no-undef / no-var
 ├── .oxfmtrc.json          # 格式化口径（与 prettier 一致）
-├── survivor           # 排除 css / html / md
-├── meal-planner/          # 规则 + 数据 + 命令行脚本（唯一真源）
+├── .oxfmtignore           # 排除 css / html / md
+├── survivor/              # 领域库：规则 + 数据 + 命令行脚本（唯一真源）
 │   ├── data/              # 8 份 JSON，全部由 scripts/gen.py 生成
 │   ├── scripts/           # 排餐、报价、保鲜、自检
 │   └── references/        # 10 篇领域文档（判断与口径）
@@ -110,7 +109,7 @@ survivor/
 ├── docs/
 │   ├── architecture.md    # 进程模型、目录边界、两种托管模式
 │   ├── domain-rules.md    # 铁律、判据、日账、采购口径
-│   └── meal-planning-math.md
+│   └── math.md            # 组餐问题的数学建模
 └── web/                   # 前端：原生 ES modules，无构建
     ├── index.html
     ├── config.js          # window.__API_BASE__：空串 = 同源
@@ -124,9 +123,8 @@ survivor/
         └── views/         # 今晚吃什么 / 采购 / 参考
 ```
 
-survivor
 每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；换 FastAPI 只改
-`routes.py` 的路由表。`server/` 下的模块名刻意不与 `meal-planner/scripts/` 重名：
+`routes.py` 的路由表。`server/` 下的模块名刻意不与 `survivor/scripts/` 重名：
 两个目录同时在 `sys.path` 上，同名会让 import 静默指向另一边，所以地理折算叫
 `geo.py`——`place.py` 这个名字留着，等哪天 `scripts/` 下也出现同名模块，就成了
 「改了不生效」的坑。同理，输出层叫 `webio.py` 而不是 `http.py`，后者会遮蔽标准库。
@@ -135,9 +133,9 @@ survivor
 
 1. **前端零计算。** 热量、蛋白、钠、金额、包装单元数、条形宽度、百分比全部由
    `api.py` 从 `scripts/` 取来后直接返回，前端只做格式化。破这条就会出现
-   「survivor，等于把 `selfcheck.py` 白做。
+   「网页一份数、脚本一份数」，等于把 `selfcheck.py` 白做。
 2. **数据不复制。** `server/` 与 `web/` 不持有任何 JSON 副本，运行时读
-   `meal-planner/data/`；整仓上传，天然单源。
+   `survivor/data/`；整仓上传，天然单源。
 3. **发布前跑自检。** `python scripts/selfcheck.py` 十二段全绿才发布。
 
 ## 营养判据：按天算，不按餐算
@@ -226,10 +224,9 @@ survivor
 ## 改数据
 
 数据是产物，不是源。改 `scripts/gen.py` 里的内联表，然后：
-survivor
 
 ```bash
-cd meal-planner
+cd survivor
 uv run python scripts/gen.py
 uv run python scripts/build_plan.py
 uv run python scripts/selfcheck.py        # 十二段全绿
@@ -244,13 +241,10 @@ uv run python scripts/selfcheck.py        # 十二段全绿
 发布目录取仓库根，启动命令 `python server/main.py` 或 `python -m server`
 （沙箱不一定有 uv，但一定有 Python；默认枚举后端不加载 scipy，所以不必先装任何东西）。
 默认绑定 `127.0.0.1`，需要对外服务时显式 `HOST=0.0.0.0`——单端口同时供页面与接口。
-也可以直接 `docker build -t survivor . && docker run -p 8000:8000 survivor`，
-镜像已设好 `HOST=0.0.0.0`。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
-`localStorage`。
+沙箱没有数据库，本项目也不需要——所有偏好存在浏览器 `localStorage`。
 
 发布前跑 `pnpm verify`（自检十二段 + ruff + 前端 lint/格式 + HTTP 32 项 + 边界 9 项
-
-- golden 15 个响应 + MILP 2880 组等价性）。
++ golden 15 个响应 + MILP 2880 组等价性）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。

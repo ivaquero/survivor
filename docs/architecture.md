@@ -26,7 +26,6 @@
 | `web/`                              | 原生 ES modules，无构建                   | 不做任何业务计算                  |
 | `web/config.js`                     | `window.__API_BASE__`                     | 空串 = 同源；运维可直接改         |
 | `tests/golden.py` + `tests/golden/` | 15 个确定性响应的基线                     | 改行为时才 `--update`             |
-| `Dockerfile`                        | 按 `uv.lock` 建环境                       | 容器内 `HOST=0.0.0.0`             |
 
 ## 请求链路
 
@@ -50,7 +49,7 @@
 | 变量              | 默认        | 作用                                              |
 | ----------------- | ----------- | ------------------------------------------------- |
 | `PORT`            | `8000`      | 监听端口                                          |
-| `HOST`            | `127.0.0.1` | 绑定地址；容器内显式 `0.0.0.0`                    |
+| `HOST`            | `127.0.0.1` | 绑定地址；对外服务时显式 `0.0.0.0`                |
 | `WEB_ROOT`        | `web/`      | 未设用默认；空串 = API-only；也可指向别的静态目录 |
 | `ALLOW_ORIGINS`   | 空          | 逗号分隔的跨域白名单；空 = 不发 CORS 头           |
 | `SURVIVOR_SOLVER` | 空          | `milp` 时切 scipy + HiGHS 后端                    |
@@ -64,11 +63,7 @@ pnpm dev                    # = uv run server/main.py
 pnpm start                  # = uv run python -m server
 PORT=8123 pnpm start
 python server/main.py       # 发布沙箱：不装依赖也能跑默认枚举后端
-docker build -t survivor . && docker run -p 8000:8000 survivor
 ```
-
-容器镜像按 `uv.lock` 建环境（包含可选的 scipy），默认仍走枚举后端；
-要启用 MILP，加 `-e SURVIVOR_SOLVER=milp`。
 
 ## 数据流
 
@@ -101,9 +96,9 @@ pnpm verify
   若影响组餐结果，跑 `test_milp.py`。
 - **加端点**：`api.py` 写纯函数，`routes.py` 加一行，`test_api.py` 补契约；
   新响应若确定，再加进 `tests/golden.py` 的 `CASES` 并 `--update`。
-- **改响应结构**：先 survivors/golden.py --update`，在 commit 里说明为什么基线变了。
+- **改响应结构**：先 `python tests/golden.py --update`，在 commit 里说明为什么基线变了。
 - **不在 `api.py` 加算法**，不在 `web/` 算业务数字；两边都只消费 `scripts/`。
-- **新增模块名不得与 `meal-planner/scripts/` 重名**——两个目录同时在 `sys.path` 上；
+- **新增模块名不得与 `survivor/scripts/` 重名**——两个目录同时在 `sys.path` 上；
   也不要叫 `http.py`，会遮蔽标准库 `http`。
 
 ## 刻意不引入
