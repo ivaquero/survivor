@@ -1,0 +1,112 @@
+{
+ "costCNY": [
+  14.1,
+  30.6
+ ],
+ "dailyG": 250,
+ "days": 7,
+ "edibleRatio": 0.732,
+ "jin": 4.8,
+ "month": 7,
+ "ok": true,
+ "rows": [
+  {
+   "afterOpenDays": 3,
+   "costCNY": [
+    3.0,
+    7.0
+   ],
+   "edibleG": 600,
+   "fridgeDays": 7,
+   "grossG": 1000,
+   "id": "watermelon",
+   "keepDays": 7,
+   "name": "西瓜",
+   "note": "一只 3–5 kg，一周只需 1/4 只",
+   "pieceUnit": "只",
+   "pieces": "1/4 只",
+   "pricePer500g": [
+    1.5,
+    3.5
+   ],
+   "role": "short",
+   "roleName": "室温耐放 <7 天，靠冷藏延长，当周必须吃完",
+   "roomDays": 3,
+   "season": true,
+   "share": 0.343,
+   "window": [
+    1,
+    2
+   ]
+  },
+  {
+   "afterOpenDays": null,
+   "costCNY": [
+    5.7,
+    11.4
+   ],
+   "edibleG": 575,
+   "fridgeDays": 25,
+   "grossG": 710,
+   "id": "pear",
+   "keepDays": 25,
+   "name": "梨",
+   "note": "",
+   "pieceUnit": "个",
+   "pieces": "2–4 个",
+   "pricePer500g": [
+    4.0,
+    8.0
+   ],
+   "role": "backbone",
+   "roleName": "室温耐放 ≥10 天，可以一次买齐一周，越放越接近可食",
+   "roomDays": 10,
+   "season": false,
+   "share": 0.329,
+   "window": [
+    3,
+    5
+   ]
+  },
+  {
+   "afterOpenDays": null,
+   "costCNY": [
+    5.4,
+    12.2
+   ],
+   "edibleG": 575,
+   "fridgeDays": 30,
+   "grossG": 680,
+   "id": "apple",
+   "keepDays": 30,
+   "name": "苹果",
+   "note": "",
+   "pieceUnit": "个",
+   "pieces": "3–4 个",
+   "pricePer500g": [
+    4.0,
+    9.0
+   ],
+   "role": "backbone",
+   "roleName": "室温耐放 ≥10 天，可以一次买齐一周，越放越接近可食",
+   "roomDays": 14,
+   "season": false,
+   "share": 0.329,
+   "window": [
+    6,
+    7
+   ]
+  }
+ ],
+ "seasonIndex": {
+  "cheapRank": 1,
+  "months": 12,
+  "range": [
+   0.75,
+   0.95
+  ]
+ },
+ "targetEdibleG": 1750,
+ "totalEdibleG": 1750,
+ "totalGrossG": 2390
+}

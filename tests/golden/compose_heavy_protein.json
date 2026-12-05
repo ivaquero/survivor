@@ -1,0 +1,261 @@
+{
+ "day": {
+  "breakfast": {
+   "carbG": 40.4,
+   "fatG": 24.0,
+   "kcal": 470,
+   "proteinG": 22.9,
+   "rows": [
+    {
+     "grams": 40,
+     "id": "oats",
+     "kcal": 151,
+     "text": "燕麦片 40 g"
+    },
+    {
+     "grams": 200,
+     "id": "yogurt",
+     "kcal": 126,
+     "text": "无糖酸奶 200 g"
+    },
+    {
+     "grams": 50,
+     "id": "eggs",
+     "kcal": 72,
+     "text": "鸡蛋 1 枚"
+    },
+    {
+     "grams": 20,
+     "id": "nuts",
+     "kcal": 121,
+     "text": "混合坚果 20 g"
+    }
+   ],
+   "sodiumMg": 148
+  },
+  "breakfastKcal": 470,
+  "fruitKcal": 128,
+  "kcal": {
+   "barPct": 67,
+   "left": 664,
+   "limit": 2000,
+   "over": false,
+   "pct": 67,
+   "used": 1336
+  },
+  "mealCount": 1,
+  "mealsLeft": 1,
+  "oil": {
+   "barPct": 43,
+   "left": 16.0,
+   "limit": 28,
+   "over": false,
+   "pct": 43,
+   "used": 12.0
+  },
+  "protein": {
+   "energyPct": 21,
+   "limitEnergyPct": 20,
+   "used": 69.5
+  },
+  "reserveMg": 160,
+  "sodium": {
+   "barPct": 38,
+   "breakfast": 148,
+   "left": 1240,
+   "limit": 2000,
+   "meal": {
+    "pct": 23,
+    "used": 452
+   },
+   "meals": [
+    452
+   ],
+   "nextMealCap": 840,
+   "over": false,
+   "pct": 38,
+   "reserve": 160,
+   "used": 760
+  },
+  "usedMainIds": [
+   "chicken-breast",
+   "eggs"
+  ],
+  "veg": {
+   "range": [
+    520,
+    900
+   ],
+   "reference": 700,
+   "used": 360
+  }
+ },
+ "derived": {
+  "kcalDeviationPct": 5,
+  "sodiumDayPct": 38,
+  "sodiumNextMealCap": 840
+ },
+ "dishes": [
+  {
+   "id": "pan-chicken-breast",
+   "kcal": 226,
+   "key": "拍至 1.5 cm，静置 5 分钟",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 15,
+   "name": "煎鸡胸",
+   "params": "中火 4 分钟 + 翻面 3 分钟",
+   "portability": 3,
+   "proteinG": 31.5,
+   "qty": "1 餐份",
+   "role": "蛋白",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "127 mg",
+   "sodiumMg": 127,
+   "sodiumNaturalMg": 47
+  },
+  {
+   "id": "blanched-broccoli",
+   "kcal": 81,
+   "key": "90 秒 + 冰水",
+   "line": "raw",
+   "method": "焯",
+   "minutes": 6,
+   "name": "焯西兰花",
+   "params": "焯水盐 0.2 g，多数随水倒掉，仍按全量计",
+   "portability": 3,
+   "proteinG": 4.5,
+   "qty": "半颗",
+   "role": "熟菜",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "110 mg",
+   "sodiumMg": 110,
+   "sodiumNaturalMg": 30
+  },
+  {
+   "id": "smashed-cucumber",
+   "kcal": 32,
+   "key": "盐杀水 5 分钟后挤干",
+   "line": "raw",
+   "method": "生拌",
+   "minutes": 8,
+   "name": "拍黄瓜",
+   "params": "—",
+   "portability": 3,
+   "proteinG": 1.4,
+   "qty": "1 根",
+   "role": "生菜",
+   "sodiumAddedMg": 120,
+   "sodiumBasis": "table",
+   "sodiumLabel": "130 mg",
+   "sodiumMg": 130,
+   "sodiumNaturalMg": 10
+  },
+  {
+   "id": "multigrain-rice",
+   "kcal": 352,
+   "key": "藜麦先冲洗去皂苷",
+   "line": "raw",
+   "method": "煮",
+   "minutes": 30,
+   "name": "杂粮饭",
+   "params": "水米 1:1.2",
+   "portability": 3,
+   "proteinG": 9.1,
+   "qty": "75 g、25 g",
+   "role": "主食",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "85 mg",
+   "sodiumMg": 85,
+   "sodiumNaturalMg": 5
+  }
+ ],
+ "energy": {
+  "carbPct": 48,
+  "fatPct": 22,
+  "proteinPct": 25
+ },
+ "judge": "判断：蛋白供能 25% 超 20%（46.6 g / 738 kcal）——把蛋白下限往下调 5 g，比加一份菜有效",
+ "limits": {
+  "proteinMin": 40.0,
+  "saltDensityPct": 0.15,
+  "sodiumMealCap": 840,
+  "sodiumMealCapFull": 840,
+  "vegRange": [
+   260,
+   450
+  ]
+ },
+ "note": "没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+ "ok": true,
+ "relax": "energy",
+ "sauce": {
+  "name": "柠檬胡椒",
+  "nutrition": {
+   "carbG": 0.8,
+   "fatG": 4.6,
+   "kcal": 47,
+   "oilMl": 5,
+   "proteinG": 0.1,
+   "sodiumMg": 0
+  },
+  "pair": "鱼、鸡胸",
+  "ratio": "柠檬汁 10 ml + 橄榄油 5 ml + 黑胡椒"
+ },
+ "semi": [],
+ "semiBlocked": null,
+ "targetKcal": 701,
+ "totals": {
+  "carbG": 88.2,
+  "fatG": 18.3,
+  "groupG": {
+   "poultry": 137
+  },
+  "kcal": 738,
+  "mainIds": [
+   "chicken-breast"
+  ],
+  "maxDishAddedSodium": 120,
+  "maxDishSodium": 130,
+  "minutes": 30,
+  "oilG": 12.0,
+  "oilMl": 13.0,
+  "proteinG": 46.6,
+  "servingG": 597,
+  "sodiumAddedMg": 360,
+  "sodiumBasis": "table",
+  "sodiumMg": 452,
+  "sodiumNaturalMg": 92,
+  "starchG": 0,
+  "vegG": 360
+ },
+ "week": {
+  "daysRecorded": 0,
+  "egg": {
+   "approxCount": 7,
+   "breakfastG": 350,
+   "limitG": 350,
+   "mealG": 0,
+   "pct": 100,
+   "usedG": 350
+  },
+  "fish": {
+   "met": false,
+   "minTimes": 2,
+   "shortTimes": 2,
+   "times": 0
+  },
+  "meat": {
+   "leftG": 500,
+   "limitG": 500,
+   "pct": 0,
+   "usedG": 0
+  },
+  "soy": {
+   "times": 0
+  }
+ }
+}

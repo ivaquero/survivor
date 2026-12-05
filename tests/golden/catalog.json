@@ -1,0 +1,4613 @@
+{
+ "channels": {
+  "hemaxian": {
+   "name": "盒马鲜生",
+   "note": "溢价买的是「一盒正好一两餐」，不用自己分装"
+  },
+  "taoxiaopang": {
+   "name": "淘小胖",
+   "note": "单价最低，但包装大，损耗要摊进去才是真便宜"
+  },
+  "xianfeng": {
+   "name": "鲜丰",
+   "note": "只对水果有价格优势，别在这里买肉和菜"
+  }
+ },
+ "currency": "CNY",
+ "ingredients": [
+  {
+   "category": "protein",
+   "id": "chicken-breast",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "鸡胸肉",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 2.5,
+    "kcalPer100g": 133,
+    "kcalPerMeal": [
+     166,
+     200
+    ],
+    "kcalPerPack": [
+     332,
+     399
+    ],
+    "proteinG": 23.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 34
+   },
+   "pack": {
+    "netG": [
+     250,
+     300
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    125,
+    150
+   ],
+   "prep": "分 2 袋，压平至 1.5 cm 冷冻",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 270,
+     "fridge": 2,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "pork-tenderloin",
+   "mealsPerPack": [
+    1.5,
+    2
+   ],
+   "name": "猪里脊 / 梅花肉",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 7.0,
+    "kcalPer100g": 155,
+    "kcalPerMeal": [
+     155,
+     194
+    ],
+    "kcalPerPack": [
+     310,
+     388
+    ],
+    "proteinG": 20.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 43
+   },
+   "pack": {
+    "netG": [
+     200,
+     250
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    125
+   ],
+   "prep": "切片分 2 份",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 270,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "ground-beef",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "牛肉末",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 19.0,
+    "kcalPer100g": 250,
+    "kcalPerMeal": [
+     250,
+     250
+    ],
+    "kcalPerPack": [
+     500,
+     500
+    ],
+    "proteinG": 18.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 54
+   },
+   "pack": {
+    "netG": [
+     200,
+     200
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    100
+   ],
+   "prep": "分 2 份，一份当餐用",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 120,
+     "fridge": 1,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "salmon",
+   "mealsPerPack": [
+    1,
+    1
+   ],
+   "name": "三文鱼排",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 13.5,
+    "kcalPer100g": 208,
+    "kcalPerMeal": [
+     312,
+     416
+    ],
+    "kcalPerPack": [
+     312,
+     416
+    ],
+    "proteinG": 20.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 60
+   },
+   "pack": {
+    "netG": [
+     150,
+     200
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "不拆，冷藏 1 天内用",
+   "source": "hemaxian",
+   "storage": {
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 60,
+     "fridge": 1,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "chicken-thigh",
+   "mealsPerPack": [
+    3,
+    4
+   ],
+   "name": "鸡腿（带骨）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 12.0,
+    "kcalPer100g": 181,
+    "kcalPerMeal": [
+     181,
+     272
+    ],
+    "kcalPerPack": [
+     724,
+     905
+    ],
+    "proteinG": 18.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 64
+   },
+   "pack": {
+    "netG": [
+     400,
+     500
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    150
+   ],
+   "prep": "整盒腌后冷冻，不拆",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": 2,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "pork-shoulder",
+   "mealsPerPack": [
+    3,
+    3
+   ],
+   "name": "猪前腿 / 五花",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 30.5,
+    "kcalPer100g": 330,
+    "kcalPerMeal": [
+     330,
+     439
+    ],
+    "kcalPerPack": [
+     990,
+     1320
+    ],
+    "proteinG": 14.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 58
+   },
+   "pack": {
+    "netG": [
+     300,
+     400
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    133
+   ],
+   "prep": "切块分 3 袋",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 270,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "eggs",
+   "mealsPerPack": [
+    4,
+    5
+   ],
+   "name": "鸡蛋",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 1.5,
+    "fatG": 9.5,
+    "kcalPer100g": 144,
+    "kcalPerMeal": [
+     144,
+     173
+    ],
+    "kcalPerPack": [
+     720,
+     864
+    ],
+    "proteinG": 13.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 131
+   },
+   "pack": {
+    "count": [
+     10,
+     10
+    ],
+    "netG": [
+     500,
+     600
+    ],
+    "unit": "盘"
+   },
+   "perMealG": [
+    100,
+    120
+   ],
+   "prep": "冷藏，不洗；10 枚约 550 g",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 30,
+     "room": 7
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "tofu",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "北豆腐",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 2.0,
+    "fatG": 6.0,
+    "kcalPer100g": 98,
+    "kcalPerMeal": [
+     122,
+     147
+    ],
+    "kcalPerPack": [
+     245,
+     294
+    ],
+    "proteinG": 8.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 7
+   },
+   "pack": {
+    "netG": [
+     250,
+     300
+    ],
+    "unit": "块"
+   },
+   "perMealG": [
+    125,
+    150
+   ],
+   "prep": "切半，一半泡水冷藏",
+   "source": "taoxiaopang",
+   "storage": {
+    "afterOpen": {
+     "fridge": 2
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "yogurt",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "无糖酸奶",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 4.6,
+    "fatG": 3.2,
+    "kcalPer100g": 63,
+    "kcalPerMeal": [
+     113,
+     126
+    ],
+    "kcalPerPack": [
+     239,
+     265
+    ],
+    "proteinG": 3.6,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 40
+   },
+   "pack": {
+    "netG": [
+     380,
+     420
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    180,
+    200
+   ],
+   "prep": "原味无糖；开封后 3 天内吃完，可直接当酱汁的基底",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "fridge": 3
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 21,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "leafy-greens",
+   "mealsPerPack": [
+    2,
+    3
+   ],
+   "name": "叶菜（青菜 / 菠菜 / 娃娃菜）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 2.5,
+    "fatG": 0.3,
+    "kcalPer100g": 20,
+    "kcalPerMeal": [
+     30,
+     40
+    ],
+    "kcalPerPack": [
+     70,
+     100
+    ],
+    "proteinG": 2.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 50
+   },
+   "pack": {
+    "netG": [
+     350,
+     500
+    ],
+    "unit": "把"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "洗好沥干，厨房纸包",
+   "source": "taoxiaopang",
+   "storage": {
+    "afterOpen": {
+     "fridge": 1
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "broccoli",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "西兰花",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 4.5,
+    "fatG": 0.4,
+    "kcalPer100g": 34,
+    "kcalPerMeal": [
+     51,
+     60
+    ],
+    "kcalPerPack": [
+     102,
+     119
+    ],
+    "proteinG": 2.8,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 19
+   },
+   "pack": {
+    "netG": [
+     300,
+     350
+    ],
+    "unit": "颗"
+   },
+   "perMealG": [
+    150,
+    175
+   ],
+   "prep": "掰小朵，一半冷藏一半冷冻",
+   "source": "hemaxian",
+   "storage": {
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": 60,
+     "fridge": 5,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "tomato",
+   "mealsPerPack": [
+    3,
+    3
+   ],
+   "name": "番茄",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 4.0,
+    "fatG": 0.2,
+    "kcalPer100g": 20,
+    "kcalPerMeal": [
+     26,
+     34
+    ],
+    "kcalPerPack": [
+     80,
+     100
+    ],
+    "proteinG": 0.9,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "pack": {
+    "netG": [
+     400,
+     500
+    ],
+    "unit": "斤"
+   },
+   "perMealG": [
+    130,
+    170
+   ],
+   "prep": "室温，不冷藏",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "room",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 10,
+     "room": 7
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "potato",
+   "mealsPerPack": [
+    4,
+    6
+   ],
+   "name": "土豆",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 17.5,
+    "fatG": 0.1,
+    "kcalPer100g": 77,
+    "kcalPerMeal": [
+     116,
+     154
+    ],
+    "kcalPerPack": [
+     385,
+     770
+    ],
+    "proteinG": 2.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 3
+   },
+   "pack": {
+    "netG": [
+     500,
+     1000
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "阴凉避光",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "cool-dry",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 30
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "onion",
+   "mealsPerPack": [
+    4,
+    6
+   ],
+   "name": "洋葱",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 9.0,
+    "fatG": 0.1,
+    "kcalPer100g": 40,
+    "kcalPerMeal": [
+     40,
+     60
+    ],
+    "kcalPerPack": [
+     200,
+     400
+    ],
+    "proteinG": 1.1,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 4
+   },
+   "pack": {
+    "netG": [
+     500,
+     1000
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    100,
+    150
+   ],
+   "prep": "不与土豆同放",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "cool-dry",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 30
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "carrot",
+   "mealsPerPack": [
+    4,
+    6
+   ],
+   "name": "胡萝卜",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 8.8,
+    "fatG": 0.2,
+    "kcalPer100g": 39,
+    "kcalPerMeal": [
+     39,
+     58
+    ],
+    "kcalPerPack": [
+     195,
+     390
+    ],
+    "proteinG": 0.9,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 71
+   },
+   "pack": {
+    "netG": [
+     500,
+     1000
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    100,
+    150
+   ],
+   "prep": "阴凉避光",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "cool-dry",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 60,
+     "room": 30
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "cucumber",
+   "mealsPerPack": [
+    2,
+    3
+   ],
+   "name": "黄瓜",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 3.0,
+    "fatG": 0.1,
+    "kcalPer100g": 16,
+    "kcalPerMeal": [
+     24,
+     32
+    ],
+    "kcalPerPack": [
+     48,
+     80
+    ],
+    "proteinG": 0.7,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "pack": {
+    "netG": [
+     300,
+     500
+    ],
+    "unit": "份"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "冷藏",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 5,
+     "room": 2
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "bell-pepper",
+   "mealsPerPack": [
+    2,
+    3
+   ],
+   "name": "彩椒",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 5.5,
+    "fatG": 0.2,
+    "kcalPer100g": 25,
+    "kcalPerMeal": [
+     25,
+     38
+    ],
+    "kcalPerPack": [
+     75,
+     125
+    ],
+    "proteinG": 1.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 3
+   },
+   "pack": {
+    "netG": [
+     300,
+     500
+    ],
+    "unit": "份"
+   },
+   "perMealG": [
+    100,
+    150
+   ],
+   "prep": "冷藏",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 7,
+     "room": 3
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "salad-kit",
+   "mealsPerPack": [
+    1,
+    1
+   ],
+   "name": "净菜沙拉",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 3.0,
+    "fatG": 0.2,
+    "kcalPer100g": 20,
+    "kcalPerMeal": [
+     30,
+     40
+    ],
+    "kcalPerPack": [
+     30,
+     40
+    ],
+    "proteinG": 1.8,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 15
+   },
+   "pack": {
+    "netG": [
+     150,
+     200
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "当天用完",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "fridge": 1
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 2,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "mushroom",
+   "mealsPerPack": [
+    1,
+    2
+   ],
+   "name": "菌菇（口蘑 / 香菇）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 3.3,
+    "fatG": 0.1,
+    "kcalPer100g": 22,
+    "kcalPerMeal": [
+     22,
+     33
+    ],
+    "kcalPerPack": [
+     33,
+     44
+    ],
+    "proteinG": 2.7,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "pack": {
+    "netG": [
+     150,
+     200
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    150
+   ],
+   "prep": "纸袋冷藏，不密封",
+   "source": "hemaxian",
+   "storage": {
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 5,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "staple",
+   "id": "rice",
+   "mealsPerPack": [
+    30,
+    60
+   ],
+   "name": "大米",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 77.6,
+    "fatG": 0.8,
+    "kcalPer100g": 346,
+    "kcalPerMeal": [
+     208,
+     260
+    ],
+    "kcalPerPack": [
+     8650,
+     17300
+    ],
+    "proteinG": 7.4,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 4
+   },
+   "pack": {
+    "netG": [
+     2500,
+     5000
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    60,
+    75
+   ],
+   "prep": "2.5 kg 约 30 餐",
+   "source": "taoxiaopang",
+   "storage": {
+    "afterOpen": {
+     "room": 180
+    },
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 365
+    }
+   }
+  },
+  {
+   "category": "staple",
+   "id": "pasta",
+   "mealsPerPack": [
+    6,
+    6
+   ],
+   "name": "意面",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 75.0,
+    "fatG": 1.5,
+    "kcalPer100g": 371,
+    "kcalPerMeal": [
+     260,
+     297
+    ],
+    "kcalPerPack": [
+     1855,
+     1855
+    ],
+    "proteinG": 12.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 6
+   },
+   "pack": {
+    "netG": [
+     500,
+     500
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    70,
+    80
+   ],
+   "prep": "干重 70–80 g / 餐",
+   "source": "hemaxian",
+   "storage": {
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 365
+    }
+   }
+  },
+  {
+   "category": "staple",
+   "id": "oats",
+   "mealsPerPack": [
+    12,
+    12
+   ],
+   "name": "燕麦片",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 66.0,
+    "fatG": 6.7,
+    "kcalPer100g": 377,
+    "kcalPerMeal": [
+     151,
+     151
+    ],
+    "kcalPerPack": [
+     1885,
+     1885
+    ],
+    "proteinG": 13.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 4
+   },
+   "pack": {
+    "netG": [
+     500,
+     500
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    40,
+    40
+   ],
+   "prep": "早餐",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "room": 60
+    },
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 365
+    }
+   }
+  },
+  {
+   "category": "staple",
+   "id": "quinoa",
+   "mealsPerPack": [
+    12,
+    12
+   ],
+   "name": "藜麦",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 64.0,
+    "fatG": 6.0,
+    "kcalPer100g": 368,
+    "kcalPerMeal": [
+     147,
+     147
+    ],
+    "kcalPerPack": [
+     1840,
+     1840
+    ],
+    "proteinG": 14.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 7
+   },
+   "pack": {
+    "netG": [
+     500,
+     500
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    40,
+    40
+   ],
+   "prep": "煮前冲洗去皂苷",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "room": 180
+    },
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": null,
+     "room": 365
+    }
+   }
+  },
+  {
+   "category": "staple",
+   "id": "nuts",
+   "mealsPerPack": [
+    5,
+    5
+   ],
+   "name": "混合坚果",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 20.0,
+    "fatG": 51.0,
+    "kcalPer100g": 607,
+    "kcalPerMeal": [
+     152,
+     182
+    ],
+    "kcalPerPack": [
+     850,
+     971
+    ],
+    "proteinG": 20.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "pack": {
+    "netG": [
+     140,
+     160
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    25,
+    30
+   ],
+   "prep": "原味不加盐；按干货计价，是加餐不占餐盘主食格，每天一小把",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "room": 60
+    },
+    "method": "cool-dry",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": null,
+     "room": 90
+    }
+   }
+  },
+  {
+   "category": "fruit",
+   "id": "fruit",
+   "mealsPerPack": [
+    2,
+    3
+   ],
+   "name": "水果（苹果 / 橙 / 香蕉）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 16.0,
+    "fatG": 0.2,
+    "kcalPer100g": 65,
+    "kcalPerMeal": [
+     130,
+     130
+    ],
+    "kcalPerPack": [
+     260,
+     325
+    ],
+    "proteinG": 0.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 1
+   },
+   "pack": {
+    "netG": [
+     400,
+     500
+    ],
+    "unit": "斤"
+   },
+   "perMealG": [
+    200,
+    200
+   ],
+   "prep": "每日 200 g",
+   "source": "xianfeng",
+   "storage": {
+    "method": "room",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 14,
+     "room": 7
+    }
+   }
+  },
+  {
+   "category": "fruit",
+   "id": "cut-fruit",
+   "mealsPerPack": [
+    1,
+    1
+   ],
+   "name": "果切",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 14.5,
+    "fatG": 0.2,
+    "kcalPer100g": 60,
+    "kcalPerMeal": [
+     120,
+     120
+    ],
+    "kcalPerPack": [
+     120,
+     120
+    ],
+    "proteinG": 0.5,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 1
+   },
+   "pack": {
+    "netG": [
+     200,
+     200
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    200,
+    200
+   ],
+   "prep": "当天用完",
+   "source": "xianfeng",
+   "storage": {
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 1,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "fruit",
+   "id": "lemon",
+   "mealsPerPack": [
+    6,
+    6
+   ],
+   "name": "柠檬",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 7.5,
+    "fatG": 0.3,
+    "kcalPer100g": 37,
+    "kcalPerMeal": [
+     6,
+     6
+    ],
+    "kcalPerPack": [
+     37,
+     37
+    ],
+    "proteinG": 1.1,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 1
+   },
+   "pack": {
+    "count": [
+     1,
+     1
+    ],
+    "netG": [
+     100,
+     100
+    ],
+    "unit": "个"
+   },
+   "perMealG": [
+    17,
+    17
+   ],
+   "prep": "每次半个",
+   "source": "xianfeng",
+   "storage": {
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 30,
+     "room": 14
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "frozen-pizza",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "冷冻披萨（8 寸）",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 29.0,
+    "fatG": 10.0,
+    "kcalPer100g": 250,
+    "kcalPerMeal": [
+     350,
+     400
+    ],
+    "kcalPerPack": [
+     700,
+     800
+    ],
+    "proteinG": 10.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 600
+   },
+   "pack": {
+    "netG": [
+     280,
+     320
+    ],
+    "unit": "张"
+   },
+   "perMealG": [
+    140,
+    160
+   ],
+   "prep": "烤前切半，另一半冷冻",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": null,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "pizza-dough",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "现成饼底 / 面团",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 45.0,
+    "fatG": 4.0,
+    "kcalPer100g": 250,
+    "kcalPerMeal": [
+     312,
+     312
+    ],
+    "kcalPerPack": [
+     625,
+     625
+    ],
+    "proteinG": 8.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 400
+   },
+   "pack": {
+    "netG": [
+     250,
+     250
+    ],
+    "unit": "张"
+   },
+   "perMealG": [
+    125,
+    125
+   ],
+   "prep": "分两团，一团冷冻",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": 90,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "tortilla",
+   "mealsPerPack": [
+    4,
+    6
+   ],
+   "name": "墨西哥饼皮",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 50.0,
+    "fatG": 7.5,
+    "kcalPer100g": 310,
+    "kcalPerMeal": [
+     248,
+     248
+    ],
+    "kcalPerPack": [
+     930,
+     1550
+    ],
+    "proteinG": 8.5,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 600
+   },
+   "pack": {
+    "netG": [
+     300,
+     500
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    80,
+    80
+   ],
+   "prep": "每餐 2 张",
+   "source": "hemaxian",
+   "storage": {
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": 60,
+     "room": 30
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "frozen-dumpling",
+   "mealsPerPack": [
+    2,
+    3
+   ],
+   "name": "速冻饺子",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 28.0,
+    "fatG": 8.0,
+    "kcalPer100g": 220,
+    "kcalPerMeal": [
+     352,
+     374
+    ],
+    "kcalPerPack": [
+     880,
+     1100
+    ],
+    "proteinG": 8.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 500
+   },
+   "pack": {
+    "netG": [
+     400,
+     500
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    160,
+    170
+   ],
+   "prep": "按 8 只分袋，不整袋下锅",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "freeze",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": null,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "rotisserie-chicken",
+   "mealsPerPack": [
+    3,
+    3
+   ],
+   "name": "熟食烤鸡",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 0.5,
+    "fatG": 11.0,
+    "kcalPer100g": 190,
+    "kcalPerMeal": [
+     437,
+     570
+    ],
+    "kcalPerPack": [
+     1330,
+     1710
+    ],
+    "proteinG": 22.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 450
+   },
+   "pack": {
+    "netG": [
+     700,
+     900
+    ],
+    "unit": "只"
+   },
+   "perMealG": [
+    230,
+    300
+   ],
+   "prep": "拆骨分三盒：胸、腿、骨架",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "fridge": 1
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 2,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "shaomai",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "冷冻烧麦",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 30.0,
+    "fatG": 8.5,
+    "kcalPer100g": 230,
+    "kcalPerMeal": [
+     345,
+     460
+    ],
+    "kcalPerPack": [
+     690,
+     920
+    ],
+    "proteinG": 8.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 450
+   },
+   "pack": {
+    "netG": [
+     300,
+     400
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "每餐 6 只",
+   "source": "taoxiaopang",
+   "storage": {
+    "method": "freeze",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": null,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "frozen-pasta-meal",
+   "mealsPerPack": [
+    1,
+    1
+   ],
+   "name": "速冻意面 / 千层面",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 20.0,
+    "fatG": 6.0,
+    "kcalPer100g": 160,
+    "kcalPerMeal": [
+     480,
+     560
+    ],
+    "kcalPerPack": [
+     480,
+     560
+    ],
+    "proteinG": 6.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 400
+   },
+   "pack": {
+    "netG": [
+     300,
+     350
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    300,
+    350
+   ],
+   "prep": "整盒 1 餐",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": null,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "marinated-chicken",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "腌制鸡胸",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 4.0,
+    "fatG": 4.5,
+    "kcalPer100g": 140,
+    "kcalPerMeal": [
+     140,
+     175
+    ],
+    "kcalPerPack": [
+     280,
+     350
+    ],
+    "proteinG": 20.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 450
+   },
+   "pack": {
+    "netG": [
+     200,
+     250
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    100,
+    125
+   ],
+   "prep": "厨房纸擦掉表面酱料，不冲洗",
+   "source": "hemaxian",
+   "storage": {
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 90,
+     "fridge": 2,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "seasoned-fish",
+   "mealsPerPack": [
+    1,
+    1
+   ],
+   "name": "调味鱼排",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 3.0,
+    "fatG": 4.5,
+    "kcalPer100g": 130,
+    "kcalPerMeal": [
+     195,
+     260
+    ],
+    "kcalPerPack": [
+     195,
+     260
+    ],
+    "proteinG": 18.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 400
+   },
+   "pack": {
+    "netG": [
+     150,
+     200
+    ],
+    "unit": "盒"
+   },
+   "perMealG": [
+    150,
+    200
+   ],
+   "prep": "擦干表面直接煎",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 90,
+     "fridge": 1,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "stirfry-kit",
+   "mealsPerPack": [
+    1,
+    2
+   ],
+   "name": "半成品小炒包",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 13.0,
+    "fatG": 7.0,
+    "kcalPer100g": 150,
+    "kcalPerMeal": [
+     300,
+     450
+    ],
+    "kcalPerPack": [
+     450,
+     600
+    ],
+    "proteinG": 8.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 350
+   },
+   "pack": {
+    "netG": [
+     300,
+     400
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    200,
+    300
+   ],
+   "prep": "只用肉与配菜，酱包丢弃",
+   "source": "taoxiaopang",
+   "storage": {
+    "afterOpen": {
+     "fridge": 2
+    },
+    "method": "fridge",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": null,
+     "fridge": 3,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "butter",
+   "mealsPerPack": [
+    20,
+    20
+   ],
+   "name": "黄油",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.6,
+    "fatG": 81.0,
+    "kcalPer100g": 717,
+    "kcalPerMeal": [
+     72,
+     72
+    ],
+    "kcalPerPack": [
+     1434,
+     1434
+    ],
+    "proteinG": 0.9,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 11
+   },
+   "pack": {
+    "netG": [
+     200,
+     200
+    ],
+    "unit": "块"
+   },
+   "perMealG": [
+    10,
+    10
+   ],
+   "prep": "切小块分装，避免反复取用",
+   "source": "hemaxian",
+   "storage": {
+    "afterOpen": {
+     "fridge": 30
+    },
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": 270,
+     "fridge": 60,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "protein",
+   "id": "frozen-shrimp",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "冷冻虾仁",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 1.0,
+    "fatG": 1.0,
+    "kcalPer100g": 85,
+    "kcalPerMeal": [
+     85,
+     106
+    ],
+    "kcalPerPack": [
+     170,
+     212
+    ],
+    "proteinG": 18.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 165
+   },
+   "pack": {
+    "netG": [
+     200,
+     250
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    100,
+    125
+   ],
+   "prep": "冷水解冻后彻底擦干",
+   "source": "hemaxian",
+   "storage": {
+    "method": "freeze",
+    "risk": "high",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": 1,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "vegetable",
+   "id": "brussels-sprouts",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "抱子甘蓝",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 6.0,
+    "fatG": 0.3,
+    "kcalPer100g": 43,
+    "kcalPerMeal": [
+     54,
+     64
+    ],
+    "kcalPerPack": [
+     108,
+     129
+    ],
+    "proteinG": 3.4,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 25
+   },
+   "pack": {
+    "netG": [
+     250,
+     300
+    ],
+    "unit": "份"
+   },
+   "perMealG": [
+    125,
+    150
+   ],
+   "prep": "对半切，切面朝下烤",
+   "source": "hemaxian",
+   "storage": {
+    "method": "fridge",
+    "risk": "medium",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": 7,
+     "room": null
+    }
+   }
+  },
+  {
+   "category": "semi",
+   "id": "pita",
+   "mealsPerPack": [
+    2,
+    2
+   ],
+   "name": "皮塔饼",
+   "nutrition": {
+    "basis": "label",
+    "carbG": 53.0,
+    "fatG": 3.0,
+    "kcalPer100g": 275,
+    "kcalPerMeal": [
+     275,
+     330
+    ],
+    "kcalPerPack": [
+     550,
+     660
+    ],
+    "proteinG": 9.0,
+    "sodiumBasis": "label",
+    "sodiumMgPer100g": 450
+   },
+   "pack": {
+    "count": [
+     4,
+     4
+    ],
+    "netG": [
+     200,
+     240
+    ],
+    "unit": "袋"
+   },
+   "perMealG": [
+    100,
+    120
+   ],
+   "prep": "每餐 2 个，对半切开；每袋 4 个",
+   "source": "hemaxian",
+   "storage": {
+    "method": "room",
+    "risk": "low",
+    "shelfLife": {
+     "freezer": 180,
+     "fridge": 14,
+     "room": 5
+    }
+   }
+  }
+ ],
+ "locations": {
+  "origin": {
+   "name": "产地城市",
+   "note": "叶菜与水果便宜，蛋白与半成品降幅很小"
+  },
+  "tier1": {
+   "name": "一线城市",
+   "note": "基准"
+  },
+  "tier2": {
+   "name": "新一线 / 二线",
+   "note": "物流半径短一点，叶菜便宜得最明显"
+  }
+ },
+ "pantry": [
+  {
+   "category": "base",
+   "edible": true,
+   "id": "salt",
+   "name": "盐（海盐 / 岩盐）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 0.0,
+    "kcalPer100g": 0,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 0
+   },
+   "use": "唯一不可替代的底味，出锅前放"
+  },
+  {
+   "category": "base",
+   "edible": true,
+   "id": "black-pepper",
+   "name": "黑胡椒（整粒 + 磨瓶）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 64.0,
+    "fatG": 3.3,
+    "kcalPer100g": 251,
+    "proteinG": 10.4,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 20
+   },
+   "use": "现磨，磨好 5 分钟后香气衰减"
+  },
+  {
+   "category": "base",
+   "edible": true,
+   "id": "olive-oil",
+   "name": "橄榄油",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 100.0,
+    "kcalPer100g": 884,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 0
+   },
+   "use": "日常用普通款，出锅淋用 extra virgin"
+  },
+  {
+   "category": "acid",
+   "edible": true,
+   "id": "vinegar",
+   "name": "米醋或苹果醋",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 4.0,
+    "fatG": 0.0,
+    "kcalPer100g": 20,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "use": "出锅前提味"
+  },
+  {
+   "category": "herb",
+   "edible": true,
+   "id": "dried-oregano",
+   "name": "干牛至",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 26.0,
+    "fatG": 4.3,
+    "kcalPer100g": 265,
+    "proteinG": 9.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 25
+   },
+   "use": "烤、番茄类、披萨底"
+  },
+  {
+   "category": "herb",
+   "edible": true,
+   "id": "dried-thyme",
+   "name": "干百里香",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 24.0,
+    "fatG": 7.4,
+    "kcalPer100g": 276,
+    "proteinG": 9.1,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 9
+   },
+   "use": "烤肉、炖菜"
+  },
+  {
+   "category": "herb",
+   "edible": true,
+   "id": "dried-basil",
+   "name": "干罗勒",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 24.0,
+    "fatG": 4.0,
+    "kcalPer100g": 233,
+    "proteinG": 9.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "use": "番茄类"
+  },
+  {
+   "category": "herb",
+   "edible": true,
+   "id": "bay-leaf",
+   "name": "月桂叶",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 48.0,
+    "fatG": 8.4,
+    "kcalPer100g": 313,
+    "proteinG": 7.6,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 23
+   },
+   "use": "炖菜"
+  },
+  {
+   "category": "spice",
+   "edible": true,
+   "id": "paprika",
+   "name": "红椒粉（paprika）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 54.0,
+    "fatG": 12.9,
+    "kcalPer100g": 282,
+    "proteinG": 14.1,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 68
+   },
+   "use": "替代豆瓣酱的上色与香气"
+  },
+  {
+   "category": "spice",
+   "edible": true,
+   "id": "cumin",
+   "name": "孜然",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 44.0,
+    "fatG": 22.3,
+    "kcalPer100g": 375,
+    "proteinG": 17.8,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 168
+   },
+   "use": "红肉、烤蔬菜"
+  },
+  {
+   "category": "spice",
+   "edible": true,
+   "id": "chili-flakes",
+   "name": "干辣椒碎",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 57.0,
+    "fatG": 17.3,
+    "kcalPer100g": 318,
+    "proteinG": 12.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 30
+   },
+   "use": "辣度来源"
+  },
+  {
+   "category": "dry",
+   "edible": true,
+   "id": "dried-mushroom",
+   "name": "干香菇",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 60.0,
+    "fatG": 3.0,
+    "kcalPer100g": 296,
+    "proteinG": 20.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 13
+   },
+   "use": "泡水做鲜味基底，替代生抽"
+  },
+  {
+   "category": "dry",
+   "edible": true,
+   "id": "garlic",
+   "name": "蒜",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 33.0,
+    "fatG": 0.5,
+    "kcalPer100g": 149,
+    "proteinG": 6.4,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 17
+   },
+   "use": "香气基础，常备"
+  },
+  {
+   "category": "dry",
+   "edible": true,
+   "id": "ginger",
+   "name": "姜",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 18.0,
+    "fatG": 0.8,
+    "kcalPer100g": 80,
+    "proteinG": 1.8,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 14
+   },
+   "use": "腥味处理"
+  },
+  {
+   "category": "concentrate",
+   "edible": true,
+   "id": "tomato-paste",
+   "name": "番茄膏（小罐）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 19.0,
+    "fatG": 0.5,
+    "kcalPer100g": 82,
+    "proteinG": 4.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 30
+   },
+   "use": "上色与浓度，用量极小"
+  },
+  {
+   "category": "concentrate",
+   "edible": true,
+   "id": "dijon",
+   "name": "第戎芥末（小罐）",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 5.0,
+    "fatG": 3.5,
+    "kcalPer100g": 66,
+    "proteinG": 4.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 1130
+   },
+   "use": "油醋汁的乳化剂"
+  },
+  {
+   "category": "misc",
+   "edible": true,
+   "id": "cornstarch",
+   "name": "玉米淀粉",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 95.0,
+    "fatG": 0.1,
+    "kcalPer100g": 381,
+    "proteinG": 0.3,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 9
+   },
+   "use": "勾芡、嫩肉"
+  },
+  {
+   "category": "misc",
+   "edible": true,
+   "id": "baking-soda",
+   "name": "小苏打",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 0.0,
+    "kcalPer100g": 0,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 27360
+   },
+   "use": "嫩肉、清洁"
+  },
+  {
+   "category": "misc",
+   "edible": true,
+   "id": "frozen-peas",
+   "name": "冷冻豌豆",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 14.0,
+    "fatG": 0.4,
+    "kcalPer100g": 81,
+    "proteinG": 5.4,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 5
+   },
+   "use": "应急蔬菜"
+  },
+  {
+   "category": "misc",
+   "edible": false,
+   "id": "parchment",
+   "name": "烘焙纸 / 锡纸",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 0.0,
+    "kcalPer100g": null,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 0
+   },
+   "use": "防粘、包烤"
+  },
+  {
+   "category": "misc",
+   "edible": false,
+   "id": "freezer-bag",
+   "name": "冷冻保鲜袋",
+   "nutrition": {
+    "basis": "table",
+    "carbG": 0.0,
+    "fatG": 0.0,
+    "kcalPer100g": null,
+    "proteinG": 0.0,
+    "sodiumBasis": "table",
+    "sodiumMgPer100g": 0
+   },
+   "use": "分装核心耗材"
+  }
+ ],
+ "priceBasis": {
+  "anchor": "一线城市、渠道中立（未含渠道与地区加价）",
+  "formula": "价 = price × 渠道 × 地区 × 季节 × 天气；到口成本 = 价 ÷ (1 − waste)",
+  "per": "pack"
+ },
+ "recipes": [
+  {
+   "group": "egg",
+   "id": "water-fried-egg",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    }
+   ],
+   "key": "冷锅 + 15 ml 水 + 盖盖",
+   "line": "raw",
+   "method": "蒸煎",
+   "minutes": 5,
+   "name": "水煎蛋",
+   "nutrition": {
+    "carbG": 1.5,
+    "fatG": 14.1,
+    "kcal": 188,
+    "oilMl": 5.0,
+    "proteinG": 13.0,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 211,
+    "sodiumNaturalMg": 131
+   },
+   "params": "中小火 4 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "egg",
+   "id": "soft-boiled-egg",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    }
+   ],
+   "key": "沸水 6 分 30 秒 + 冰水 2 分钟",
+   "line": "raw",
+   "method": "煮",
+   "minutes": 8,
+   "name": "溏心蛋",
+   "nutrition": {
+    "carbG": 1.5,
+    "fatG": 9.5,
+    "kcal": 144,
+    "oilMl": 0.0,
+    "proteinG": 13.0,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 211,
+    "sodiumNaturalMg": 131
+   },
+   "params": "计时从重新沸腾算",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "egg",
+   "id": "hard-boiled-egg",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    }
+   ],
+   "key": "蛋黄边缘不发绿即为合格",
+   "line": "raw",
+   "method": "煮",
+   "minutes": 11,
+   "name": "全熟水煮蛋",
+   "nutrition": {
+    "carbG": 1.5,
+    "fatG": 9.5,
+    "kcal": 144,
+    "oilMl": 0.0,
+    "proteinG": 13.0,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 211,
+    "sodiumNaturalMg": 131
+   },
+   "params": "9 分钟 + 冰水 2 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "egg",
+   "id": "tomato-egg",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    },
+    {
+     "g": 220,
+     "id": "tomato",
+     "qty": "2 个"
+    }
+   ],
+   "key": "番茄先炒出沙，不加糖不加酱油",
+   "line": "raw",
+   "method": "炒",
+   "minutes": 12,
+   "name": "番茄炒蛋",
+   "nutrition": {
+    "carbG": 10.3,
+    "fatG": 14.5,
+    "kcal": 232,
+    "oilMl": 5.0,
+    "proteinG": 15.0,
+    "servingG": 320,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "table",
+    "sodiumMg": 342,
+    "sodiumNaturalMg": 142
+   },
+   "params": "盐 0.5 g",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "egg",
+   "id": "scrambled-egg",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "eggs",
+     "qty": "3 枚"
+    },
+    {
+     "g": 5,
+     "id": "butter",
+     "qty": "5 g"
+    }
+   ],
+   "key": "全程小火，离火收尾",
+   "line": "raw",
+   "method": "低温炒",
+   "minutes": 6,
+   "name": "西式炒蛋",
+   "nutrition": {
+    "carbG": 2.3,
+    "fatG": 22.9,
+    "kcal": 296,
+    "oilMl": 5.0,
+    "proteinG": 19.5,
+    "servingG": 155,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 277,
+    "sodiumNaturalMg": 197
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "soy",
+   "id": "pan-tofu",
+   "ingredients": [
+    {
+     "g": 275,
+     "id": "tofu",
+     "qty": "1 块"
+    }
+   ],
+   "key": "压水 10 分钟再下锅，两面煎到金黄",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 12,
+   "name": "香煎豆腐",
+   "nutrition": {
+    "carbG": 5.5,
+    "fatG": 21.1,
+    "kcal": 314,
+    "oilMl": 5.0,
+    "proteinG": 23.4,
+    "servingG": 275,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "table",
+    "sodiumMg": 179,
+    "sodiumNaturalMg": 19
+   },
+   "params": "少油，一整块分两餐也行",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "soy",
+   "id": "braised-tofu",
+   "ingredients": [
+    {
+     "g": 275,
+     "id": "tofu",
+     "qty": "1 块"
+    },
+    {
+     "g": 110,
+     "id": "tomato",
+     "qty": "1 个"
+    }
+   ],
+   "key": "番茄先炒出汁再下豆腐，小火炖 8 分钟",
+   "line": "raw",
+   "method": "炖",
+   "minutes": 18,
+   "name": "家常炖豆腐",
+   "nutrition": {
+    "carbG": 9.9,
+    "fatG": 21.3,
+    "kcal": 336,
+    "oilMl": 5.0,
+    "proteinG": 24.4,
+    "servingG": 385,
+    "servings": 1,
+    "sodiumAddedMg": 240,
+    "sodiumBasis": "table",
+    "sodiumMg": 265,
+    "sodiumNaturalMg": 25
+   },
+   "params": "盐后放，豆腐入味即可",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "soy",
+   "id": "cold-tofu",
+   "ingredients": [
+    {
+     "g": 275,
+     "id": "tofu",
+     "qty": "1 块"
+    },
+    {
+     "g": 200,
+     "id": "cucumber",
+     "qty": "1 根"
+    }
+   ],
+   "key": "豆腐压水切块，黄瓜拍碎，拌匀即食",
+   "line": "raw",
+   "method": "生拌",
+   "minutes": 6,
+   "name": "凉拌豆腐",
+   "nutrition": {
+    "carbG": 11.5,
+    "fatG": 16.7,
+    "kcal": 302,
+    "oilMl": 0.0,
+    "proteinG": 24.8,
+    "servingG": 475,
+    "servings": 1,
+    "sodiumAddedMg": 280,
+    "sodiumBasis": "table",
+    "sodiumMg": 309,
+    "sodiumNaturalMg": 29
+   },
+   "params": "最低钠最低油的一格蛋白，替代水煮蛋的免开火选项",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "lemon"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "pan-chicken-breast",
+   "ingredients": [
+    {
+     "g": 137,
+     "id": "chicken-breast",
+     "qty": "1 餐份"
+    }
+   ],
+   "key": "拍至 1.5 cm，静置 5 分钟",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 15,
+   "name": "煎鸡胸",
+   "nutrition": {
+    "carbG": 0.0,
+    "fatG": 8.0,
+    "kcal": 226,
+    "oilMl": 5.0,
+    "proteinG": 31.5,
+    "servingG": 137,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 127,
+    "sodiumNaturalMg": 47
+   },
+   "params": "中火 4 分钟 + 翻面 3 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "lemon-herb-thigh",
+   "ingredients": [
+    {
+     "g": 112,
+     "id": "chicken-thigh",
+     "qty": "1–2 只"
+    },
+    {
+     "g": 50,
+     "id": "lemon",
+     "qty": "半个"
+    }
+   ],
+   "key": "200 ℃，皮朝上不翻面",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 30,
+   "name": "柠檬香草鸡腿",
+   "nutrition": {
+    "carbG": 3.8,
+    "fatG": 18.2,
+    "kcal": 265,
+    "oilMl": 5.0,
+    "proteinG": 21.3,
+    "servingG": 162,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 152,
+    "sodiumNaturalMg": 72
+   },
+   "params": "带骨 25 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "dried-thyme",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "shredded-chicken-salad",
+   "ingredients": [
+    {
+     "g": 137,
+     "id": "chicken-breast",
+     "qty": "1 餐份"
+    },
+    {
+     "g": 175,
+     "id": "salad-kit",
+     "qty": "1 袋"
+    }
+   ],
+   "key": "关火焖 12 分钟更嫩",
+   "line": "raw",
+   "method": "煮 + 拌",
+   "minutes": 20,
+   "name": "手撕鸡沙拉",
+   "nutrition": {
+    "carbG": 5.2,
+    "fatG": 8.4,
+    "kcal": 261,
+    "oilMl": 5.0,
+    "proteinG": 34.7,
+    "servingG": 312,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "table",
+    "sodiumMg": 273,
+    "sodiumNaturalMg": 73
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "lemon",
+    "olive-oil",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "black-pepper-thigh",
+   "ingredients": [
+    {
+     "g": 130,
+     "id": "chicken-thigh",
+     "qty": "1 块去骨"
+    }
+   ],
+   "key": "皮朝下先煎，压平",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 15,
+   "name": "黑椒鸡腿排",
+   "nutrition": {
+    "carbG": 0.0,
+    "fatG": 20.2,
+    "kcal": 280,
+    "oilMl": 5.0,
+    "proteinG": 24.1,
+    "servingG": 130,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 163,
+    "sodiumNaturalMg": 83
+   },
+   "params": "中火 5 + 4 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "curry-chicken",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "chicken-thigh",
+     "qty": "2 只"
+    },
+    {
+     "g": 150,
+     "id": "onion",
+     "qty": "1 个"
+    },
+    {
+     "g": 80,
+     "id": "carrot",
+     "qty": "1 根"
+    }
+   ],
+   "key": "咖喱粉代替咖喱块（块含钠糖）",
+   "line": "raw",
+   "method": "炖",
+   "minutes": 30,
+   "name": "咖喱鸡（低盐）",
+   "nutrition": {
+    "carbG": 20.5,
+    "fatG": 22.9,
+    "kcal": 407,
+    "oilMl": 5.0,
+    "proteinG": 30.1,
+    "servingG": 380,
+    "servings": 1,
+    "sodiumAddedMg": 240,
+    "sodiumBasis": "table",
+    "sodiumMg": 399,
+    "sodiumNaturalMg": 159
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "paprika",
+    "cumin",
+    "salt"
+   ]
+  },
+  {
+   "group": "poultry",
+   "id": "poached-chicken",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "chicken-thigh",
+     "qty": "2 只"
+    },
+    {
+     "g": 15,
+     "id": "ginger",
+     "qty": "1 块"
+    }
+   ],
+   "key": "需姜葱，蘸料用盐 + 油",
+   "line": "raw",
+   "method": "浸煮",
+   "minutes": 25,
+   "name": "白切鸡（简化）",
+   "nutrition": {
+    "carbG": 2.7,
+    "fatG": 18.1,
+    "kcal": 284,
+    "oilMl": 0.0,
+    "proteinG": 28.0,
+    "servingG": 165,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 178,
+    "sodiumNaturalMg": 98
+   },
+   "params": "水微沸 20 分钟",
+   "portability": 2,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "red-meat",
+   "id": "pan-pork-chop",
+   "ingredients": [
+    {
+     "g": 112,
+     "id": "pork-tenderloin",
+     "qty": "1 餐份"
+    }
+   ],
+   "key": "干式盐渍 30 分钟",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 15,
+   "name": "煎猪排",
+   "nutrition": {
+    "carbG": 0.0,
+    "fatG": 12.4,
+    "kcal": 218,
+    "oilMl": 5.0,
+    "proteinG": 23.0,
+    "servingG": 112,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 128,
+    "sodiumNaturalMg": 48
+   },
+   "params": "中火 3 + 2 分钟，静置 3 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "red-meat",
+   "id": "beef-tomato-sauce",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "ground-beef",
+     "qty": "1 餐份"
+    },
+    {
+     "g": 220,
+     "id": "tomato",
+     "qty": "2 个"
+    },
+    {
+     "g": 75,
+     "id": "onion",
+     "qty": "半个"
+    }
+   ],
+   "key": "肉末炒到出油再下番茄",
+   "line": "raw",
+   "method": "炖",
+   "minutes": 25,
+   "name": "牛肉末番茄酱",
+   "nutrition": {
+    "carbG": 15.6,
+    "fatG": 24.1,
+    "kcal": 368,
+    "oilMl": 5.0,
+    "proteinG": 21.3,
+    "servingG": 395,
+    "servings": 1,
+    "sodiumAddedMg": 240,
+    "sodiumBasis": "table",
+    "sodiumMg": 308,
+    "sodiumNaturalMg": 68
+   },
+   "params": "煮 10 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "dried-oregano",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "red-meat",
+   "id": "rosemary-pork",
+   "ingredients": [
+    {
+     "g": 200,
+     "id": "pork-tenderloin",
+     "qty": "1 块"
+    }
+   ],
+   "key": "200 ℃，中心 63 ℃",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 25,
+   "name": "迷迭香烤猪排",
+   "nutrition": {
+    "carbG": 0.0,
+    "fatG": 18.6,
+    "kcal": 354,
+    "oilMl": 5.0,
+    "proteinG": 41.0,
+    "servingG": 200,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 206,
+    "sodiumNaturalMg": 86
+   },
+   "params": "20–25 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "dried-thyme",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "red-meat",
+   "id": "onion-beef",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "ground-beef",
+     "qty": "1 餐份"
+    },
+    {
+     "g": 150,
+     "id": "onion",
+     "qty": "1 个"
+    }
+   ],
+   "key": "牛肉先滑油再回锅",
+   "line": "raw",
+   "method": "快炒",
+   "minutes": 12,
+   "name": "洋葱炒牛肉",
+   "nutrition": {
+    "carbG": 13.5,
+    "fatG": 23.8,
+    "kcal": 354,
+    "oilMl": 5.0,
+    "proteinG": 20.1,
+    "servingG": 250,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "table",
+    "sodiumMg": 220,
+    "sodiumNaturalMg": 60
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "red-meat",
+   "id": "steamed-egg-pork",
+   "ingredients": [
+    {
+     "g": 50,
+     "id": "ground-beef",
+     "qty": "50 g"
+    },
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    }
+   ],
+   "key": "水蛋比 2:1，过筛去泡",
+   "line": "raw",
+   "method": "蒸",
+   "minutes": 18,
+   "name": "肉末蒸蛋",
+   "nutrition": {
+    "carbG": 1.5,
+    "fatG": 19.0,
+    "kcal": 269,
+    "oilMl": 0.0,
+    "proteinG": 22.2,
+    "servingG": 150,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 238,
+    "sodiumNaturalMg": 158
+   },
+   "params": "水开 12 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "fish",
+   "id": "pan-salmon",
+   "ingredients": [
+    {
+     "g": 175,
+     "id": "salmon",
+     "qty": "1 块"
+    }
+   ],
+   "key": "皮朝下 4 分钟不动",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 10,
+   "name": "香煎三文鱼",
+   "nutrition": {
+    "carbG": 0.0,
+    "fatG": 28.2,
+    "kcal": 408,
+    "oilMl": 5.0,
+    "proteinG": 35.0,
+    "servingG": 175,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 225,
+    "sodiumNaturalMg": 105
+   },
+   "params": "翻面 1 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "lemon"
+   ]
+  },
+  {
+   "group": "fish",
+   "id": "foil-fish",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "seasoned-fish",
+     "qty": "1 块"
+    },
+    {
+     "g": 50,
+     "id": "lemon",
+     "qty": "半个"
+    }
+   ],
+   "key": "包锡纸 + 柠檬 + 香草",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 20,
+   "name": "锡纸烤鱼",
+   "nutrition": {
+    "carbG": 8.2,
+    "fatG": 11.5,
+    "kcal": 258,
+    "oilMl": 5.0,
+    "proteinG": 27.6,
+    "servingG": 200,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "label",
+    "sodiumMg": 720,
+    "sodiumNaturalMg": 600
+   },
+   "params": "200 ℃ 15 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "dried-thyme",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "fish",
+   "id": "steamed-fish",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "seasoned-fish",
+     "qty": "1 块"
+    }
+   ],
+   "key": "水开上锅",
+   "line": "raw",
+   "method": "蒸",
+   "minutes": 12,
+   "name": "清蒸鱼排",
+   "nutrition": {
+    "carbG": 4.5,
+    "fatG": 6.8,
+    "kcal": 195,
+    "oilMl": 0.0,
+    "proteinG": 27.0,
+    "servingG": 150,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "label",
+    "sodiumMg": 680,
+    "sodiumNaturalMg": 600
+   },
+   "params": "8 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "ginger",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "fish",
+   "id": "garlic-shrimp",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "frozen-shrimp",
+     "qty": "1 份"
+    }
+   ],
+   "key": "解冻后彻底擦干",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 8,
+   "name": "蒜香虾",
+   "nutrition": {
+    "carbG": 1.0,
+    "fatG": 5.6,
+    "kcal": 129,
+    "oilMl": 5.0,
+    "proteinG": 18.0,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 245,
+    "sodiumNaturalMg": 165
+   },
+   "params": "中火 2 分钟/面",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "garlic",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "blanched-broccoli",
+   "ingredients": [
+    {
+     "g": 160,
+     "id": "broccoli",
+     "qty": "半颗"
+    }
+   ],
+   "key": "90 秒 + 冰水",
+   "line": "raw",
+   "method": "焯",
+   "minutes": 6,
+   "name": "焯西兰花",
+   "nutrition": {
+    "carbG": 7.2,
+    "fatG": 3.4,
+    "kcal": 81,
+    "oilMl": 3.0,
+    "proteinG": 4.5,
+    "servingG": 160,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 110,
+    "sodiumNaturalMg": 30
+   },
+   "params": "焯水盐 0.2 g，多数随水倒掉，仍按全量计",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "roast-veg-tray",
+   "ingredients": [
+    {
+     "g": 200,
+     "id": "potato",
+     "qty": "1 个"
+    },
+    {
+     "g": 80,
+     "id": "carrot",
+     "qty": "1 根"
+    },
+    {
+     "g": 75,
+     "id": "onion",
+     "qty": "半个"
+    }
+   ],
+   "key": "单层铺开，2 cm 块",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 35,
+   "name": "烤蔬菜盘",
+   "nutrition": {
+    "carbG": 48.8,
+    "fatG": 5.0,
+    "kcal": 259,
+    "oilMl": 5.0,
+    "proteinG": 5.5,
+    "servingG": 355,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "table",
+    "sodiumMg": 266,
+    "sodiumNaturalMg": 66
+   },
+   "params": "200 ℃ 25 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "dried-thyme"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "garlic-bok-choy",
+   "ingredients": [
+    {
+     "g": 210,
+     "id": "leafy-greens",
+     "qty": "半把"
+    },
+    {
+     "g": 10,
+     "id": "garlic",
+     "qty": "2 瓣"
+    }
+   ],
+   "key": "出锅淋热油 5 ml",
+   "line": "raw",
+   "method": "蒸",
+   "minutes": 12,
+   "name": "蒜蓉蒸娃娃菜",
+   "nutrition": {
+    "carbG": 8.6,
+    "fatG": 5.3,
+    "kcal": 101,
+    "oilMl": 5.0,
+    "proteinG": 4.8,
+    "servingG": 220,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 227,
+    "sodiumNaturalMg": 107
+   },
+   "params": "8 分钟",
+   "portability": 2,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "smashed-cucumber",
+   "ingredients": [
+    {
+     "g": 200,
+     "id": "cucumber",
+     "qty": "1 根"
+    }
+   ],
+   "key": "盐杀水 5 分钟后挤干",
+   "line": "raw",
+   "method": "生拌",
+   "minutes": 8,
+   "name": "拍黄瓜",
+   "nutrition": {
+    "carbG": 6.0,
+    "fatG": 0.2,
+    "kcal": 32,
+    "oilMl": 0.0,
+    "proteinG": 1.4,
+    "servingG": 200,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 130,
+    "sodiumNaturalMg": 10
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "vinegar",
+    "garlic"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "dry-fried-mushroom",
+   "ingredients": [
+    {
+     "g": 175,
+     "id": "mushroom",
+     "qty": "1 盒"
+    }
+   ],
+   "key": "不加油先煸出水，再补油",
+   "line": "raw",
+   "method": "干煸",
+   "minutes": 12,
+   "name": "干煸菌菇",
+   "nutrition": {
+    "carbG": 5.8,
+    "fatG": 4.8,
+    "kcal": 83,
+    "oilMl": 5.0,
+    "proteinG": 4.7,
+    "servingG": 175,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 129,
+    "sodiumNaturalMg": 9
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "garlic-spinach",
+   "ingredients": [
+    {
+     "g": 210,
+     "id": "leafy-greens",
+     "qty": "半把"
+    },
+    {
+     "g": 10,
+     "id": "garlic",
+     "qty": "2 瓣"
+    }
+   ],
+   "key": "焯后挤干水再拌",
+   "line": "raw",
+   "method": "焯 + 拌",
+   "minutes": 8,
+   "name": "蒜香菠菜",
+   "nutrition": {
+    "carbG": 8.6,
+    "fatG": 0.7,
+    "kcal": 57,
+    "oilMl": 0.0,
+    "proteinG": 4.8,
+    "servingG": 220,
+    "servings": 1,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "table",
+    "sodiumMg": 227,
+    "sodiumNaturalMg": 107
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "vinegar"
+   ]
+  },
+  {
+   "group": "vegetable",
+   "id": "roast-brussels",
+   "ingredients": [
+    {
+     "g": 100,
+     "id": "brussels-sprouts",
+     "qty": "1 份"
+    }
+   ],
+   "key": "对半切，切面朝下",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 25,
+   "name": "烤抱子甘蓝",
+   "nutrition": {
+    "carbG": 6.0,
+    "fatG": 4.9,
+    "kcal": 87,
+    "oilMl": 5.0,
+    "proteinG": 3.4,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 105,
+    "sodiumNaturalMg": 25
+   },
+   "params": "200 ℃ 20 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "staple",
+   "id": "one-pot-pasta",
+   "ingredients": [
+    {
+     "g": 80,
+     "id": "pasta",
+     "qty": "80 g"
+    },
+    {
+     "g": 220,
+     "id": "tomato",
+     "qty": "2 个"
+    }
+   ],
+   "key": "水刚没过面",
+   "line": "raw",
+   "method": "一锅煮",
+   "minutes": 15,
+   "name": "一锅番茄意面",
+   "nutrition": {
+    "carbG": 68.8,
+    "fatG": 1.6,
+    "kcal": 341,
+    "oilMl": 0.0,
+    "proteinG": 11.6,
+    "servingG": 300,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "table",
+    "sodiumMg": 216,
+    "sodiumNaturalMg": 16
+   },
+   "params": "前 5 分钟每 2 分钟搅一次",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "staple",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "garlic",
+    "dried-basil"
+   ]
+  },
+  {
+   "group": "staple",
+   "id": "sheet-pan-chicken",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "chicken-thigh",
+     "qty": "2 只"
+    },
+    {
+     "g": 200,
+     "id": "potato",
+     "qty": "1 个"
+    },
+    {
+     "g": 160,
+     "id": "broccoli",
+     "qty": "半颗"
+    }
+   ],
+   "key": "分三批下",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 45,
+   "name": "烤盘鸡腿蔬菜",
+   "nutrition": {
+    "carbG": 42.2,
+    "fatG": 23.4,
+    "kcal": 524,
+    "oilMl": 5.0,
+    "proteinG": 36.2,
+    "servingG": 510,
+    "servings": 1,
+    "sodiumAddedMg": 320,
+    "sodiumBasis": "table",
+    "sodiumMg": 452,
+    "sodiumNaturalMg": 132
+   },
+   "params": "200 ℃ 共 40 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "staple",
+   "seasoning": [
+    "salt",
+    "dried-thyme",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "staple",
+   "id": "mushroom-risotto",
+   "ingredients": [
+    {
+     "g": 70,
+     "id": "rice",
+     "qty": "70 g"
+    },
+    {
+     "g": 175,
+     "id": "mushroom",
+     "qty": "1 盒"
+    }
+   ],
+   "key": "汤分次加，持续搅拌",
+   "line": "raw",
+   "method": "烩",
+   "minutes": 25,
+   "name": "简化菌菇烩饭",
+   "nutrition": {
+    "carbG": 60.1,
+    "fatG": 5.3,
+    "kcal": 325,
+    "oilMl": 5.0,
+    "proteinG": 9.9,
+    "servingG": 245,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "table",
+    "sodiumMg": 172,
+    "sodiumNaturalMg": 12
+   },
+   "params": "18 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "staple",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "staple",
+   "id": "multigrain-rice",
+   "ingredients": [
+    {
+     "g": 75,
+     "id": "rice",
+     "qty": "75 g"
+    },
+    {
+     "g": 25,
+     "id": "quinoa",
+     "qty": "25 g"
+    }
+   ],
+   "key": "藜麦先冲洗去皂苷",
+   "line": "raw",
+   "method": "煮",
+   "minutes": 30,
+   "name": "杂粮饭",
+   "nutrition": {
+    "carbG": 74.2,
+    "fatG": 2.1,
+    "kcal": 352,
+    "oilMl": 0.0,
+    "proteinG": 9.1,
+    "servingG": 100,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "table",
+    "sodiumMg": 85,
+    "sodiumNaturalMg": 5
+   },
+   "params": "水米 1:1.2",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "staple",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "semi-A",
+   "id": "semi-pizza-salad",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "frozen-pizza",
+     "qty": "半张"
+    },
+    {
+     "g": 175,
+     "id": "salad-kit",
+     "qty": "1 袋"
+    }
+   ],
+   "key": "烤前切半，另一半冷冻",
+   "line": "semi",
+   "method": "烤",
+   "minutes": 15,
+   "name": "披萨 + 沙拉",
+   "nutrition": {
+    "carbG": 48.8,
+    "fatG": 19.9,
+    "kcal": 454,
+    "oilMl": 5.0,
+    "proteinG": 18.1,
+    "servingG": 325,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "label",
+    "sodiumMg": 1126,
+    "sodiumNaturalMg": 926
+   },
+   "params": "220–230 ℃ 不解冻 8–10 分钟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "vinegar"
+   ]
+  },
+  {
+   "group": "semi-A",
+   "id": "semi-dumpling-greens",
+   "ingredients": [
+    {
+     "g": 200,
+     "id": "frozen-dumpling",
+     "qty": "8 只"
+    },
+    {
+     "g": 210,
+     "id": "leafy-greens",
+     "qty": "半把"
+    }
+   ],
+   "key": "青菜焯水不加盐",
+   "line": "semi",
+   "method": "煮 + 焯",
+   "minutes": 15,
+   "name": "饺子 + 焯青菜",
+   "nutrition": {
+    "carbG": 61.2,
+    "fatG": 16.6,
+    "kcal": 482,
+    "oilMl": 0.0,
+    "proteinG": 20.2,
+    "servingG": 410,
+    "servings": 1,
+    "sodiumAddedMg": 0,
+    "sodiumBasis": "label",
+    "sodiumMg": 1105,
+    "sodiumNaturalMg": 1105
+   },
+   "params": "饺子浮起后再 1 分钟",
+   "portability": 2,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "vinegar",
+    "garlic"
+   ]
+  },
+  {
+   "group": "semi-A",
+   "id": "semi-rotisserie",
+   "ingredients": [
+    {
+     "g": 450,
+     "id": "rotisserie-chicken",
+     "qty": "1 只"
+    },
+    {
+     "g": 75,
+     "id": "rice",
+     "qty": "75 g"
+    }
+   ],
+   "key": "第 1 餐配饭+黄瓜；第 2 餐撕丝拌沙拉；第 3 餐骨架煮汤",
+   "line": "semi",
+   "method": "拆 + 配",
+   "minutes": 20,
+   "name": "烤鸡拆三吃",
+   "nutrition": {
+    "carbG": 20.2,
+    "fatG": 16.7,
+    "kcal": 372,
+    "oilMl": 0.0,
+    "proteinG": 34.9,
+    "servingG": 175,
+    "servings": 3,
+    "sodiumAddedMg": 120,
+    "sodiumBasis": "label",
+    "sodiumMg": 796,
+    "sodiumNaturalMg": 676
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "lemon"
+   ]
+  },
+  {
+   "group": "semi-A",
+   "id": "semi-shaomai-veg",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "shaomai",
+     "qty": "6 只"
+    },
+    {
+     "g": 160,
+     "id": "broccoli",
+     "qty": "半颗"
+    }
+   ],
+   "key": "西兰花同锅蒸",
+   "line": "semi",
+   "method": "蒸",
+   "minutes": 15,
+   "name": "烧麦 + 蒸蔬菜",
+   "nutrition": {
+    "carbG": 52.2,
+    "fatG": 13.4,
+    "kcal": 399,
+    "oilMl": 0.0,
+    "proteinG": 16.5,
+    "servingG": 310,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "label",
+    "sodiumMg": 905,
+    "sodiumNaturalMg": 705
+   },
+   "params": "10 分钟",
+   "portability": 2,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt"
+   ]
+  },
+  {
+   "group": "semi-A",
+   "id": "semi-frozen-pasta",
+   "ingredients": [
+    {
+     "g": 300,
+     "id": "frozen-pasta-meal",
+     "qty": "1 盒"
+    }
+   ],
+   "key": "自拌沙拉 + 柠檬水平衡",
+   "line": "semi",
+   "method": "微波或烤",
+   "minutes": 12,
+   "name": "速冻意面 / 千层面",
+   "nutrition": {
+    "carbG": 60.0,
+    "fatG": 20.8,
+    "kcal": 507,
+    "oilMl": 3.0,
+    "proteinG": 18.0,
+    "servingG": 300,
+    "servings": 1,
+    "sodiumAddedMg": 0,
+    "sodiumBasis": "label",
+    "sodiumMg": 1200,
+    "sodiumNaturalMg": 1200
+   },
+   "params": "按包装指示",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-pizza-diy",
+   "ingredients": [
+    {
+     "g": 125,
+     "id": "pizza-dough",
+     "qty": "半张"
+    },
+    {
+     "g": 90,
+     "id": "mushroom",
+     "qty": "半盒"
+    },
+    {
+     "g": 75,
+     "id": "bell-pepper",
+     "qty": "半个"
+    }
+   ],
+   "key": "底酱：番茄膏 15 g + 油 5 ml + 干牛至；芝士 60–80 g（常规 150 g，减半仍拉丝）；蔬菜先干锅煸水",
+   "line": "semi",
+   "method": "烤",
+   "minutes": 25,
+   "name": "现成饼底披萨",
+   "nutrition": {
+    "carbG": 63.3,
+    "fatG": 9.8,
+    "kcal": 395,
+    "oilMl": 5.0,
+    "proteinG": 13.2,
+    "servingG": 290,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "label",
+    "sodiumMg": 667,
+    "sodiumNaturalMg": 507
+   },
+   "params": "面团回温 60 分钟；薄底 200–220 ℃ 8–12 分钟，厚底 190 ℃ 15 分钟；边缘金黄、底部有焦痕即熟",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "dried-oregano"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-taco",
+   "ingredients": [
+    {
+     "g": 120,
+     "id": "tortilla",
+     "qty": "2 张"
+    },
+    {
+     "g": 137,
+     "id": "chicken-breast",
+     "qty": "1 餐份"
+    },
+    {
+     "g": 175,
+     "id": "salad-kit",
+     "qty": "1 袋"
+    }
+   ],
+   "key": "酸奶酱代替酸奶油",
+   "line": "semi",
+   "method": "煎 + 装配",
+   "minutes": 20,
+   "name": "墨西哥卷",
+   "nutrition": {
+    "carbG": 65.2,
+    "fatG": 17.4,
+    "kcal": 633,
+    "oilMl": 5.0,
+    "proteinG": 44.9,
+    "servingG": 432,
+    "servings": 1,
+    "sodiumAddedMg": 240,
+    "sodiumBasis": "label",
+    "sodiumMg": 1033,
+    "sodiumNaturalMg": 793
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "lemon",
+    "black-pepper"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-pita",
+   "ingredients": [
+    {
+     "g": 110,
+     "id": "pita",
+     "qty": "2 个"
+    },
+    {
+     "g": 75,
+     "id": "chicken-thigh",
+     "qty": "1 只"
+    },
+    {
+     "g": 110,
+     "id": "tomato",
+     "qty": "1 个"
+    }
+   ],
+   "key": "洋葱番茄切丝生拌",
+   "line": "semi",
+   "method": "煎 + 装配",
+   "minutes": 20,
+   "name": "皮塔饼夹烤肉",
+   "nutrition": {
+    "carbG": 62.7,
+    "fatG": 17.1,
+    "kcal": 504,
+    "oilMl": 5.0,
+    "proteinG": 24.8,
+    "servingG": 295,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "label",
+    "sodiumMg": 708,
+    "sodiumNaturalMg": 548
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "black-pepper",
+    "olive-oil"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-pasta-tomato",
+   "ingredients": [
+    {
+     "g": 80,
+     "id": "pasta",
+     "qty": "80 g"
+    },
+    {
+     "g": 220,
+     "id": "tomato",
+     "qty": "2 个"
+    },
+    {
+     "g": 10,
+     "id": "garlic",
+     "qty": "2 瓣"
+    }
+   ],
+   "key": "留一杯面水做乳化",
+   "line": "semi",
+   "method": "煮 + 炒",
+   "minutes": 20,
+   "name": "意面 + 自炒番茄底",
+   "nutrition": {
+    "carbG": 72.1,
+    "fatG": 6.3,
+    "kcal": 400,
+    "oilMl": 5.0,
+    "proteinG": 12.2,
+    "servingG": 310,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "table",
+    "sodiumMg": 218,
+    "sodiumNaturalMg": 18
+   },
+   "params": "al dente",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "dried-basil"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-salad-protein",
+   "ingredients": [
+    {
+     "g": 175,
+     "id": "salad-kit",
+     "qty": "1 袋"
+    },
+    {
+     "g": 100,
+     "id": "eggs",
+     "qty": "2 枚"
+    }
+   ],
+   "key": "自带酱包只用 1/3",
+   "line": "semi",
+   "method": "装配",
+   "minutes": 12,
+   "name": "净菜沙拉 + 自加蛋白",
+   "nutrition": {
+    "carbG": 6.8,
+    "fatG": 9.8,
+    "kcal": 179,
+    "oilMl": 0.0,
+    "proteinG": 16.1,
+    "servingG": 275,
+    "servings": 1,
+    "sodiumAddedMg": 160,
+    "sodiumBasis": "table",
+    "sodiumMg": 317,
+    "sodiumNaturalMg": 157
+   },
+   "params": "—",
+   "portability": 3,
+   "proteinAdequate": false,
+   "role": "side",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "vinegar"
+   ]
+  },
+  {
+   "group": "semi-B",
+   "id": "semi-focaccia",
+   "ingredients": [
+    {
+     "g": 125,
+     "id": "pizza-dough",
+     "qty": "半张"
+    }
+   ],
+   "key": "粗盐 0.5 g，手指压坑",
+   "line": "semi",
+   "method": "烤",
+   "minutes": 30,
+   "name": "佛卡夏",
+   "nutrition": {
+    "carbG": 56.2,
+    "fatG": 9.6,
+    "kcal": 357,
+    "oilMl": 5.0,
+    "proteinG": 10.0,
+    "servingG": 125,
+    "servings": 1,
+    "sodiumAddedMg": 80,
+    "sodiumBasis": "label",
+    "sodiumMg": 580,
+    "sodiumNaturalMg": 500
+   },
+   "params": "220 ℃ 15 分钟",
+   "portability": 2,
+   "proteinAdequate": false,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "olive-oil",
+    "dried-thyme"
+   ]
+  },
+  {
+   "group": "semi-C",
+   "id": "semi-stirfry",
+   "ingredients": [
+    {
+     "g": 350,
+     "id": "stirfry-kit",
+     "qty": "1 袋"
+    }
+   ],
+   "key": "只用肉和配菜，酱包丢弃",
+   "line": "semi",
+   "method": "炒",
+   "minutes": 12,
+   "name": "小炒肉（拆包）",
+   "nutrition": {
+    "carbG": 45.5,
+    "fatG": 29.1,
+    "kcal": 569,
+    "oilMl": 5.0,
+    "proteinG": 28.0,
+    "servingG": 350,
+    "servings": 1,
+    "sodiumAddedMg": 200,
+    "sodiumBasis": "label",
+    "sodiumMg": 1425,
+    "sodiumNaturalMg": 1225
+   },
+   "params": "盐 0.5 g 重调味，酱包丢弃",
+   "portability": 2,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "salt",
+    "garlic",
+    "chili-flakes"
+   ]
+  },
+  {
+   "group": "semi-C",
+   "id": "semi-marinated-chicken",
+   "ingredients": [
+    {
+     "g": 130,
+     "id": "marinated-chicken",
+     "qty": "1 餐份"
+    }
+   ],
+   "key": "厨房纸擦掉表面酱料，不冲洗",
+   "line": "semi",
+   "method": "煎",
+   "minutes": 15,
+   "name": "煎调味鸡胸",
+   "nutrition": {
+    "carbG": 5.2,
+    "fatG": 10.4,
+    "kcal": 226,
+    "oilMl": 5.0,
+    "proteinG": 26.0,
+    "servingG": 130,
+    "servings": 1,
+    "sodiumAddedMg": 0,
+    "sodiumBasis": "label",
+    "sodiumMg": 585,
+    "sodiumNaturalMg": 585
+   },
+   "params": "中火 4 + 3 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "black-pepper",
+    "lemon"
+   ]
+  },
+  {
+   "group": "semi-C",
+   "id": "semi-seasoned-fish",
+   "ingredients": [
+    {
+     "g": 150,
+     "id": "seasoned-fish",
+     "qty": "1 块"
+    }
+   ],
+   "key": "擦干表面直接煎",
+   "line": "semi",
+   "method": "煎",
+   "minutes": 12,
+   "name": "调味鱼排",
+   "nutrition": {
+    "carbG": 4.5,
+    "fatG": 11.4,
+    "kcal": 239,
+    "oilMl": 5.0,
+    "proteinG": 27.0,
+    "servingG": 150,
+    "servings": 1,
+    "sodiumAddedMg": 0,
+    "sodiumBasis": "label",
+    "sodiumMg": 600,
+    "sodiumNaturalMg": 600
+   },
+   "params": "皮朝下 4 分钟",
+   "portability": 3,
+   "proteinAdequate": true,
+   "role": "main",
+   "seasoning": [
+    "lemon",
+    "black-pepper"
+   ]
+  }
+ ],
+ "sauces": [
+  {
+   "name": "油醋汁",
+   "nutrition": {
+    "carbG": 0.6,
+    "fatG": 4.6,
+    "kcal": 46,
+    "oilMl": 5,
+    "proteinG": 0.1,
+    "sodiumMg": 80
+   },
+   "pair": "所有生菜、焯蔬菜",
+   "ratio": "橄榄油 5 ml + 醋 5 ml + 芥末 2 g + 盐 0.2 g"
+  },
+  {
+   "name": "柠檬胡椒",
+   "nutrition": {
+    "carbG": 0.8,
+    "fatG": 4.6,
+    "kcal": 47,
+    "oilMl": 5,
+    "proteinG": 0.1,
+    "sodiumMg": 0
+   },
+   "pair": "鱼、鸡胸",
+   "ratio": "柠檬汁 10 ml + 橄榄油 5 ml + 黑胡椒"
+  },
+  {
+   "name": "蒜香酸奶",
+   "nutrition": {
+    "carbG": 2.3,
+    "fatG": 1.6,
+    "kcal": 32,
+    "oilMl": 0,
+    "proteinG": 1.8,
+    "sodiumMg": 80
+   },
+   "pair": "烤肉、烤蔬菜",
+   "ratio": "无糖酸奶 50 g + 蒜泥 + 柠檬 + 盐 0.2 g"
+  },
+  {
+   "name": "番茄底",
+   "nutrition": {
+    "carbG": 1.2,
+    "fatG": 4.6,
+    "kcal": 49,
+    "oilMl": 5,
+    "proteinG": 0.3,
+    "sodiumMg": 6
+   },
+   "pair": "意面、炖菜",
+   "ratio": "番茄膏 5 g + 橄榄油 5 ml + 蒜 + 煮面水"
+  }
+ ],
+ "servingBasis": {
+  "addedSugar_g_perDay": 0,
+  "fruit_g": [
+   250,
+   250
+  ],
+  "kcalPerMealExample": 521,
+  "protein_g": [
+   100,
+   150
+  ],
+  "salt_g_perDay": 5,
+  "stapleDry_g": [
+   60,
+   80
+  ],
+  "vegetable_g": [
+   150,
+   250
+  ]
+ },
+ "sources": {
+  "hemaxian": {
+   "avoid": [
+    "大包装蔬果"
+   ],
+   "buy": [
+    "日日鲜小包装蛋白",
+    "净菜",
+    "单份主食",
+    "三文鱼"
+   ],
+   "name": "盒马鲜生",
+   "role": "小份精确，品质稳定"
+  },
+  "taoxiaopang": {
+   "avoid": [
+    "高价水产",
+    "单人份精肉"
+   ],
+   "buy": [
+    "叶菜",
+    "鸡蛋",
+    "根茎类",
+    "猪肉",
+    "番茄"
+   ],
+   "name": "淘小胖",
+   "role": "量大价低，社区日清"
+  },
+  "xianfeng": {
+   "avoid": [
+    "肉类",
+    "蔬菜"
+   ],
+   "buy": [
+    "每日水果",
+    "果切",
+    "柠檬"
+   ],
+   "name": "鲜丰",
+   "role": "水果与果切"
+  }
+ },
+ "standards": {
+  "kcalPerMeal": 521,
+  "maxRecipesPerWeek": 7,
+  "plate": {
+   "protein": "四分之一，生重 100–150 g",
+   "staple": "四分之一，生米 60–75 g 或干意面 70–80 g 或土豆 200 g",
+   "vegetable": "半盘，生重 150–250 g"
+  },
+  "proteinMinPerDishG": 20,
+  "proteinPerMealG": [
+   100,
+   150
+  ],
+  "saltDensityMaxPct": 0.22,
+  "saltGPerDay": 5,
+  "semiFromWeek": 7,
+  "sodiumMgPerDay": 2000,
+  "weakMainsMax": 12
+ },
+ "storageBasis": {
+  "note": "有效天数 = shelfLife × riskFactor；7 天是本计划的采购周期，也是分装义务的判定线",
+  "riskFactor": {
+   "high": 0.7,
+   "low": 1.0,
+   "medium": 0.85
+  },
+  "weeklyWindowDays": 7
+ },
+ "weather": [
+  {
+   "id": "heat",
+   "name": "高温"
+  },
+  {
+   "id": "rainstorm",
+   "name": "暴雨 / 台风"
+  },
+  {
+   "id": "coldwave",
+   "name": "寒潮"
+  }
+ ],
+ "weeklyBaseline": {
+  "items": [
+   {
+    "item": "leafy-greens",
+    "note": "叶菜 2 把，一周蔬菜打底",
+    "units": 2
+   },
+   {
+    "item": "tomato",
+    "note": "番茄 1 斤",
+    "units": 1
+   },
+   {
+    "item": "potato",
+    "note": "土豆 1 袋",
+    "units": 1
+   },
+   {
+    "item": "onion",
+    "note": "洋葱 1 袋",
+    "units": 1
+   },
+   {
+    "item": "carrot",
+    "note": "胡萝卜 1 袋",
+    "units": 1
+   },
+   {
+    "item": "eggs",
+    "note": "鸡蛋 1 盘：早餐与补蛋白",
+    "units": 1
+   },
+   {
+    "item": "chicken-breast",
+    "note": "鸡胸 2 盒",
+    "units": 2
+   },
+   {
+    "item": "ground-beef",
+    "note": "牛肉末 1 盒",
+    "units": 1
+   },
+   {
+    "item": "salmon",
+    "note": "三文鱼 1 盒",
+    "units": 1
+   },
+   {
+    "item": "broccoli",
+    "note": "西兰花 1 颗",
+    "units": 1
+   },
+   {
+    "item": "mushroom",
+    "note": "菌菇 1 盒",
+    "units": 1
+   },
+   {
+    "item": "salad-kit",
+    "note": "净菜 2 袋",
+    "units": 2
+   },
+   {
+    "item": "yogurt",
+    "note": "酸奶 4 盒：每天 180~200 g，补钙",
+    "units": 4
+   },
+   {
+    "item": "tofu",
+    "note": "豆腐 2 块：冷藏只有 3 天，分两次买",
+    "units": 2
+   },
+   {
+    "item": "nuts",
+    "note": "坚果 1 袋：每天一小把（20 g 上下）",
+    "units": 1
+   }
+  ],
+  "note": "每周固定周转，与这周抽到哪些菜无关；与菜谱用量取较大值合并，不相加",
+  "rotation": [
+   "意面 1 袋 / 两周：按橱柜库存轮换，不占每周基线",
+   "水果与柠檬按品种表买：scripts/fruit.py week，purchase 里已另补一行"
+  ]
+ }
+}

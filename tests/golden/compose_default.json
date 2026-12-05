@@ -1,0 +1,261 @@
+{
+ "day": {
+  "breakfast": {
+   "carbG": 40.4,
+   "fatG": 24.0,
+   "kcal": 470,
+   "proteinG": 22.9,
+   "rows": [
+    {
+     "grams": 40,
+     "id": "oats",
+     "kcal": 151,
+     "text": "燕麦片 40 g"
+    },
+    {
+     "grams": 200,
+     "id": "yogurt",
+     "kcal": 126,
+     "text": "无糖酸奶 200 g"
+    },
+    {
+     "grams": 50,
+     "id": "eggs",
+     "kcal": 72,
+     "text": "鸡蛋 1 枚"
+    },
+    {
+     "grams": 20,
+     "id": "nuts",
+     "kcal": 121,
+     "text": "混合坚果 20 g"
+    }
+   ],
+   "sodiumMg": 148
+  },
+  "breakfastKcal": 470,
+  "fruitKcal": 128,
+  "kcal": {
+   "barPct": 63,
+   "left": 731,
+   "limit": 2000,
+   "over": false,
+   "pct": 63,
+   "used": 1269
+  },
+  "mealCount": 1,
+  "mealsLeft": 1,
+  "oil": {
+   "barPct": 49,
+   "left": 14.2,
+   "limit": 28,
+   "over": false,
+   "pct": 49,
+   "used": 13.8
+  },
+  "protein": {
+   "energyPct": 18,
+   "limitEnergyPct": 20,
+   "used": 58.3
+  },
+  "reserveMg": 160,
+  "sodium": {
+   "barPct": 52,
+   "breakfast": 148,
+   "left": 950,
+   "limit": 2000,
+   "meal": {
+    "pct": 37,
+    "used": 742
+   },
+   "meals": [
+    742
+   ],
+   "nextMealCap": 840,
+   "over": false,
+   "pct": 52,
+   "reserve": 160,
+   "used": 1050
+  },
+  "usedMainIds": [
+   "eggs",
+   "frozen-shrimp"
+  ],
+  "veg": {
+   "range": [
+    520,
+    900
+   ],
+   "reference": 700,
+   "used": 310
+  }
+ },
+ "derived": {
+  "kcalDeviationPct": -4,
+  "sodiumDayPct": 52,
+  "sodiumNextMealCap": 840
+ },
+ "dishes": [
+  {
+   "id": "garlic-shrimp",
+   "kcal": 129,
+   "key": "解冻后彻底擦干",
+   "line": "raw",
+   "method": "煎",
+   "minutes": 8,
+   "name": "蒜香虾",
+   "params": "中火 2 分钟/面",
+   "portability": 3,
+   "proteinG": 18.0,
+   "qty": "1 份",
+   "role": "蛋白",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "245 mg",
+   "sodiumMg": 245,
+   "sodiumNaturalMg": 165
+  },
+  {
+   "id": "garlic-spinach",
+   "kcal": 57,
+   "key": "焯后挤干水再拌",
+   "line": "raw",
+   "method": "焯 + 拌",
+   "minutes": 8,
+   "name": "蒜香菠菜",
+   "params": "—",
+   "portability": 3,
+   "proteinG": 4.8,
+   "qty": "半把、2 瓣",
+   "role": "生菜",
+   "sodiumAddedMg": 120,
+   "sodiumBasis": "table",
+   "sodiumLabel": "227 mg",
+   "sodiumMg": 227,
+   "sodiumNaturalMg": 107
+  },
+  {
+   "id": "roast-brussels",
+   "kcal": 87,
+   "key": "对半切，切面朝下",
+   "line": "raw",
+   "method": "烤",
+   "minutes": 25,
+   "name": "烤抱子甘蓝",
+   "params": "200 ℃ 20 分钟",
+   "portability": 3,
+   "proteinG": 3.4,
+   "qty": "1 份",
+   "role": "熟菜",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "105 mg",
+   "sodiumMg": 105,
+   "sodiumNaturalMg": 25
+  },
+  {
+   "id": "multigrain-rice",
+   "kcal": 352,
+   "key": "藜麦先冲洗去皂苷",
+   "line": "raw",
+   "method": "煮",
+   "minutes": 30,
+   "name": "杂粮饭",
+   "params": "水米 1:1.2",
+   "portability": 3,
+   "proteinG": 9.1,
+   "qty": "75 g、25 g",
+   "role": "主食",
+   "sodiumAddedMg": 80,
+   "sodiumBasis": "table",
+   "sodiumLabel": "85 mg",
+   "sodiumMg": 85,
+   "sodiumNaturalMg": 5
+  }
+ ],
+ "energy": {
+  "carbPct": 54,
+  "fatPct": 24,
+  "proteinPct": 21
+ },
+ "judge": "判断：蛋白供能 21% 超 20%（35.4 g / 671 kcal）——把蛋白下限往下调 5 g，比加一份菜有效",
+ "limits": {
+  "proteinMin": 30.0,
+  "saltDensityPct": 0.15,
+  "sodiumMealCap": 840,
+  "sodiumMealCapFull": 840,
+  "vegRange": [
+   260,
+   450
+  ]
+ },
+ "note": "没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+ "ok": true,
+ "relax": "energy",
+ "sauce": {
+  "name": "油醋汁",
+  "nutrition": {
+   "carbG": 0.6,
+   "fatG": 4.6,
+   "kcal": 46,
+   "oilMl": 5,
+   "proteinG": 0.1,
+   "sodiumMg": 80
+  },
+  "pair": "所有生菜、焯蔬菜",
+  "ratio": "橄榄油 5 ml + 醋 5 ml + 芥末 2 g + 盐 0.2 g"
+ },
+ "semi": [],
+ "semiBlocked": null,
+ "targetKcal": 701,
+ "totals": {
+  "carbG": 90.4,
+  "fatG": 17.9,
+  "groupG": {
+   "fish": 100
+  },
+  "kcal": 671,
+  "mainIds": [
+   "frozen-shrimp"
+  ],
+  "maxDishAddedSodium": 120,
+  "maxDishSodium": 245,
+  "minutes": 30,
+  "oilG": 13.8,
+  "oilMl": 15.0,
+  "proteinG": 35.4,
+  "servingG": 520,
+  "sodiumAddedMg": 440,
+  "sodiumBasis": "table",
+  "sodiumMg": 742,
+  "sodiumNaturalMg": 302,
+  "starchG": 0,
+  "vegG": 310
+ },
+ "week": {
+  "daysRecorded": 0,
+  "egg": {
+   "approxCount": 7,
+   "breakfastG": 350,
+   "limitG": 350,
+   "mealG": 0,
+   "pct": 100,
+   "usedG": 350
+  },
+  "fish": {
+   "met": false,
+   "minTimes": 2,
+   "shortTimes": 2,
+   "times": 0
+  },
+  "meat": {
+   "leftG": 500,
+   "limitG": 500,
+   "pct": 0,
+   "usedG": 0
+  },
+  "soy": {
+   "times": 0
+  }
+ }
+}

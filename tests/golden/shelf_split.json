@@ -1,0 +1,34 @@
+{
+ "label": "每周固定周转",
+ "ok": true,
+ "rows": [
+  {
+   "effectiveDays": 1,
+   "freezerDays": 60,
+   "id": "salmon",
+   "meals": [
+    1,
+    1
+   ],
+   "name": "三文鱼排",
+   "note": "三文鱼 1 盒",
+   "shelfDays": 1,
+   "units": 1
+  },
+  {
+   "effectiveDays": 4,
+   "freezerDays": 60,
+   "id": "broccoli",
+   "meals": [
+    2,
+    2
+   ],
+   "name": "西兰花",
+   "note": "西兰花 1 颗",
+   "shelfDays": 5,
+   "units": 1
+  }
+ ],
+ "week": null,
+ "window": 7
+}

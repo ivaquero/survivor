@@ -1,0 +1,1022 @@
+{
+ "baseline": {
+  "items": 15,
+  "mid": 314.1,
+  "units": 22
+ },
+ "byChannel": {
+  "hemaxian": {
+   "name": "盒马鲜生",
+   "subtotal": [
+    181.20000000000002,
+    354.29999999999995
+   ],
+   "units": 13
+  },
+  "taoxiaopang": {
+   "name": "淘小胖",
+   "subtotal": [
+    32.0,
+    78.39999999999999
+   ],
+   "units": 9
+  }
+ },
+ "dishes": [],
+ "effective": [
+  229.0,
+  494.6
+ ],
+ "items": 15,
+ "label": "每周固定周转",
+ "location": "tier1",
+ "locationName": "一线城市",
+ "mid": 314.1,
+ "month": 1,
+ "ok": true,
+ "rows": [
+  {
+   "base": [
+    3.5,
+    7
+   ],
+   "baselineUnits": 2,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "leafy",
+   "classLabel": "叶菜与净菜",
+   "effective": [
+    4.6,
+    15.7
+   ],
+   "exposure": 1.48,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.3,
+     1.65
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "leafy-greens",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 9.0,
+   "midPrice": 6.8,
+   "month": 1,
+   "name": "叶菜（青菜 / 菠菜 / 娃娃菜）",
+   "note": "叶菜 2 把，一周蔬菜打底",
+   "pack": "把 350–500 g",
+   "per100g": 1.1,
+   "price": [
+    3.6,
+    11.0
+   ],
+   "subtotal": [
+    7.2,
+    22.0
+   ],
+   "subtotalEffective": [
+    9.2,
+    31.4
+   ],
+   "subtotalMid": 13.6,
+   "units": 2,
+   "waste": [
+    0.2,
+    0.3
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    4,
+    8
+   ],
+   "baselineUnits": 1,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "fruity-veg",
+   "classLabel": "果菜",
+   "effective": [
+    4.2,
+    13.0
+   ],
+   "exposure": 1.32,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.2,
+     1.45
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "tomato",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 7.9,
+   "midPrice": 7.0,
+   "month": 1,
+   "name": "番茄",
+   "note": "番茄 1 斤",
+   "pack": "斤 400–500 g",
+   "per100g": 0.9,
+   "price": [
+    3.8,
+    11.0
+   ],
+   "subtotal": [
+    3.8,
+    11.0
+   ],
+   "subtotalEffective": [
+    4.2,
+    13.0
+   ],
+   "subtotalMid": 7.0,
+   "units": 1,
+   "waste": [
+    0.08,
+    0.15
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    3.5,
+    6.5
+   ],
+   "baselineUnits": 1,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "root",
+   "classLabel": "根茎",
+   "effective": [
+    3.1,
+    7.5
+   ],
+   "exposure": 1.08,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.05,
+     1.1
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "potato",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 5.1,
+   "midPrice": 4.7,
+   "month": 1,
+   "name": "土豆",
+   "note": "土豆 1 袋",
+   "pack": "袋 500–1000 g",
+   "per100g": 0.4,
+   "price": [
+    2.9,
+    6.8
+   ],
+   "subtotal": [
+    2.9,
+    6.8
+   ],
+   "subtotalEffective": [
+    3.1,
+    7.5
+   ],
+   "subtotalMid": 4.7,
+   "units": 1,
+   "waste": [
+    0.05,
+    0.1
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    3.5,
+    6.5
+   ],
+   "baselineUnits": 1,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "root",
+   "classLabel": "根茎",
+   "effective": [
+    3.1,
+    7.5
+   ],
+   "exposure": 1.08,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.05,
+     1.1
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "onion",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 5.1,
+   "midPrice": 4.7,
+   "month": 1,
+   "name": "洋葱",
+   "note": "洋葱 1 袋",
+   "pack": "袋 500–1000 g",
+   "per100g": 0.4,
+   "price": [
+    2.9,
+    6.8
+   ],
+   "subtotal": [
+    2.9,
+    6.8
+   ],
+   "subtotalEffective": [
+    3.1,
+    7.5
+   ],
+   "subtotalMid": 4.7,
+   "units": 1,
+   "waste": [
+    0.05,
+    0.1
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    3.5,
+    6.5
+   ],
+   "baselineUnits": 1,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "root",
+   "classLabel": "根茎",
+   "effective": [
+    3.1,
+    7.5
+   ],
+   "exposure": 1.08,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.05,
+     1.1
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "carrot",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 5.1,
+   "midPrice": 4.7,
+   "month": 1,
+   "name": "胡萝卜",
+   "note": "胡萝卜 1 袋",
+   "pack": "袋 500–1000 g",
+   "per100g": 0.4,
+   "price": [
+    2.9,
+    6.8
+   ],
+   "subtotal": [
+    2.9,
+    6.8
+   ],
+   "subtotalEffective": [
+    3.1,
+    7.5
+   ],
+   "subtotalMid": 4.7,
+   "units": 1,
+   "waste": [
+    0.05,
+    0.1
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    9,
+    13
+   ],
+   "baselineUnits": 1,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    8.2,
+    15.6
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "eggs",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 11.5,
+   "midPrice": 11.1,
+   "month": 1,
+   "name": "鸡蛋",
+   "note": "鸡蛋 1 盘：早餐与补蛋白",
+   "pack": "盘 500–600 g",
+   "per100g": 1.5,
+   "price": [
+    7.9,
+    14.8
+   ],
+   "subtotal": [
+    7.9,
+    14.8
+   ],
+   "subtotalEffective": [
+    8.2,
+    15.6
+   ],
+   "subtotalMid": 11.1,
+   "units": 1,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    11,
+    17
+   ],
+   "baselineUnits": 2,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    14.3,
+    26.8
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "chicken-breast",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 20.1,
+   "midPrice": 19.3,
+   "month": 1,
+   "name": "鸡胸肉",
+   "note": "鸡胸 2 盒",
+   "pack": "盒 250–300 g",
+   "per100g": 5.2,
+   "price": [
+    13.9,
+    25.5
+   ],
+   "subtotal": [
+    27.8,
+    51.0
+   ],
+   "subtotalEffective": [
+    28.6,
+    53.6
+   ],
+   "subtotalMid": 38.6,
+   "units": 2,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    16,
+    24
+   ],
+   "baselineUnits": 1,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    20.9,
+    37.9
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "ground-beef",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 28.8,
+   "midPrice": 27.6,
+   "month": 1,
+   "name": "牛肉末",
+   "note": "牛肉末 1 盒",
+   "pack": "盒 200–200 g",
+   "per100g": 10.4,
+   "price": [
+    20.2,
+    36.0
+   ],
+   "subtotal": [
+    20.2,
+    36.0
+   ],
+   "subtotalEffective": [
+    20.9,
+    37.9
+   ],
+   "subtotalMid": 27.6,
+   "units": 1,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    28,
+    42
+   ],
+   "baselineUnits": 1,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    36.5,
+    66.3
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "salmon",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 50.3,
+   "midPrice": 48.3,
+   "month": 1,
+   "name": "三文鱼排",
+   "note": "三文鱼 1 盒",
+   "pack": "盒 150–200 g",
+   "per100g": 20.9,
+   "price": [
+    35.4,
+    63.0
+   ],
+   "subtotal": [
+    35.4,
+    63.0
+   ],
+   "subtotalEffective": [
+    36.5,
+    66.3
+   ],
+   "subtotalMid": 48.3,
+   "units": 1,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    4.5,
+    7.5
+   ],
+   "baselineUnits": 1,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "fruity-veg",
+   "classLabel": "果菜",
+   "effective": [
+    6.8,
+    16.0
+   ],
+   "exposure": 1.32,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.2,
+     1.45
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "broccoli",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 10.8,
+   "midPrice": 9.5,
+   "month": 1,
+   "name": "西兰花",
+   "note": "西兰花 1 颗",
+   "pack": "颗 300–350 g",
+   "per100g": 2.1,
+   "price": [
+    6.2,
+    13.6
+   ],
+   "subtotal": [
+    6.2,
+    13.6
+   ],
+   "subtotalEffective": [
+    6.8,
+    16.0
+   ],
+   "subtotalMid": 9.5,
+   "units": 1,
+   "waste": [
+    0.08,
+    0.15
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    5.5,
+    9.5
+   ],
+   "baselineUnits": 1,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "leafy",
+   "classLabel": "叶菜与净菜",
+   "effective": [
+    10.3,
+    28.0
+   ],
+   "exposure": 1.48,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.3,
+     1.65
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "mushroom",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 17.7,
+   "midPrice": 13.3,
+   "month": 1,
+   "name": "菌菇（口蘑 / 香菇）",
+   "note": "菌菇 1 盒",
+   "pack": "盒 150–200 g",
+   "per100g": 5.9,
+   "price": [
+    8.2,
+    19.6
+   ],
+   "subtotal": [
+    8.2,
+    19.6
+   ],
+   "subtotalEffective": [
+    10.3,
+    28.0
+   ],
+   "subtotalMid": 13.3,
+   "units": 1,
+   "waste": [
+    0.2,
+    0.3
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    8,
+    13
+   ],
+   "baselineUnits": 2,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "leafy",
+   "classLabel": "叶菜与净菜",
+   "effective": [
+    14.9,
+    38.3
+   ],
+   "exposure": 1.48,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.3,
+     1.65
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "salad-kit",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 24.8,
+   "midPrice": 18.6,
+   "month": 1,
+   "name": "净菜沙拉",
+   "note": "净菜 2 袋",
+   "pack": "袋 150–200 g",
+   "per100g": 8.5,
+   "price": [
+    12.0,
+    26.8
+   ],
+   "subtotal": [
+    24.0,
+    53.6
+   ],
+   "subtotalEffective": [
+    29.8,
+    76.6
+   ],
+   "subtotalMid": 37.2,
+   "units": 2,
+   "waste": [
+    0.2,
+    0.3
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    9,
+    15
+   ],
+   "baselineUnits": 4,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    11.7,
+    23.7
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "yogurt",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 17.2,
+   "midPrice": 16.6,
+   "month": 1,
+   "name": "无糖酸奶",
+   "note": "酸奶 4 盒：每天 180~200 g，补钙",
+   "pack": "盒 380–420 g",
+   "per100g": 2.9,
+   "price": [
+    11.4,
+    22.5
+   ],
+   "subtotal": [
+    45.6,
+    90.0
+   ],
+   "subtotalEffective": [
+    46.8,
+    94.8
+   ],
+   "subtotalMid": 66.4,
+   "units": 4,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    2.5,
+    4.5
+   ],
+   "baselineUnits": 2,
+   "channel": "taoxiaopang",
+   "channelName": "淘小胖",
+   "class": "protein",
+   "classLabel": "肉蛋奶豆",
+   "effective": [
+    2.3,
+    5.4
+   ],
+   "exposure": 1.15,
+   "factor": {
+    "channel": [
+     0.8,
+     0.95
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.1,
+     1.2
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "tofu",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 3.7,
+   "midPrice": 3.5,
+   "month": 1,
+   "name": "北豆腐",
+   "note": "豆腐 2 块：冷藏只有 3 天，分两次买",
+   "pack": "块 250–300 g",
+   "per100g": 0.8,
+   "price": [
+    2.2,
+    5.1
+   ],
+   "subtotal": [
+    4.4,
+    10.2
+   ],
+   "subtotalEffective": [
+    4.6,
+    10.8
+   ],
+   "subtotalMid": 7.0,
+   "units": 2,
+   "waste": [
+    0.03,
+    0.05
+   ],
+   "weather": null,
+   "weatherName": null
+  },
+  {
+   "base": [
+    12,
+    22
+   ],
+   "baselineUnits": 1,
+   "channel": "hemaxian",
+   "channelName": "盒马鲜生",
+   "class": "staple",
+   "classLabel": "主食干货",
+   "effective": [
+    13.8,
+    28.1
+   ],
+   "exposure": 1.0,
+   "factor": {
+    "channel": [
+     1.15,
+     1.25
+    ],
+    "location": [
+     1.0,
+     1.0
+    ],
+    "season": [
+     1.0,
+     1.0
+    ],
+    "weather": [
+     1.0,
+     1.0
+    ]
+   },
+   "fromRecipes": false,
+   "id": "nuts",
+   "location": "tier1",
+   "locationName": "一线城市",
+   "midEffective": 20.6,
+   "midPrice": 20.4,
+   "month": 1,
+   "name": "混合坚果",
+   "note": "坚果 1 袋：每天一小把（20 g 上下）",
+   "pack": "袋 140–160 g",
+   "per100g": 9.2,
+   "price": [
+    13.8,
+    27.5
+   ],
+   "subtotal": [
+    13.8,
+    27.5
+   ],
+   "subtotalEffective": [
+    13.8,
+    28.1
+   ],
+   "subtotalMid": 20.4,
+   "units": 1,
+   "waste": [
+    0.0,
+    0.02
+   ],
+   "weather": null,
+   "weatherName": null
+  }
+ ],
+ "total": [
+  213.2,
+  432.7
+ ],
+ "units": 22,
+ "weather": null,
+ "weatherName": null,
+ "week": null
+}

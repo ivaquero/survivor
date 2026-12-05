@@ -11,7 +11,9 @@
     "fmt": "oxfmt --ignore-path .oxfmtignore web/js",
     "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",
     "test": "uv run python server/test_api.py",
-    "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff format --check meal-planner/scripts server && ruff check meal-planner/scripts server && pnpm check && pnpm test"
+    "golden": "uv run python tests/golden.py",
+    "milp": "uv run python meal-planner/scripts/test_milp.py",
+    "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff format --check meal-planner/scripts server tests && ruff check meal-planner/scripts server tests && pnpm check && pnpm test && pnpm golden && pnpm milp"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",

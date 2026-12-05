@@ -1,0 +1,741 @@
+{
+ "anchor": {
+  "kcal": 521,
+  "oilKcal": 44,
+  "oilMl": 5,
+  "parts": [
+   {
+    "grams": 125,
+    "id": "chicken-breast",
+    "kcal": 166,
+    "role": "蛋白"
+   },
+   {
+    "grams": 200,
+    "id": "broccoli",
+    "kcal": 68,
+    "role": "蔬菜"
+   },
+   {
+    "grams": 70,
+    "id": "rice",
+    "kcal": 242,
+    "role": "主食（生米）"
+   }
+  ]
+ },
+ "asian": [
+  {
+   "asianStore": 2,
+   "dropped": 0,
+   "layer": "食材",
+   "sharePct": 11,
+   "total": 18
+  },
+  {
+   "asianStore": 2,
+   "dropped": 4,
+   "layer": "调料",
+   "sharePct": 17,
+   "total": 12
+  },
+  {
+   "asianStore": 1,
+   "dropped": 0,
+   "layer": "半成品",
+   "sharePct": 10,
+   "total": 10
+  }
+ ],
+ "knobs": [
+  {
+   "action": "主食 +10 g 生米",
+   "deltaKcal": 35
+  },
+  {
+   "action": "油 −5 ml",
+   "deltaKcal": -44
+  },
+  {
+   "action": "蛋白 150 g → 100 g（鸡胸）",
+   "deltaKcal": -67
+  }
+ ],
+ "ok": true,
+ "oven": [
+  {
+   "conventionalC": 200,
+   "fahrenheit": 400,
+   "fanC": 180,
+   "use": "烤肉、烤根茎"
+  },
+  {
+   "conventionalC": 190,
+   "fahrenheit": 375,
+   "fanC": 170,
+   "use": "烤鱼、烤蔬菜"
+  },
+  {
+   "conventionalC": 160,
+   "fahrenheit": 325,
+   "fanC": 140,
+   "use": "低温复热"
+  },
+  {
+   "conventionalC": 220,
+   "fahrenheit": 425,
+   "fanC": 200,
+   "use": "上色收尾"
+  }
+ ],
+ "overseas": {
+  "checklist": [
+   {
+    "id": "c1",
+    "item": "不看菜谱能做出一荤两素一主食，且不用酱油"
+   },
+   {
+    "id": "c2",
+    "item": "能在没有温度计的情况下判断鸡胸是否熟透（按压弹性 + 断面）"
+   },
+   {
+    "id": "c3",
+    "item": "能在只有一口平底锅的情况下完成一餐"
+   },
+   {
+    "id": "c4",
+    "item": "拿到任何一种陌生蔬菜，能判断该焯 / 烤 / 蒸 / 生拌"
+   },
+   {
+    "id": "c5",
+    "item": "面对一个只有电陶炉和微波炉的厨房，能设计出一周菜单"
+   }
+  ],
+  "constraints": [
+   {
+    "constraint": "电陶炉升温慢、降温也慢",
+    "id": "ceramic-hob",
+    "impact": "无法「锅气」，但蓄热好，适合炖",
+    "mitigation": "预热时间给足 3–5 分钟"
+   },
+   {
+    "constraint": "电磁炉只认铁磁锅",
+    "id": "induction",
+    "impact": "铝锅、部分不锈钢锅不能用",
+    "mitigation": "买锅前确认 induction-ready"
+   },
+   {
+    "constraint": "烟感器敏感",
+    "id": "smoke-alarm",
+    "impact": "煎到冒烟会响",
+    "mitigation": "控温在中火，用烤箱替代高温煎"
+   },
+   {
+    "constraint": "开放式厨房",
+    "id": "open-kitchen",
+    "impact": "油烟会附着在沙发和衣物上",
+    "mitigation": "蒸、煮、烤优先；煎完立刻开窗"
+   },
+   {
+    "constraint": "租房不能改设备",
+    "id": "rental-appliances",
+    "impact": "缺烤箱、缺抽油烟机的情况常见",
+    "mitigation": "一台空气炸锅可以覆盖 80% 的烤制需求"
+   },
+   {
+    "constraint": "水池小、无沥水架",
+    "id": "small-sink",
+    "impact": "洗菜效率低",
+    "mitigation": "用滤网 + 大碗替代"
+   }
+  ],
+  "ingredients": [
+   {
+    "asianStore": false,
+    "id": "chicken-breast",
+    "name": "鸡胸肉",
+    "note": "更厚，需要拍平",
+    "overseas": "chicken breast fillet",
+    "refId": "chicken-breast"
+   },
+   {
+    "asianStore": false,
+    "id": "chicken-thigh",
+    "name": "鸡腿",
+    "note": "带骨更便宜，风味更好",
+    "overseas": "chicken thigh（bone-in / boneless）",
+    "refId": "chicken-thigh"
+   },
+   {
+    "asianStore": false,
+    "id": "pork-loin",
+    "name": "猪里脊",
+    "note": "后者更嫩更细",
+    "overseas": "pork loin / pork tenderloin",
+    "refId": "pork-tenderloin"
+   },
+   {
+    "asianStore": false,
+    "id": "pork-chop",
+    "name": "猪排",
+    "note": "直接对应第 3 周的训练",
+    "overseas": "pork chop",
+    "refId": null
+   },
+   {
+    "asianStore": false,
+    "id": "ground-beef",
+    "name": "牛肉末",
+    "note": "低脂款适合番茄酱",
+    "overseas": "ground beef（5% / 15% fat）",
+    "refId": "ground-beef"
+   },
+   {
+    "asianStore": false,
+    "id": "salmon",
+    "name": "三文鱼",
+    "note": "常见带皮，正好练皮朝下",
+    "overseas": "salmon fillet",
+    "refId": "salmon"
+   },
+   {
+    "asianStore": false,
+    "id": "white-fish",
+    "name": "鳕鱼 / 鲈鱼",
+    "note": "无刺，适合锡纸烤",
+    "overseas": "cod / sea bass fillet",
+    "refId": null
+   },
+   {
+    "asianStore": false,
+    "id": "leafy-greens",
+    "name": "叶菜（青菜、菠菜）",
+    "note": "口感不同但处理法通用",
+    "overseas": "spinach、kale、Swiss chard",
+    "refId": "leafy-greens"
+   },
+   {
+    "asianStore": false,
+    "id": "broccoli",
+    "name": "西兰花",
+    "note": "完全对应",
+    "overseas": "broccoli",
+    "refId": "broccoli"
+   },
+   {
+    "asianStore": true,
+    "id": "baby-bok-choy",
+    "name": "娃娃菜",
+    "note": "蒸的替代品很多",
+    "overseas": "baby bok choy（亚超）或 romaine 心",
+    "refId": "leafy-greens"
+   },
+   {
+    "asianStore": false,
+    "id": "cucumber",
+    "name": "黄瓜",
+    "note": "注意欧洲多为短黄瓜，水分更高",
+    "overseas": "cucumber",
+    "refId": "cucumber"
+   },
+   {
+    "asianStore": false,
+    "id": "mushroom",
+    "name": "菌菇",
+    "note": "干煸效果更好",
+    "overseas": "cremini / button mushroom",
+    "refId": "mushroom"
+   },
+   {
+    "asianStore": false,
+    "id": "potato",
+    "name": "土豆",
+    "note": "烤用 floury，煮用 waxy",
+    "overseas": "potato（floury / waxy 两类）",
+    "refId": "potato"
+   },
+   {
+    "asianStore": false,
+    "id": "tomato",
+    "name": "番茄",
+    "note": "淡季用罐头，选无盐款",
+    "overseas": "tomato + canned diced tomatoes",
+    "refId": "tomato"
+   },
+   {
+    "asianStore": true,
+    "id": "tofu",
+    "name": "豆腐",
+    "note": "需压水",
+    "overseas": "firm / extra-firm tofu（亚超）",
+    "refId": "tofu"
+   },
+   {
+    "asianStore": false,
+    "id": "rice",
+    "name": "大米",
+    "note": "水米比略有差异，jasmine 更接近国内口感",
+    "overseas": "jasmine / basmati",
+    "refId": "rice"
+   },
+   {
+    "asianStore": false,
+    "id": "flour",
+    "name": "面粉",
+    "note": null,
+    "overseas": "plain flour / all-purpose flour",
+    "refId": null
+   },
+   {
+    "asianStore": false,
+    "id": "cornstarch",
+    "name": "淀粉",
+    "note": "勾芡、嫩肉通用",
+    "overseas": "cornstarch",
+    "refId": "cornstarch"
+   }
+  ],
+  "seasonings": [
+   {
+    "asianStore": true,
+    "conversion": "10 ml ≈ 1.5–1.8 g 盐",
+    "id": "light-soy",
+    "name": "生抽",
+    "note": "钠的主要来源，本计划不备",
+    "overseas": "light soy sauce（亚超）或直接弃用",
+    "replacedBy": [],
+    "role": "drop"
+   },
+   {
+    "asianStore": false,
+    "conversion": "只上色，不必备",
+    "id": "dark-soy",
+    "name": "老抽",
+    "note": "颜色改由高温煎褐变提供",
+    "overseas": "dark soy sauce",
+    "replacedBy": [],
+    "role": "drop"
+   },
+   {
+    "asianStore": false,
+    "conversion": "钠高，建议不用",
+    "id": "oyster-sauce",
+    "name": "蚝油",
+    "note": "鲜味改由洋葱泥 + 帕玛森提供",
+    "overseas": "oyster sauce",
+    "replacedBy": [],
+    "role": "drop"
+   },
+   {
+    "asianStore": false,
+    "conversion": "风味不同，但辣度与香气可替代",
+    "id": "doubanjiang",
+    "name": "豆瓣酱",
+    "note": null,
+    "overseas": "红椒粉 + 蒜 + chili flakes",
+    "replacedBy": [
+     "paprika",
+     "garlic",
+     "chili-flakes"
+    ],
+    "role": "substitute"
+   },
+   {
+    "asianStore": false,
+    "conversion": "1:1",
+    "id": "rice-vinegar",
+    "name": "米醋",
+    "note": null,
+    "overseas": "rice vinegar / apple cider vinegar",
+    "replacedBy": [],
+    "role": "keep"
+   },
+   {
+    "asianStore": false,
+    "conversion": null,
+    "id": "aged-vinegar",
+    "name": "陈醋",
+    "note": "甜度更高，用量减半",
+    "overseas": "balsamic（风味差异大，慎用）",
+    "replacedBy": [],
+    "role": "substitute"
+   },
+   {
+    "asianStore": true,
+    "conversion": "非必需",
+    "id": "sichuan-pepper",
+    "name": "花椒",
+    "note": "optional",
+    "overseas": "Sichuan peppercorn（亚超）",
+    "replacedBy": [],
+    "role": "keep"
+   },
+   {
+    "asianStore": false,
+    "conversion": null,
+    "id": "chicken-bouillon",
+    "name": "鸡精",
+    "note": "见 01 的鲜味阶梯",
+    "overseas": "干香菇 + 番茄 + 帕玛森",
+    "replacedBy": [
+     "dried-mushroom",
+     "tomato"
+    ],
+    "role": "substitute"
+   },
+   {
+    "asianStore": false,
+    "conversion": null,
+    "id": "white-sugar",
+    "name": "白糖",
+    "note": "甜味只从洋葱、胡萝卜、南瓜、番茄、玉米里取",
+    "overseas": "不替代，直接去掉",
+    "replacedBy": [],
+    "role": "drop"
+   },
+   {
+    "asianStore": false,
+    "conversion": "1:1",
+    "id": "cornstarch",
+    "name": "淀粉",
+    "note": null,
+    "overseas": "cornstarch",
+    "replacedBy": [],
+    "role": "keep"
+   },
+   {
+    "asianStore": false,
+    "conversion": "1:1，或直接省略",
+    "id": "cooking-wine",
+    "name": "料酒",
+    "note": "optional",
+    "overseas": "dry white wine / 米酒",
+    "replacedBy": [],
+    "role": "keep"
+   },
+   {
+    "asianStore": false,
+    "conversion": null,
+    "id": "olive-oil",
+    "name": "橄榄油",
+    "note": "日常用普通款，出锅淋用 extra virgin",
+    "overseas": "olive oil（欧洲极便宜）",
+    "replacedBy": [],
+    "role": "keep"
+   }
+  ],
+  "semiProducts": [
+   {
+    "id": "frozen-pizza",
+    "mealsPerPack": [
+     2,
+     2
+    ],
+    "name": "冷冻披萨",
+    "note": "更便宜，钠也更高，一律按 2 餐算",
+    "overseas": "frozen pizza"
+   },
+   {
+    "id": "pizza-base",
+    "mealsPerPack": null,
+    "name": "现成饼底",
+    "note": "Trader Joe's、Tesco 冷藏柜常备",
+    "overseas": "pizza dough（冷藏柜）/ pita / naan"
+   },
+   {
+    "id": "tortilla",
+    "mealsPerPack": null,
+    "name": "墨西哥饼皮",
+    "note": "极便宜，是替代饼底的首选",
+    "overseas": "tortilla（flour / corn）"
+   },
+   {
+    "id": "frozen-dumpling",
+    "mealsPerPack": null,
+    "name": "速冻饺子",
+    "note": "贵，作为偶发而非日常",
+    "overseas": "frozen dumplings（亚超）"
+   },
+   {
+    "id": "rotisserie-chicken",
+    "mealsPerPack": [
+     3,
+     4
+    ],
+    "name": "熟食烤鸡",
+    "note": "海外半成品之王：一只约 5 美元 / 5 英镑，可拆 3–4 餐",
+    "overseas": "rotisserie chicken"
+   },
+   {
+    "id": "pasta-sauce",
+    "mealsPerPack": null,
+    "name": "意面酱",
+    "note": "必选 no-salt-added / low-sodium 款",
+    "overseas": "jarred pasta sauce"
+   },
+   {
+    "id": "salad-kit",
+    "mealsPerPack": [
+     1,
+     1
+    ],
+    "name": "净菜沙拉包",
+    "note": "酱包只用 1/3",
+    "overseas": "salad kit"
+   },
+   {
+    "id": "stir-fry-mix",
+    "mealsPerPack": null,
+    "name": "半成品小炒包",
+    "note": "只有菜，无酱，比国内版本更干净",
+    "overseas": "frozen stir-fry mix"
+   },
+   {
+    "id": "frozen-veg",
+    "mealsPerPack": null,
+    "name": "速冻蔬菜",
+    "note": "单人的稳定蔬菜来源，不受季节影响",
+    "overseas": "frozen peas / mixed veg"
+   },
+   {
+    "id": "canned",
+    "mealsPerPack": null,
+    "name": "罐头",
+    "note": "选水浸 / 无盐款，pantry 的核心",
+    "overseas": "canned beans / tuna / tomatoes"
+   }
+  ],
+  "sourcingPrinciple": "能在海外主超买到的，就不在亚超买。亚超的东西贵、周转慢、且大部分是钠糖重灾区。"
+ },
+ "pizza": {
+  "grams": 300,
+  "halfSodiumMg": [
+   750,
+   1050
+  ],
+  "saltG": [
+   3.8,
+   5.2
+  ],
+  "shareOfDailyLimit": [
+   75,
+   105
+  ],
+  "sodiumMg": [
+   1500,
+   2100
+  ]
+ },
+ "saltBudget": {
+  "dailyG": 5,
+  "dailyMg": 2000,
+  "densityNote": "每 100 g 菜约 0.15 g 盐，取到 0.1 g：100 g 的拍黄瓜 0.2 g、220 g 的炒青菜 0.3 g、355 g 的烤盘 0.5 g。同样一勺盐摊在大盘菜上会淡——淡了可以补，咸了补不回来",
+  "densityPct": 0.15,
+  "dishG": 0.3,
+  "dishMg": 120,
+  "doseTable": [
+   {
+    "saltG": 0.2,
+    "saltMg": 80,
+    "servingG": 100
+   },
+   {
+    "saltG": 0.2,
+    "saltMg": 80,
+    "servingG": 150
+   },
+   {
+    "saltG": 0.3,
+    "saltMg": 120,
+    "servingG": 200
+   },
+   {
+    "saltG": 0.5,
+    "saltMg": 200,
+    "servingG": 300
+   },
+   {
+    "saltG": 0.6,
+    "saltMg": 240,
+    "servingG": 400
+   }
+  ],
+  "heavyDishG": 0.5,
+  "heavyDishMg": 200,
+  "mealCapMg": 840,
+  "mealCapNote": "一餐合计不超过日额度的 42%（840 mg）；两餐 84% + 早餐 + 撒盐预留 0.4 g 正好一日",
+  "spoonG": 2.0,
+  "spoonNote": "盐按菜量给：2 g 平勺大约分四道 200 g 的菜；生抽 5 ml 折 0.9 g 盐，用它就少放盐——两者同计，别叠着放",
+  "tableSaltMg": 160
+ },
+ "sodiumRank": [
+  {
+   "barPct": 100,
+   "dishDose": {
+    "approx": "200 g 一碟的代表值，实物按份量给",
+    "unit": "g",
+    "value": 0.3
+   },
+   "dishSaltG": 0.3,
+   "dishSodiumMg": 120,
+   "id": "salt",
+   "name": "食盐",
+   "note": "唯一不可替代的底味，唯一可以精确计量的一项",
+   "per100g": [
+    40000,
+    40000
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 1
+   }
+  },
+  {
+   "barPct": 100,
+   "dishDose": {
+    "approx": "一小撮（表：3 g → 1.5 g），钠密度最高",
+    "unit": "g",
+    "value": 1
+   },
+   "dishSaltG": 0.5,
+   "dishSodiumMg": 200,
+   "id": "chicken-bouillon",
+   "name": "鸡精",
+   "note": "与 10 ml 生抽同一当量，只要 3 g——钠密度最高的一项",
+   "per100g": [
+    20000,
+    20000
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 3
+   }
+  },
+  {
+   "barPct": 30,
+   "dishDose": {
+    "approx": "半汤匙（表：10 ml → 1.8 g）",
+    "unit": "ml",
+    "value": 5
+   },
+   "dishSaltG": 0.9,
+   "dishSodiumMg": 360,
+   "id": "light-soy",
+   "name": "生抽",
+   "note": "钠的主要来源；本计划不备",
+   "per100g": [
+    5000,
+    6000
+   ],
+   "refDose": {
+    "unit": "ml",
+    "value": 10
+   }
+  },
+  {
+   "barPct": 24,
+   "dishDose": {
+    "approx": "一小勺（表：15 g → 1.8 g）",
+    "unit": "g",
+    "value": 5
+   },
+   "dishSaltG": 0.6,
+   "dishSodiumMg": 240,
+   "id": "doubanjiang",
+   "name": "豆瓣酱",
+   "note": "辣度与香气可用红椒粉 + 蒜替代",
+   "per100g": [
+    4800,
+    4800
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 15
+   }
+  },
+  {
+   "barPct": 24,
+   "dishDose": {
+    "approx": "一小勺（表：10 g → 1.2 g）",
+    "unit": "g",
+    "value": 5
+   },
+   "dishSaltG": 0.6,
+   "dishSodiumMg": 240,
+   "id": "miso",
+   "name": "味噌",
+   "note": "海外易得，但仍是高钠发酵酱，每次限 10 g",
+   "per100g": [
+    4800,
+    4800
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 10
+   }
+  },
+  {
+   "barPct": 22,
+   "dishDose": {
+    "approx": "半汤匙，只上色（表：10 ml → 1.4 g）",
+    "unit": "ml",
+    "value": 3
+   },
+   "dishSaltG": 0.4,
+   "dishSodiumMg": 160,
+   "id": "dark-soy",
+   "name": "老抽",
+   "note": "只提供颜色，改由高温煎褐变",
+   "per100g": [
+    4500,
+    4500
+   ],
+   "refDose": {
+    "unit": "ml",
+    "value": 10
+   }
+  },
+  {
+   "barPct": 22,
+   "dishDose": {
+    "approx": "一小勺（表：10 g → 1.1 g）",
+    "unit": "g",
+    "value": 5
+   },
+   "dishSaltG": 0.55,
+   "dishSodiumMg": 220,
+   "id": "oyster-sauce",
+   "name": "蚝油",
+   "note": "鲜味改由洋葱泥 + 帕玛森",
+   "per100g": [
+    4400,
+    4400
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 10
+   }
+  },
+  {
+   "barPct": 6,
+   "dishDose": {
+    "approx": "一小把（表：10 g → 0.3 g），鲜味密度最高",
+    "unit": "g",
+    "value": 5
+   },
+   "dishSaltG": 0.15,
+   "dishSodiumMg": 60,
+   "id": "parmesan",
+   "name": "帕玛森芝士碎",
+   "note": "鲜味密度最高：钠约为生抽的五到六分之一",
+   "per100g": [
+    1200,
+    1200
+   ],
+   "refDose": {
+    "unit": "g",
+    "value": 10
+   }
+  }
+ ]
+}
