@@ -14,6 +14,7 @@ import socket
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
 
@@ -461,6 +462,47 @@ class Api(unittest.TestCase):
             self.assertEqual(self.json_of("/api/health")[0], 200)
         finally:
             webio.set_web_root(old)
+
+    def test_27_query_filters(self) -> None:
+        """CLI `select()` 的 HTTP 入口：筛选与排序都由后端给。"""
+        status, data = self.json_of("/api/query?minutes=15&role=side")
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertGreater(data["count"], 0)
+        for row in data["items"]:
+            self.assertLessEqual(row["minutes"], 15)
+            self.assertEqual(row["role"], "side")
+        # 排序契约：时间短 → 可移植度高 → id
+        keys = [(r["minutes"], -r["portability"], r["id"]) for r in data["items"]]
+        self.assertEqual(keys, sorted(keys))
+        # 非法枚举与解析不出，都应是 400 而非 500
+        self.assertEqual(self.json_of("/api/query?portability=9")[0], 400)
+        status, bad = self.json_of("/api/query?have=" + urllib.parse.quote("不存在的食材"))
+        self.assertEqual(status, 400)
+        self.assertIn("没对上", bad["error"])
+
+    def test_28_basket_week(self) -> None:
+        """week 读周表；不给 week 仍走原来的 baseline 默认。"""
+        status, data = self.json_of("/api/basket", {"week": 3})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertIn("第 3 周", data["label"])
+        status, bad = self.json_of("/api/basket", {"week": 99})
+        self.assertEqual(status, 400)
+        self.assertIn("第 99 周", bad["error"])
+        # 默认路径不变：仍按固定周转
+        _, default = self.json_of("/api/basket", {})
+        self.assertIn("每周固定周转", default["label"])
+
+    def test_29_shelf_week_number(self) -> None:
+        """shelf-week 支持指定第几周；默认仍按固定周转。"""
+        status, data = self.json_of("/api/shelf-week", {"week": 2})
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["week"], 2)
+        self.assertIn("第 2 周", data["label"])
+        _, default = self.json_of("/api/shelf-week", {})
+        self.assertIsNone(default["week"])
 
 
 if __name__ == "__main__":

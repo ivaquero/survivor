@@ -17,6 +17,7 @@ MAX_BODY = 64 * 1024  # 请求体上限；十个端点里最大的 body 也不�
 ROUTES = {
     "/api/health": (api.health, "GET"),
     "/api/catalog": (api.catalog, "GET"),
+    "/api/query": (api.query_recipes, "GET"),
     "/api/reference": (api.reference, "GET"),
     "/api/compose": (api.compose_meal, "POST"),
     "/api/basket": (api.basket, "POST"),

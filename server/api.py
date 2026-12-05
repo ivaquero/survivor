@@ -193,6 +193,48 @@ def catalog(_params: dict | None = None) -> dict:
     }
 
 
+# ---------------------------------------------------------------- 筛菜
+def query_recipes(params: dict) -> dict:
+    """按约束筛菜：`scripts/query.py --json` 的 HTTP 等价入口。
+
+    只筛选、不重算营养——返回的每行就是 `catalog.recipes` 里的原始菜谱对象。
+    前端可以拿它做「冰箱里有什么」的规则筛选，不必自己复制一遍 `select()`。
+    """
+    minutes = _int(params.get("minutes"), None, "用时", 0, 600)
+    portability = _int(params.get("portability"), None, "可移植度", 1, 3)
+    kcal_min = _int(params.get("kcalMin"), None, "热量下限", 0, 5000)
+    kcal_max = _int(params.get("kcalMax"), None, "热量上限", 0, 5000)
+    protein_min = _num(params.get("proteinMin"), None, "蛋白下限", 0, 300)
+    sodium_max = _int(params.get("sodiumMax"), None, "钠上限", 0, 40000)
+    groups = _tokens(params.get("group")) or None
+    line = params.get("line") or None
+    if line not in (None, "raw", "semi"):
+        raise ApiError("line 只能是 raw 或 semi")
+    role = params.get("role") or None
+    if role not in (None, "main", "side", "staple"):
+        raise ApiError("role 只能是 main、side 或 staple")
+    have = _items(params.get("have"), "item", "冰箱食材") or None
+    text = str(params.get("q") or "").strip() or None
+    limit = _int(params.get("limit"), None, "返回条数", 1, 200)
+
+    rows = query_mod.select(
+        minutes=minutes,
+        portability=portability,
+        kcal_min=kcal_min,
+        kcal_max=kcal_max,
+        protein_min=protein_min,
+        sodium_max=sodium_max,
+        groups=groups,
+        line=line,
+        role=role,
+        have=have,
+        text=text,
+    )
+    if limit is not None:
+        rows = rows[:limit]
+    return {"ok": True, "count": len(rows), "items": rows}
+
+
 # ---------------------------------------------------------------- 组一餐
 def _plate_role(r):
     """餐盘角色从菜自身的 role 取——数组多一格、换一格都不会静默错标。"""
@@ -452,9 +494,17 @@ def _basket_args(payload: dict):
     没有周表可读，固定周转是唯一不随选菜变动的底价。
     """
     dishes = _items(payload.get("dishes"), "recipe", "菜名")
+    week = _int(payload.get("week"), None, "周次", 1, None)
+    # 显式给 week 就是「读第 N 周的表」，除非同时显式说 baseline=true。
+    # 不给 week 时保持原默认（baseline 开），现有调用方的行为不变。
+    if week is not None and "baseline" not in payload:
+        baseline = False
+    else:
+        baseline = bool(payload.get("baseline", True))
     return {
         "dishes": dishes or None,
-        "baseline": bool(payload.get("baseline", True)),
+        "baseline": baseline,
+        "week": week,
         "month": _int(payload.get("month"), None, "月份", 1, 12),
         "channel": _channel(payload.get("channel")),
         "location": _location(payload.get("location")),
@@ -476,7 +526,7 @@ def basket(payload: dict) -> dict:
 def shelf_week(payload: dict) -> dict:
     args = _basket_args(payload)
     try:
-        w = shelf_mod.week(dishes=args["dishes"], baseline=args["baseline"])
+        w = shelf_mod.week(n=args["week"] or 1, dishes=args["dishes"], baseline=args["baseline"])
     except KeyError as e:
         raise ApiError(str(e))
     return {"ok": True, **w}
@@ -485,7 +535,7 @@ def shelf_week(payload: dict) -> dict:
 def shelf_split(payload: dict) -> dict:
     args = _basket_args(payload)
     try:
-        s = shelf_mod.split(dishes=args["dishes"], baseline=args["baseline"])
+        s = shelf_mod.split(n=args["week"] or 1, dishes=args["dishes"], baseline=args["baseline"])
     except KeyError as e:
         raise ApiError(str(e))
     return {"ok": True, **s}
