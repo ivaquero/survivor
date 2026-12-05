@@ -12,5 +12,9 @@
     "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",
     "test": "uv run python server/test_api.py",
     "verify": "uv run python meal-planner/scripts/selfcheck.py && ruff format --check meal-planner/scripts server && ruff check meal-planner/scripts server && pnpm check && pnpm test"
+  },
+  "devDependencies": {
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0"
   }
 }
