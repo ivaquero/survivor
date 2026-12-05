@@ -532,8 +532,10 @@ def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
     day = day or rules.day_budget([t])
     veg_lo, veg_hi = rules.VEG_PER_MEAL_G
 
-    dev = round((t["kcal"] - target_kcal) / target_kcal * 100)
-    if abs(dev) > 15:
+    # 目标热量可能被日账吃到 0（或负）：这一餐本身仍可判蛋白与供能比，
+    # 但「偏差百分之几」没有定义，跳过这条判据，不让除法把整餐打成 500。
+    dev = round((t["kcal"] - target_kcal) / target_kcal * 100) if target_kcal else None
+    if dev is not None and abs(dev) > 15:
         top = max(dishes, key=lambda r: r["nutrition"]["kcal"])
         n = top["nutrition"]
         why = f"其中油 {n['oilMl']:g} ml" if n["oilMl"] >= 10 else "问题在主料不在油"

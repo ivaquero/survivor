@@ -258,8 +258,8 @@ class Api(unittest.TestCase):
         self.assertEqual(status, 413)
 
     def test_14_traversal(self) -> None:
-        self.assertIn("404", self.raw_status("GET /../meal-planner/data/plan.json HTTP/1.1"))
-        self.assertIn("404", self.raw_status("GET /..\\..\\meal-planner\\data\\plan.json HTTP/1.1"))
+        self.assertIn("404", self.raw_status("GET /../survivor/data/plan.json HTTP/1.1"))
+        self.assertIn("404", self.raw_status("GET /..\\..\\survivor\\data\\plan.json HTTP/1.1"))
 
     # ---------------------------------------------------------------- 静态资源
     def test_15_static_etag(self) -> None:
@@ -503,6 +503,66 @@ class Api(unittest.TestCase):
         self.assertIn("第 2 周", data["label"])
         _, default = self.json_of("/api/shelf-week", {})
         self.assertIsNone(default["week"])
+
+    # ---------------------------------------------------------------- 边界
+    def test_30_bool_is_not_a_number(self) -> None:
+        """V1：`bool` 是 `int` 的子类，JSON 的 true/false 不能被读成 1/0。
+
+        `proteinMin: true` 会让判据从「至少 30 g」变成「至少 1 g」——请求看着
+        成功，结果已经不对。这种「成功但错」比 500 难发现得多。
+        """
+        for body, path in (
+            ({"proteinMin": True}, "/api/compose"),
+            ({"minutes": True}, "/api/compose"),
+            ({"kcal": False}, "/api/compose"),
+            ({"week": True}, "/api/basket"),
+            ({"month": True}, "/api/basket"),
+        ):
+            with self.subTest(body=body):
+                status, data = self.json_of(path, body)
+                self.assertEqual(status, 400)
+                self.assertIn("必须是", data["error"])
+
+    def test_31_switch_strings_follow_truthy(self) -> None:
+        """V2：开关只有一套口径——字符串 `"false"` 不是真。"""
+        _, base = self.json_of("/api/compose", {"proteinMin": 30})
+        _, off = self.json_of("/api/compose", {"proteinMin": 30, "allowSemi": "false"})
+        self.assertEqual(base, off)
+        _, on = self.json_of("/api/compose", {"proteinMin": 30, "allowSemi": "true"})
+        _, on_bool = self.json_of("/api/compose", {"proteinMin": 30, "allowSemi": True})
+        self.assertEqual(on, on_bool)
+        # baseline 同理："false" 与布尔 false 必须走同一条分支
+        _, a = self.json_of("/api/basket", {"week": 2, "baseline": "false"})
+        _, b = self.json_of("/api/basket", {"week": 2, "baseline": False})
+        self.assertEqual(a, b)
+        self.assertIn("第 2 周", a["label"])
+        # 数值 0.0 不是字符串 "0.0"：它同样表示「关」
+        status, data = self.json_of("/api/basket", {"baseline": 0.0})
+        self.assertEqual(status, 400)
+        self.assertIn("week", data["error"])
+
+    def test_32_meal_shape_errors_are_not_swallowed(self) -> None:
+        """V3：`""` 与 `[]` 不能被 `or` 当成「没提供」而静默收下。"""
+        status, data = self.json_of("/api/compose", {"dayMeals": ""})
+        self.assertEqual(status, 400)
+        self.assertIn("dayMeals", data["error"])
+        status, data = self.json_of("/api/compose", {"weekMeals": []})
+        self.assertEqual(status, 400)
+        self.assertIn("weekMeals", data["error"])
+        # 元素形状不对也是解析不出，不能当成「这一餐没记」跳过
+        status, data = self.json_of("/api/compose", {"dayMeals": [{}]})
+        self.assertEqual(status, 400)
+        self.assertIn("第 1 餐", data["error"])
+        # 只有键不在、或显式 null，才算没提供
+        status, _ = self.json_of("/api/compose", {"proteinMin": 30, "dayMeals": None})
+        self.assertEqual(status, 200)
+
+    def test_33_basket_needs_a_source_when_baseline_off(self) -> None:
+        """关掉固定周转后既没有 week 也没有菜：给一句能照着改的话。"""
+        status, data = self.json_of("/api/basket", {"baseline": "false"})
+        self.assertEqual(status, 400)
+        self.assertIn("week", data["error"])
+        self.assertIn("dishes", data["error"])
 
 
 if __name__ == "__main__":

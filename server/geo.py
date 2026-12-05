@@ -30,7 +30,7 @@ from typing import Any
 
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 GEOCODE_URL = "https://api.bigdatacloud.net/data/reverse-geocode-client"
-UA = "meal-planner/1.0 (+https://github.com/ivaquero/survivor)"
+UA = "survivor/1.0 (+https://github.com/ivaquero/survivor)"
 TIMEOUT = 5.0
 
 # 判据常数，与 market.json 的 weather[].trigger 一一对应
@@ -163,15 +163,39 @@ def forecast(lat: float, lon: float) -> dict:
     )
     cur = f.get("current") or {}
     day = f.get("daily") or {}
+    times = day.get("time")
+    if not isinstance(times, list):
+        raise PlaceError("预报里没有逐日数据")
+
+    def series(key):
+        """daily 下的某个变量数组；缺项或形状不对时按空数组处理。"""
+        seq = day.get(key)
+        return seq if isinstance(seq, list) else []
+
+    def at(seq, i):
+        """按下标取值，短一格补 None。
+
+        Open-Meteo 的 daily 各数组理论上等长，但外部接口的「理论上」不能当契约：
+        以前这里直接写 day[key][i]，一旦某个变量少一格就是 IndexError → 500。
+        """
+        return seq[i] if i < len(seq) else None
+
+    codes = series("weather_code")
+    tmaxs = series("temperature_2m_max")
+    tmins = series("temperature_2m_min")
+    precips = series("precipitation_sum")
+    # 日期是唯一的必需项：`resolve()` 要用它取月份与「今天」。数值缺项按 None
+    # 处理，`classify()` 本来就让缺项的那天不进温度判据。
     days = [
         {
-            "date": day["time"][i],
-            "code": day["weather_code"][i],
-            "tmax": day["temperature_2m_max"][i],
-            "tmin": day["temperature_2m_min"][i],
-            "precip": day["precipitation_sum"][i],
+            "date": date,
+            "code": at(codes, i),
+            "tmax": at(tmaxs, i),
+            "tmin": at(tmins, i),
+            "precip": at(precips, i),
         }
-        for i in range(len(day.get("time") or []))
+        for i, date in enumerate(times)
+        if isinstance(date, str) and len(date) >= 10
     ]
     if not days:
         raise PlaceError("预报里没有逐日数据")

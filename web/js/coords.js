@@ -9,7 +9,7 @@
  * 都失败就返回 null，采购页退回「未定位 + 手动指定」，不阻断算价。
  */
 
-const CACHE_KEY = "meal-planner/coords";
+const CACHE_KEY = "survivor/coords";
 const TTL = 6 * 60 * 60 * 1000; // 人不会半小时换城市，坐标留 6 小时
 const GPS_MS = 5000;
 const IP_MS = 3500;

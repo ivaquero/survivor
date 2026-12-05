@@ -1,6 +1,6 @@
-"""meal-planner 的 JSON 接口层。
+"""survivor 的 JSON 接口层。
 
-规则与数字全部来自 `meal-planner/scripts`；本文件只做三件事：参数校验、异常翻译、
+规则与数字全部来自 `survivor/scripts`；本文件只做三件事：参数校验、异常翻译、
 字段裁剪。**不要在这里加算法**——要改判据改 `scripts/`，改完跑 `selfcheck.py`。
 
 一处刻意的重复：`compose` 的餐盘角色标注（蛋白 / 生菜 / 熟菜 / 主食）与酱汁选择
@@ -20,7 +20,7 @@ import sys
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "meal-planner" / "scripts"
+SCRIPTS = ROOT / "survivor" / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
@@ -50,6 +50,11 @@ class ApiError(Exception):
 def _int(val: Any, default=None, name="参数", lo=None, hi=None):
     if val is None or val == "":
         return default
+    # bool 是 int 的子类：`proteinMin: true` 会被 int() 读成 1，判据就从
+    # 「至少 30 g 蛋白」静默变成「至少 1 g」。JSON 的 true/false 是类型错误，
+    # 不是 1/0，所以单独拦一道。
+    if isinstance(val, bool):
+        raise ApiError(f"{name} 必须是整数，收到 {val!r}")
     # JSON 允许 NaN / Infinity 字面量（Python 的 json.loads 会收），而
     # int(float("inf")) 抛的是 OverflowError——不拦就漏成 500。
     if isinstance(val, float) and not math.isfinite(val):
@@ -68,6 +73,9 @@ def _int(val: Any, default=None, name="参数", lo=None, hi=None):
 def _num(val: Any, default=None, name="参数", lo=None, hi=None):
     if val is None or val == "":
         return default
+    # 同 `_int`：`float(True)` 是 1.0，布尔值不能当数字收。
+    if isinstance(val, bool):
+        raise ApiError(f"{name} 必须是数字，收到 {val!r}")
     try:
         n = float(val)
     except (TypeError, ValueError):
@@ -109,12 +117,19 @@ def _items(raw: Any, kind: str, label: str) -> list[str]:
 
 
 def _truthy(val: Any, default: bool = False) -> bool:
-    """查询串里的布尔：`?refresh=0` 必须真的是「不刷新」。
+    """请求里的布尔：`?refresh=0` 必须真的是「不刷新」，JSON 的 `"false"` 也一样。
 
-    直接用 `bool()` 会把字符串 `"0"` 读成真，语义正好反过来。
+    直接用 `bool()` 会把字符串 `"0"` 与 `"false"` 读成真，语义正好反过来。
+    所有开关都走这里，不接受第二套口径。
     """
     if val is None:
         return default
+    # 布尔与数字按自己的语义判，不转成字符串：`str(0.0)` 是 "0.0"，
+    # 落到下面的字符串表里就成了「真」，语义正好反过来。
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
     return str(val).strip().lower() not in ("", "0", "false", "no", "off")
 
 
@@ -147,10 +162,10 @@ def health(_params: dict | None = None) -> dict:
     try:
         n = len(query_mod.load("recipes.json")["items"])
     except Exception:  # noqa: BLE001 — 数据坏了也要回 200，让调用方看到具体原因
-        return {"ok": False, "service": "meal-planner", "recipes": 0}
+        return {"ok": False, "service": "survivor", "recipes": 0}
     return {
         "ok": True,
-        "service": "meal-planner",
+        "service": "survivor",
         "recipes": n,
         "python": sys.version.split()[0],
     }
@@ -289,7 +304,11 @@ def _meals_from_ids(raw, label: str, rec=None) -> list[dict]:
         rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
     out: list[dict] = []
     for i, ids in enumerate(raw, 1):
-        if not isinstance(ids, list) or not ids:
+        # 空数组是「这一餐没记」，可以跳过；形状不对（null、对象、字符串）
+        # 是解析不出，整批报错——静默跳过会让「今天还剩多少」凭空多出一餐。
+        if not isinstance(ids, list):
+            raise ApiError(f"{label} 第 {i} 餐必须是菜 id 数组，收到 {ids!r}")
+        if not ids:
             continue
         missing = [x for x in ids if x not in rec]
         if missing:
@@ -308,12 +327,22 @@ def _day_meals(payload: dict, rec=None) -> list[dict]:
     「记下这一餐」时，需要的是「已吃的 + 这一餐」都进账；要替换其中一餐，
     它会先清掉再记。
     """
-    return _meals_from_ids(payload.get("dayMeals") or [], "dayMeals", rec)
+    # 只有「键不存在」才算没提供。以前写 `payload.get("dayMeals") or []`，
+    # 于是 `""`、`0`、`false` 也被当成空日账静默收下——类型错的请求不该
+    # 变成「今天还没吃」，该报错。
+    raw = payload.get("dayMeals")
+    if raw is None:
+        raw = []
+    return _meals_from_ids(raw, "dayMeals", rec)
 
 
 def _week_meals(payload: dict, rec=None) -> list[list[dict]]:
     """最近七天的餐，按日期分组。日期只作键，不起算——顺序由前端给。"""
-    raw = payload.get("weekMeals") or {}
+    # 同 `_day_meals`：`[]` 是不是「没提供」以前由 `or {}` 决定，现在是
+    # 「键不在」才算没提供，给了就必须是对的形状。
+    raw = payload.get("weekMeals")
+    if raw is None:
+        return []
     if not isinstance(raw, dict):
         raise ApiError("weekMeals 必须是对象：日期 → 当天各餐的菜 id 列表")
     return [_meals_from_ids(v, f"weekMeals[{k}]", rec) for k, v in raw.items()]
@@ -357,7 +386,7 @@ def _semi_blocked_note(dishes: list[dict], allow_semi: bool, rec=None) -> dict |
 
 
 def compose_meal(payload: dict) -> dict:
-    allow_semi = bool(payload.get("allowSemi"))
+    allow_semi = _truthy(payload.get("allowSemi"), False)
     protein_min = _num(payload.get("proteinMin"), 30.0, "蛋白下限", 0, 200)
     minutes = _int(payload.get("minutes"), 25, "最长用时", 1, 240)
     kcal = _int(payload.get("kcal"), None, "目标热量", 100, 3000)
@@ -375,7 +404,7 @@ def compose_meal(payload: dict) -> dict:
     lefts = max(1, budget["mealsLeft"])
     meal_cap = budget["sodium"]["nextMealCap"]
     oil_cap_ml = budget["oil"]["left"] / rules.OIL_FAT_PER_ML
-    target = kcal or round(budget["kcal"]["left"] / lefts)
+    target = max(0, kcal or round(budget["kcal"]["left"] / lefts))
 
     if meal_cap < 300:
         return {
@@ -464,7 +493,9 @@ def compose_meal(payload: dict) -> dict:
         # 只留前端真读的三个：其余算出来没人看，却各是一次除法与取整，
         # 而且没人读就没人发现它算错。要加回来先加读取方。
         "derived": {
-            "kcalDeviationPct": round((totals["kcal"] - target) / target * 100),
+            # 目标热量的剩余可能被已吃的餐吃到 0（或负），此时「偏差百分之几」
+            # 没有定义。回 0 而不是除法崩成 500——前端只拿它染色条。
+            "kcalDeviationPct": round((totals["kcal"] - target) / target * 100) if target else 0,
             "sodiumDayPct": today["sodium"]["pct"],
             "sodiumNextMealCap": today["sodium"]["nextMealCap"],
         },
@@ -500,7 +531,7 @@ def _basket_args(payload: dict):
     if week is not None and "baseline" not in payload:
         baseline = False
     else:
-        baseline = bool(payload.get("baseline", True))
+        baseline = _truthy(payload.get("baseline"), True)
     return {
         "dishes": dishes or None,
         "baseline": baseline,
@@ -514,6 +545,11 @@ def _basket_args(payload: dict):
 
 def basket(payload: dict) -> dict:
     args = _basket_args(payload)
+    # 关掉固定周转又不给周次与菜，三者一个都没有，表就无从算起。
+    # 以前 `baseline: "false"` 被 `bool()` 读成真，这条路径走不到；现在语义
+    # 对了，就得给一句能照着改的提示，而不是让它落到「第 None 周」。
+    if args["week"] is None and not args["baseline"] and not args["dishes"]:
+        raise ApiError("关掉固定周转时，要么给 week 读某一周的表，要么给 dishes 按菜现算")
     try:
         b = price_mod.basket(**args)
     except SystemExit as e:

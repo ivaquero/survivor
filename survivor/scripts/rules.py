@@ -537,6 +537,12 @@ def week_budget(days):
         per_day: dict[str, int] = {}
         for m in meals or []:
             for k, v in (m.get("groupG") or {}).items():
+                # groupG 由 compose.totals() 按菜谱克数加出来，不可能为负。
+                # 负数会直接把周账抵掉（fish:-100 让一天吃鱼变成 0 次），
+                # 所以这里是契约检查：与其让错数进账，不如当场报出来。
+                numeric = isinstance(v, (int, float)) and not isinstance(v, bool)
+                if not numeric or v < 0 or not math.isfinite(v):
+                    raise ValueError(f"groupG[{k}] 必须是非负有限数，收到 {v!r}")
                 per_day[k] = per_day.get(k, 0) + v
         egg_meal_g += per_day.get("egg", 0)
         meat_g += per_day.get("poultry", 0) + per_day.get("red-meat", 0)

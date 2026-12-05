@@ -12,5 +12,8 @@
     "eqeqeq": "warn",
     "prefer-const": "warn"
   },
-  "ignorePatterns": ["node_modules/**", "meal-planner/**"]
+  "ignorePatterns": [
+    "node_modules/**",
+    "survivor/**"
+  ]
 }

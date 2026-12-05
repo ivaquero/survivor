@@ -9,7 +9,7 @@
 // v7：加了一周的记录。v6 的 todayMeals 结构没变，但周账靠 weekLog，
 // 旧状态里没有这个字段；沿用旧 key 会让「这一周」从零开始还混着昨天的今天。
 // 换 key 让旧值失效，比写迁移更不容易出错。
-const KEY = "meal-planner/v7";
+const KEY = "survivor/v7";
 
 // 本地日期，不用 toISOString()：那是 UTC，晚上十点以后会跳到第二天。
 export function todayKey(d = new Date()) {

@@ -1,8 +1,8 @@
 # 领域规则
 
-数字的真源只有两处：`meal-planner/data/` 的 JSON 与 `meal-planner/scripts/rules.py`。
+数字的真源只有两处：`survivor/data/` 的 JSON 与 `survivor/scripts/rules.py`。
 本文写「怎么判、为什么」，不重复具体数值；组餐的数学建模与 MILP 推导见
-[`meal-planning-math.md`](./meal-planning-math.md)。
+[`meal-planning-math.md`](./math.md)。
 
 ## 适用范围
 
@@ -39,17 +39,17 @@
 
 ## 组餐判据
 
-| 判据 | 阈值 | 放宽档 |
-|---|---|---|
-| 热量 | ≤ `max(目标 × 1.05, 目标 + 100)` | 不放宽，超了换下一档 |
-| 单餐钠 | ≤ 840 mg（日额度 42%） | 不放宽 |
-| 蛋白 | ≥ 下限，**不含酱汁蛋白** | 不放宽 |
-| 脂肪供能 | ≤ 30% | `energy` |
-| 碳水供能 | ≥ 40% | `energy` |
-| 蛋白供能 | ≤ 20% | `energy` |
-| 蔬菜克数 | 260–450 g | `veg` |
-| 单菜用时 | ≤ 25 分钟 | `time` |
-| 当日剩油 | ≤ 剩余 + 0.5 ml | 仅 `veg` |
+| 判据     | 阈值                             | 放宽档               |
+| -------- | -------------------------------- | -------------------- |
+| 热量     | ≤ `max(目标 × 1.05, 目标 + 100)` | 不放宽，超了换下一档 |
+| 单餐钠   | ≤ 840 mg（日额度 42%）           | 不放宽               |
+| 蛋白     | ≥ 下限，**不含酱汁蛋白**         | 不放宽               |
+| 脂肪供能 | ≤ 30%                            | `energy`             |
+| 碳水供能 | ≥ 40%                            | `energy`             |
+| 蛋白供能 | ≤ 20%                            | `energy`             |
+| 蔬菜克数 | 260–450 g                        | `veg`                |
+| 单菜用时 | ≤ 25 分钟                        | `time`               |
+| 当日剩油 | ≤ 剩余 + 0.5 ml                  | 仅 `veg`             |
 
 四档按「用时 → 供能比 → 蔬菜克数 → 全兜底」依次放宽；钠与蛋白始终不放宽。
 每档内先试「一熟一生」，再试同类蔬菜；**档位优先级高于目标接近度**——
@@ -59,7 +59,7 @@
 
 同一子档内按下列 key 取最小：
 
-```
+```text
 (是否超目标, |热量偏差|, 菜品钠, 蛋白 id, 蔬菜 id(小), 蔬菜 id(大))
 ```
 
@@ -70,12 +70,12 @@
 
 一餐必须能折回「今天还剩多少」：
 
-| 段 | 钠 |
-|---|---|
-| 第一餐 | ≤ 840 mg |
-| 第二餐 | ≤ 剩余额度（不是再按 840 组一次） |
-| 早餐（燕麦 + 酸奶 + 蛋 + 坚果） | ≈ 150 mg |
-| 撒盐预留 0.4 g | 160 mg |
+| 段                              | 钠                                |
+| ------------------------------- | --------------------------------- |
+| 第一餐                          | ≤ 840 mg                          |
+| 第二餐                          | ≤ 剩余额度（不是再按 840 组一次） |
+| 早餐（燕麦 + 酸奶 + 蛋 + 坚果） | ≈ 150 mg                          |
+| 撒盐预留 0.4 g                  | 160 mg                            |
 
 日额度：钠 2000 mg、油 28 g、热量 2000 kcal。
 `nextMealCap = min(剩余额度, 单餐上限 840)`。
@@ -90,16 +90,16 @@
 
 ## CLI 与 HTTP 对照
 
-| 能力 | 维护者 CLI | 产品接口 |
-|---|---|---|
-| 按约束筛菜 | `query.py` | `GET /api/query` |
-| 组一餐 | `compose.py` | `POST /api/compose` |
-| 采购 | `price.py basket` | `POST /api/basket`（`week` 读周表） |
-| 保鲜 | `shelf.py week/split` | `POST /api/shelf-week`、`/api/shelf-split` |
-| 水果 | `fruit.py week` | `GET /api/fruit` |
-| 换算 | `rules.py` | `GET /api/convert` |
-| 参考表 | `references/` | `GET /api/reference` |
-| 全量目录 | `query.py --json` | `GET /api/catalog` |
+| 能力       | 维护者 CLI            | 产品接口                                   |
+| ---------- | --------------------- | ------------------------------------------ |
+| 按约束筛菜 | `query.py`            | `GET /api/query`                           |
+| 组一餐     | `compose.py`          | `POST /api/compose`                        |
+| 采购       | `price.py basket`     | `POST /api/basket`（`week` 读周表）        |
+| 保鲜       | `shelf.py week/split` | `POST /api/shelf-week`、`/api/shelf-split` |
+| 水果       | `fruit.py week`       | `GET /api/fruit`                           |
+| 换算       | `rules.py`            | `GET /api/convert`                         |
+| 参考表     | `references/`         | `GET /api/reference`                       |
+| 全量目录   | `query.py --json`     | `GET /api/catalog`                         |
 
 CLI 降为维护者工具：产品界面走 HTTP，不要求使用者在终端敲脚本。
 
@@ -120,21 +120,21 @@ CLI 降为维护者工具：产品界面走 HTTP，不要求使用者在终端�
 
 ## 查哪一份
 
-| 问题 | 文档 |
-|---|---|
+| 问题                                   | 文档                        |
+| -------------------------------------- | --------------------------- |
 | 五条约束、餐盘模型、渠道分工、库存边界 | `references/constraints.md` |
-| 钠对照、四件套、控糖边界、味觉适应期 | `references/seasoning.md` |
-| 锅具与电器、分几批买 | `references/equipment.md` |
-| 半成品三类、拆包分装、披萨钠账 | `references/semi.md` |
-| 可移植度、一餐组合、热量估算 | `references/menu.md` |
-| 出国前后对照、单位与烤箱换算 | `references/overseas.md` |
-| 价格随地点/季节/天气、损耗摊销 | `references/market.md` |
-| 保鲜期按温区、风险折算、必须分装 | `references/storage.md` |
-| 水果品种与每日份量 | `references/fruit.md` |
-| JSON 字段与关联、脚本分工、改数据顺序 | `references/data-model.md` |
+| 钠对照、四件套、控糖边界、味觉适应期   | `references/seasoning.md`   |
+| 锅具与电器、分几批买                   | `references/equipment.md`   |
+| 半成品三类、拆包分装、披萨钠账         | `references/semi.md`        |
+| 可移植度、一餐组合、热量估算           | `references/menu.md`        |
+| 出国前后对照、单位与烤箱换算           | `references/overseas.md`    |
+| 价格随地点/季节/天气、损耗摊销         | `references/market.md`      |
+| 保鲜期按温区、风险折算、必须分装       | `references/storage.md`     |
+| 水果品种与每日份量                     | `references/fruit.md`       |
+| JSON 字段与关联、脚本分工、改数据顺序  | `references/data-model.md`  |
 
 ## 自检
 
-改完数据或脚本跑 `python meal-planner/scripts/selfcheck.py`，十二段依次核：
+改完数据或脚本跑 `python survivor/scripts/selfcheck.py`，十二段依次核：
 id 闭合、计划不变式、供能比、日账闭合、周额度、钠折算、调味料账、食材钠账、
 价格表、保鲜期、水果表，以及 8 份 JSON 能否由 `gen.py` + `build_plan.py` 逐字节重建。

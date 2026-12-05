@@ -1,12 +1,12 @@
 # survivor —— 求生助手
 
-本地单机 Web 应用：`meal-planner/` 是规则与数据的真源，`server/` 提供 JSON API，
+本地单机 Web 应用：`survivor/` 是规则与数据的真源，`server/` 提供 JSON API，
 `web/` 是无构建前端。默认同源单进程，也可以把前端独立托管、后端只开 API。
 
-**规则与数字只在 `meal-planner/` 里写一次**，网页只负责收条件、显示结果。
+**规则与数字只在 `survivor/` 里写一次**，网页只负责收条件、显示结果。
 架构见 [`docs/architecture.md`](docs/architecture.md)，领域规则见
 [`docs/domain-rules.md`](docs/domain-rules.md)，组餐的数学模型见
-[`docs/meal-planning-math.md`](docs/meal-planning-math.md)。
+[`docs/meal-planning-math.md`](docs/math.md)。
 
 ## 跑起来
 
@@ -26,13 +26,13 @@ PORT=8123 pnpm start           # = uv run python -m server
 
 两个包管理器各管一半，互不越界：
 
-| 侧   | 工具             | 配置                                             | 用途                                             |
-| :--- | :--------------- | :----------------------------------------------- | :----------------------------------------------- |
-| 后端 | **uv**           | `pyproject.toml` / `uv.lock` / `.python-version` | 建虚拟环境、锁 Python 版本、`uv run` 启动        |
-| 后端 | ruff（系统装）   | `pyproject.toml` 的 `[tool.ruff]`                | 静态检查，不进项目依赖                           |
-| 前端 | **pnpm**         | `package.json` / `pnpm-lock.yaml`                | 前端工具链与任务入口（`dev/lint/fmt/check/golden`） |
-| 前端 | oxlint           | `package.json` devDependencies / `.oxlintrc.json` | 静态检查，Rust 实现，版本锁定                    |
-| 前端 | oxfmt            | `package.json` devDependencies / `.oxfmtrc.json`  | 格式化，Rust 实现，版本锁定                      |
+| 侧   | 工具           | 配置                                              | 用途                                                |
+| :--- | :------------- | :------------------------------------------------ | :-------------------------------------------------- |
+| 后端 | **uv**         | `pyproject.toml` / `uv.lock` / `.python-version`  | 建虚拟环境、锁 Python 版本、`uv run` 启动           |
+| 后端 | ruff（系统装） | `pyproject.toml` 的 `[tool.ruff]`                 | 静态检查，不进项目依赖                              |
+| 前端 | **pnpm**       | `package.json` / `pnpm-lock.yaml`                 | 前端工具链与任务入口（`dev/lint/fmt/check/golden`） |
+| 前端 | oxlint         | `package.json` devDependencies / `.oxlintrc.json` | 静态检查，Rust 实现，版本锁定                       |
+| 前端 | oxfmt          | `package.json` devDependencies / `.oxfmtrc.json`  | 格式化，Rust 实现，版本锁定                         |
 
 `.python-version` 钉 3.14，ruff 的 `target-version = "py314"`，本地统一在 3.14 上跑；
 `pyproject.toml` 的 `requires-python = ">=3.11"` 是代码下界（`datetime.UTC` 要 3.11、
@@ -44,7 +44,7 @@ PORT=8123 pnpm start           # = uv run python -m server
 ```bash
 # 默认：compose.compose()，零依赖，~1 ms
 SURVIVOR_SOLVER=milp uv run python -m server   # scipy + HiGHS，~6–12 ms，结果相同
-uv run python meal-planner/scripts/test_milp.py   # 2880 组参数验两后端等价
+uv run python survivor/scripts/test_milp.py   # 2880 组参数验两后端等价
 ```
 
 MILP 把「1 蛋白 + 2 蔬菜 + 1 主食」建成 0-1 整数模型，四档放宽与字典序判据
@@ -57,7 +57,8 @@ MILP 把「1 蛋白 + 2 蔬菜 + 1 主食」建成 0-1 整数模型，四档放�
 pnpm lint      # oxlint：未定义名、未用变量、重复键、不可达代码
 pnpm fmt       # oxfmt 写回 web/js
 pnpm check     # lint + 格式检查，提交前跑这个
-pnpm test      # HTTP 层门禁：真起服务打 28 条断言
+pnpm test      # HTTP 层门禁：真起服务打 32 条断言
+pnpm boundaries # 纯函数边界：入参类型、外部接口形状、除零
 pnpm golden    # 15 个确定性响应的基线，重构期间守行为
 pnpm milp      # 2880 组参数验两后端等价
 pnpm verify    # 上面全部 + selfcheck 十二段 + ruff，发布前跑这个
@@ -88,7 +89,7 @@ survivor/
 ├── Dockerfile / .dockerignore
 ├── .oxlintrc.json         # 规则：correctness + no-undef / no-var
 ├── .oxfmtrc.json          # 格式化口径（与 prettier 一致）
-├── .oxfmtignore           # 排除 css / html / md
+├── survivor           # 排除 css / html / md
 ├── meal-planner/          # 规则 + 数据 + 命令行脚本（唯一真源）
 │   ├── data/              # 8 份 JSON，全部由 scripts/gen.py 生成
 │   ├── scripts/           # 排餐、报价、保鲜、自检
@@ -101,9 +102,10 @@ survivor/
 │   ├── geo.py             # 坐标 → 城市 / 月份 / 天气事件 / 价格档
 │   ├── guard.py           # 并发闸门与按 IP 计数：防误用，不是安全边界
 │   ├── __main__.py        # python -m server
-│   └── test_api.py        # HTTP 层门禁：真起服务，28 项
+│   └── test_api.py        # HTTP 层门禁：真起服务，32 项
 ├── tests/
 │   ├── golden.py          # 响应基线录制 / 校验
+│   ├── test_boundaries.py # 纯函数边界门禁：9 项
 │   └── golden/            # 15 个确定性响应的 JSON
 ├── docs/
 │   ├── architecture.md    # 进程模型、目录边界、两种托管模式
@@ -122,6 +124,7 @@ survivor/
         └── views/         # 今晚吃什么 / 采购 / 参考
 ```
 
+survivor
 每个端点都是 `(params: dict) -> dict`，与 HTTP 框架无关；换 FastAPI 只改
 `routes.py` 的路由表。`server/` 下的模块名刻意不与 `meal-planner/scripts/` 重名：
 两个目录同时在 `sys.path` 上，同名会让 import 静默指向另一边，所以地理折算叫
@@ -132,7 +135,7 @@ survivor/
 
 1. **前端零计算。** 热量、蛋白、钠、金额、包装单元数、条形宽度、百分比全部由
    `api.py` 从 `scripts/` 取来后直接返回，前端只做格式化。破这条就会出现
-   「网页一份数、脚本一份数」，等于把 `selfcheck.py` 白做。
+   「survivor，等于把 `selfcheck.py` 白做。
 2. **数据不复制。** `server/` 与 `web/` 不持有任何 JSON 副本，运行时读
    `meal-planner/data/`；整仓上传，天然单源。
 3. **发布前跑自检。** `python scripts/selfcheck.py` 十二段全绿才发布。
@@ -223,6 +226,7 @@ survivor/
 ## 改数据
 
 数据是产物，不是源。改 `scripts/gen.py` 里的内联表，然后：
+survivor
 
 ```bash
 cd meal-planner
@@ -244,8 +248,9 @@ uv run python scripts/selfcheck.py        # 十二段全绿
 镜像已设好 `HOST=0.0.0.0`。沙箱没有数据库，本项目也不需要——所有偏好存在浏览器
 `localStorage`。
 
-发布前跑 `pnpm verify`（自检十二段 + ruff + 前端 lint/格式 + HTTP 28 项 + golden 15 个响应
-+ MILP 2880 组等价性）。
+发布前跑 `pnpm verify`（自检十二段 + ruff + 前端 lint/格式 + HTTP 32 项 + 边界 9 项
+
+- golden 15 个响应 + MILP 2880 组等价性）。
 
 静态资源走弱 ETag + `Cache-Control: no-cache`：发布后下一次请求就拿到新版，
 未改动时回 304、不传实体。文件名不带 hash 也不用改构建。

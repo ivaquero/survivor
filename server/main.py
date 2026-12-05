@@ -38,7 +38,7 @@ PLACE_WINDOW = 60.0
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "meal-planner/1.0"
+    server_version = "survivor/1.0"
     protocol_version = "HTTP/1.1"
 
     def do_GET(self) -> None:
@@ -113,7 +113,7 @@ def main() -> None:
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
     static = str(webio.WEB) if webio.WEB else "未启用（API-only）"
-    print(f"meal-planner 已启动 http://{host}:{port}（静态目录 {static}）", flush=True)
+    print(f"survivor 已启动 http://{host}:{port}（静态目录 {static}）", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

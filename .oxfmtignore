@@ -1,5 +1,5 @@
 node_modules/
-meal-planner/
+survivor/
 
 # 紧凑的单行规则是刻意写法，展开成多行反而更难读，所以不交给格式化器。
 web/app.css
