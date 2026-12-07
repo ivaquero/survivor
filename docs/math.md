@@ -1,8 +1,11 @@
 # 组餐问题的数学建模
 
-本文把 `survivor/scripts/compose.py` 的选餐逻辑写成可复核的数学定义，并说明
-`compose_milp.py` 如何把同一问题转成 0-1 整数规划（MILP）。两个后端接口与返回值完全一致，
-由 `test_milp.py` 的 2880 组参数门禁守住。
+本篇是**实现级参考**：把 `survivor/scripts/compose.py` 的选餐逻辑写成可复核的数学定义，
+并说明 `compose_milp.py` 如何把同一问题转成 0-1 整数规划（MILP）。两个后端接口与返回值
+完全一致，由 `test_milp.py` 的 2880 组参数门禁守住。
+
+只想查判据阈值、日账口径或 CLI ↔ HTTP 对照，看 [`domain-rules.md`](./domain-rules.md)；
+本篇回答的是「为什么这样建模、两个后端凭什么等价」。
 
 ## 1. 问题定义
 
