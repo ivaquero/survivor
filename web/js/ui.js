@@ -13,9 +13,9 @@ function trim(n) {
 }
 
 /** 后端给的区间一律是 [下界, 上界]，两端相等就只印一个数。 */
-export function money(pair) {
-  if (!pair) return "—";
-  const [lo, hi] = pair;
+export function money(range) {
+  if (!range) return "—";
+  const [lo, hi] = range;
   return lo === hi ? `¥${trim(lo)}` : `¥${trim(lo)} – ${trim(hi)}`;
 }
 
@@ -23,9 +23,9 @@ export function money1(n) {
   return `¥${trim(n)}`;
 }
 
-export function pair(pair, unit = "") {
-  if (!pair) return "—";
-  const [lo, hi] = pair;
+export function pair(range, unit = "") {
+  if (!range) return "—";
+  const [lo, hi] = range;
   return lo === hi ? `${trim(lo)}${unit}` : `${trim(lo)}–${trim(hi)}${unit}`;
 }
 

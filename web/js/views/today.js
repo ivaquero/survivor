@@ -112,14 +112,15 @@ function dishRow(d) {
   </div>`;
 }
 
-function barRow(label, part, unit) {
-  const num = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
+const fmt1 = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
+
+function barRow(title, part, unit) {
   // 宽度与「有没有超」都是后端算好的（day.*.barPct / .over）：这里只填数字。
   return `
     <div class="day-row">
-      <span class="t">${label}</span>
+      <span class="t">${title}</span>
       <span class="bar"><i style="width:${part.barPct}%" data-over="${part.over ? 1 : 0}"></i></span>
-      <span class="n"><b>${part.pct}%</b><span>剩 ${num(part.left)} ${unit}</span></span>
+      <span class="n"><b>${part.pct}%</b><span>剩 ${fmt1(part.left)} ${unit}</span></span>
     </div>`;
 }
 

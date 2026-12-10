@@ -118,6 +118,8 @@ function scheduleShop() {
   shopTimer = setTimeout(loadShop, 260);
 }
 
+const settled = (r) => (r.status === "fulfilled" ? r.value : null);
+
 async function loadShop() {
   ctx.busy.shop = true;
   render();
@@ -132,15 +134,14 @@ async function loadShop() {
     api.fruit({ month: body.month }),
   ]);
 
-  const pick = (r) => (r.status === "fulfilled" ? r.value : null);
   const firstErr = [b, sw, sp, fr].find((r) => r.status === "rejected");
 
   ctx.data.shop = {
     inputs: body,
-    basket: pick(b),
-    shelf: pick(sw),
-    split: pick(sp),
-    fruit: pick(fr),
+    basket: settled(b),
+    shelf: settled(sw),
+    split: settled(sp),
+    fruit: settled(fr),
     error: firstErr ? firstErr.reason.message : "",
   };
   ctx.busy.shop = false;

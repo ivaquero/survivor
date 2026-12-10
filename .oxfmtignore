@@ -1,6 +1,11 @@
 node_modules/
 survivor/
 
+# golden 是 tests/golden.py --update 录出来的响应基线（json.dumps indent=1），
+# 而 oxfmt 会把短数组压成单行，两者无法互相复现：格式化后一旦重跑录制就会整片回退。
+# 属于机器生成的数据而非源码，不交给格式化器。
+tests/golden/
+
 # 紧凑的单行规则是刻意写法，展开成多行反而更难读，所以不交给格式化器。
 web/app.css
 web/index.html

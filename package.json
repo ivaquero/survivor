@@ -2,15 +2,14 @@
   "name": "survivor-web",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "packageManager": "pnpm@12.25.1",
   "description": "求生助手的前端静态资源（原生 ES modules，无构建步骤）",
+  "type": "module",
   "scripts": {
     "dev": "uv run server/main.py",
     "start": "uv run python -m server",
-    "lint": "oxlint -c .oxlintrc.json web/js",
-    "fmt": "oxfmt --ignore-path .oxfmtignore web/js",
-    "check": "oxlint -c .oxlintrc.json web/js && oxfmt --check --ignore-path .oxfmtignore web/js",
+    "lint": "oxlint -c .oxlintrc.json web",
+    "fmt": "oxfmt --ignore-path .oxfmtignore web .oxlintrc.json .oxfmtrc.json .vscode/settings.json package.json pyproject.toml",
+    "check": "oxlint -c .oxlintrc.json web && oxfmt --check --ignore-path .oxfmtignore web .oxlintrc.json .oxfmtrc.json .vscode/settings.json package.json pyproject.toml",
     "test": "uv run python server/test_api.py",
     "golden": "uv run python tests/golden.py",
     "boundaries": "uv run python tests/test_boundaries.py",
@@ -20,5 +19,6 @@
   "devDependencies": {
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0"
-  }
+  },
+  "packageManager": "pnpm@12.25.1"
 }

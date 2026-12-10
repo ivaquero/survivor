@@ -10,10 +10,8 @@
     "no-undef": "error",
     "no-var": "error",
     "eqeqeq": "warn",
-    "prefer-const": "warn"
+    "prefer-const": "warn",
+    "no-underscore-dangle": ["error", { "allow": ["__API_BASE__"] }]
   },
-  "ignorePatterns": [
-    "node_modules/**",
-    "survivor/**"
-  ]
+  "ignorePatterns": ["node_modules/**", "survivor/**"]
 }

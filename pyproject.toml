@@ -4,9 +4,7 @@ version = "0.1.0"
 description = "求生助手"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "scipy>=1.17.1",
-]
+dependencies = ["scipy>=1.17.1"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -24,32 +22,9 @@ docstring-code-format = true
 exclude = ["*.md"]
 
 [tool.ruff.lint]
-extend-select = [
-  "DTZ",
-  "E",
-  "F",
-  "I",
-  "ISC",
-  "NPY",
-  "PERF",
-  "RUF",
-  "S",
-  "SIM",
-  "TID",
-  "UP",
-  "W",
-]
+extend-select = ["DTZ", "E", "F", "I", "ISC", "NPY", "PERF", "RUF", "S", "SIM", "TID", "UP", "W"]
 fixable = ["ALL"]
-ignore = [
-  "RUF001",
-  "RUF002",
-  "RUF003",
-  "E501",
-  "S101",
-  "S310",
-  "S603",
-  "ISC004",
-]
+ignore = ["RUF001", "RUF002", "RUF003", "E501", "S101", "S310", "S603", "ISC004"]
 unfixable = []
 
 [tool.ruff.lint.pydocstyle]

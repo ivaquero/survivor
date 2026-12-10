@@ -129,6 +129,11 @@ function ovenCard(ref) {
   </section>`;
 }
 
+const table = (list, cols) =>
+  `<table class="tbl"><thead><tr>${cols
+    .map((c) => `<th>${c}</th>`)
+    .join("")}</tr></thead><tbody>${list}</tbody></table>`;
+
 function overseasCard(ref) {
   const o = ref.overseas;
   const dep = ref.asian
@@ -140,11 +145,6 @@ function overseasCard(ref) {
     )
     .join("");
 
-  const rows = (list, cols) =>
-    `<table class="tbl"><thead><tr>${cols
-      .map((c) => `<th>${c}</th>`)
-      .join("")}</tr></thead><tbody>${list}</tbody></table>`;
-
   return `
   <section class="card">
     <h2>出国厨房对照</h2>
@@ -154,7 +154,7 @@ function overseasCard(ref) {
     <details class="week">
       <summary><div class="w-title">食材对照</div><span class="hint" style="font-size:11px">${o.ingredients.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
-        ${rows(
+        ${table(
           o.ingredients
             .map(
               (x) => `<tr>
@@ -173,7 +173,7 @@ function overseasCard(ref) {
     <details class="week">
       <summary><div class="w-title">调料对照</div><span class="hint" style="font-size:11px">${o.seasonings.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
-        ${rows(
+        ${table(
           o.seasonings
             .map(
               (x) => `<tr>
@@ -193,7 +193,7 @@ function overseasCard(ref) {
     <details class="week">
       <summary><div class="w-title">半成品</div><span class="hint" style="font-size:11px">${o.semiProducts.length} 项</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="w-body">
-        ${rows(
+        ${table(
           o.semiProducts
             .map(
               (x) => `<tr>
@@ -245,16 +245,17 @@ export function onAction() {
   /* 本页没有动作按钮 */
 }
 
+const fieldVal = (id) => document.getElementById(id)?.value.trim() || "";
+
 export function onInput(el) {
   if (!el.id?.startsWith("cv-")) return;
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    const val = (id) => document.getElementById(id)?.value.trim() || "";
     const params = {
-      saltG: val("cv-salt"),
-      oilMl: val("cv-oil"),
-      kj: val("cv-kj"),
-      celsius: val("cv-c"),
+      saltG: fieldVal("cv-salt"),
+      oilMl: fieldVal("cv-oil"),
+      kj: fieldVal("cv-kj"),
+      celsius: fieldVal("cv-c"),
     };
     const out = document.getElementById("conv-out");
     if (!out) return;

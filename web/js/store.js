@@ -11,10 +11,11 @@
 // 换 key 让旧值失效，比写迁移更不容易出错。
 const KEY = "survivor/v7";
 
+const pad2 = (n) => String(n).padStart(2, "0");
+
 // 本地日期，不用 toISOString()：那是 UTC，晚上十点以后会跳到第二天。
 export function todayKey(d = new Date()) {
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
 function lastSevenDays(log) {
