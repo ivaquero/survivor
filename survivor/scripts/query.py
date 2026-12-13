@@ -172,6 +172,18 @@ def pad(s, n, right=False):
     return gap + s if right else s + gap
 
 
+def table(head, cells, right=()):
+    """按显示宽度补空格打表。中日韩字符占两格，不能用 str.ljust。"""
+    rows = [head, *cells]
+    widths = [max(width(c[i]) for c in rows) for i in range(len(head))]
+    out = []
+    for k, c in enumerate(rows):
+        out.append("  ".join(pad(x, widths[i], right=i in right) for i, x in enumerate(c)))
+        if k == 0:
+            out.append("  ".join("-" * w for w in widths))
+    return out
+
+
 def main_table(rows):
     """把筛选结果打成表；主料列只取前三味，看细节用 --json。"""
     if not rows:

@@ -7,7 +7,8 @@ export function esc(s) {
   );
 }
 
-function trim(n) {
+/** 一位小数：整数不带 `.0`，所以 5 印成 "5"、5.25 印成 "5.3"。全站唯一的数字口径。 */
+export function trim(n) {
   const v = Math.round(n * 10) / 10;
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
@@ -62,4 +63,19 @@ export function urgencyTag(action) {
   const hot = /今明|马上|尽快/.test(action);
   const cool = /照常|常温|冷冻/.test(action);
   return `<span class="tag ${hot ? "hot" : cool ? "cool" : ""}">${esc(action)}</span>`;
+}
+
+/**
+ * 表格骨架：`rows` 是已经拼好的 `<tr>` 串，`cols` 声明表头。
+ *
+ * 列写成 `"品名"`（左对齐）或 `["包数", "num"]`（右对齐，配 `.num` 的等宽数字）。
+ * 这个 helper 之前只在 `refs.js` 里、且不支持 `num`，所以 `ovenCard` 与 `shop.js`
+ * 的三张表各自手写了 `<table class="tbl"><thead>` 骨架——四份骨架唯一的区别就是
+ * 那几个 `class="num"`，正是最容易漏写一个 `<th>` 而浏览器不报错的地方。
+ */
+export function table(rows, cols) {
+  const head = cols
+    .map((c) => (Array.isArray(c) ? `<th class="${c[1]}">${esc(c[0])}</th>` : `<th>${esc(c)}</th>`))
+    .join("");
+  return `<table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
 }

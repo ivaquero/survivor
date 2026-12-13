@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { esc, pair, skeleton, toast } from "../ui.js";
+import { esc, pair, skeleton, table, toast } from "../ui.js";
 
 export const label = "参考";
 
@@ -107,32 +107,25 @@ function ovenCard(ref) {
   <section class="card">
     <h2>烤箱与披萨钠账</h2>
     <p class="sub">英国与欧洲大陆的租房烤箱默认 fan，北美多为上下火；华氏取刻度盘整数档。</p>
-    <table class="tbl">
-      <thead><tr><th>用途</th><th class="num">上下火</th><th class="num">风扇</th><th class="num">℉</th></tr></thead>
-      <tbody>
-        ${ref.oven
-          .map(
-            (r) => `<tr>
+    ${table(
+      ref.oven
+        .map(
+          (r) => `<tr>
               <td class="name">${esc(r.use)}</td>
               <td class="num">${r.conventionalC} ℃</td>
               <td class="num">${r.fanC} ℃</td>
               <td class="num">${r.fahrenheit}</td>
             </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
+        )
+        .join(""),
+      ["用途", ["上下火", "num"], ["风扇", "num"], ["℉", "num"]]
+    )}
     <div class="note warn">
       一张 ${p.grams} g 冷冻披萨整张 ${pair(p.sodiumMg, " mg")} 钠（${pair(p.saltG, " g")} 盐），
       占日上限 ${pair(p.shareOfDailyLimit, "%")}；切半后 ${pair(p.halfSodiumMg, " mg")}。
     </div>
   </section>`;
 }
-
-const table = (list, cols) =>
-  `<table class="tbl"><thead><tr>${cols
-    .map((c) => `<th>${c}</th>`)
-    .join("")}</tr></thead><tbody>${list}</tbody></table>`;
 
 function overseasCard(ref) {
   const o = ref.overseas;

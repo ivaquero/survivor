@@ -1,0 +1,256 @@
+
+  <section class="card">
+    <div class="row-between">
+      <h2>采购</h2>
+      <span class="hint">CNY</span>
+    </div>
+    <p class="sub">每周固定周转是底价，与这周做哪几道菜无关；自选菜只在它之上补差额。金额按所选超市的挂牌价算，已含季节、天气与损耗折价。</p>
+
+    <div class="seg" role="group" aria-label="采购来源">
+      <button data-act="mode" data-mode="baseline" aria-pressed="true">固定周转</button>
+      <button data-act="mode" data-mode="dishes" aria-pressed="false">加自选菜</button>
+    </div>
+
+    <p class="sub" style="margin:0 0 4px;font-size:12px">
+             固定周转共 15 项，每周都买、不随菜单变。想加菜就切到「加自选菜」。
+           </p>
+
+    
+    <div class="loc">
+      <div class="note warn" style="margin-top:0">
+        <b>没拿到定位</b>：用户拒绝了定位。
+        下面按「本月 · 不折算天气 · 一线基准价」算，数字仍然可用。
+      </div>
+      
+  <details class="tune" open>
+    <summary>识别不对？手动指定</summary>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="field">
+        <div class="field-head"><label for="ov-location">价格档</label></div>
+        <select id="ov-location" data-bind="locationOverride"><option value="">跟定位走</option><option value="origin" >产地城市</option><option value="tier1" >一线城市</option><option value="tier2" >新一线 / 二线</option></select>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ov-weather">天气</label></div>
+        <select id="ov-weather" data-bind="weatherOverride"><option value="">跟天气走</option><option value="none" >不折算天气</option><option value="heat" >强制按高温</option><option value="rainstorm" >强制按暴雨 / 台风</option><option value="coldwave" >强制按寒潮</option></select>
+      </div>
+    </div>
+    <p class="sub" style="margin:0;font-size:11.5px">
+      价格档只改地区系数（一线 1.0 / 二线 0.88–0.96 / 产地 0.8–0.9）；天气只改生鲜的季节外溢价。
+    </p>
+    
+  </details>
+      <div class="loc-foot">
+        <button class="btn ghost small" data-act="relocal">再试一次定位</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <div class="field-head"><label for="channel">超市</label><span class="hint">只对水果有价格优势，别在这里买肉和菜</span></div>
+      <select id="channel" data-bind="channel"><option value="hemaxian" >盒马鲜生</option><option value="taoxiaopang" >淘小胖</option><option value="xianfeng" selected>鲜丰</option><option value="auto" >按品项分工（三家混买）</option></select>
+    </div>
+  </section>
+  <section class="card">
+    <div class="row-between">
+      <h2>每周固定周转</h2>
+      <span class="hint">7 月 · 未报天气</span>
+    </div>
+    <p class="sub">一线城市 · 15 个品类 / 22 件</p>
+
+    
+      <div class="ch-group">
+        <div class="ch-head"><span>淘小胖</span><span>¥27.9 – 67.9</span></div>
+        <table class="tbl"><thead><tr><th>品名</th><th class="num">包数</th><th class="num">小计</th></tr></thead><tbody><tr>
+                <td class="name">叶菜（青菜 / 菠菜 / 娃娃菜）<span class="tag cool">固定周转</span><span class="tag hot">今明两天用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    把 350–500 g · 单价 ¥3.2 – 9.3
+                  </div>
+                </td>
+                <td class="num">2</td>
+                <td class="num">¥6.4 – 18.6</td>
+              </tr><tr>
+                <td class="name">番茄<span class="tag cool">固定周转</span><span class="tag ">7 天内用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    斤 400–500 g · 单价 ¥2.8 – 7.8
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥2.8 – 7.8</td>
+              </tr><tr>
+                <td class="name">土豆<span class="tag cool">固定周转</span><span class="tag ">阴凉存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    袋 500–1000 g · 单价 ¥2.7 – 6.5
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥2.7 – 6.5</td>
+              </tr><tr>
+                <td class="name">洋葱<span class="tag cool">固定周转</span><span class="tag ">阴凉存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    袋 500–1000 g · 单价 ¥2.7 – 6.5
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥2.7 – 6.5</td>
+              </tr><tr>
+                <td class="name">胡萝卜<span class="tag cool">固定周转</span><span class="tag ">阴凉存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    袋 500–1000 g · 单价 ¥2.7 – 6.5
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥2.7 – 6.5</td>
+              </tr><tr>
+                <td class="name">鸡蛋<span class="tag cool">固定周转</span><span class="tag ">冷藏存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盘 500–600 g · 单价 ¥6.8 – 13
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥6.8 – 13</td>
+              </tr><tr>
+                <td class="name">北豆腐<span class="tag cool">固定周转</span><span class="tag hot">今明两天用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    块 250–300 g · 单价 ¥1.9 – 4.5
+                  </div>
+                </td>
+                <td class="num">2</td>
+                <td class="num">¥3.8 – 9</td>
+              </tr></tbody></table>
+      </div>
+      <div class="ch-group">
+        <div class="ch-head"><span>盒马鲜生</span><span>¥158.2 – 309.3</span></div>
+        <table class="tbl"><thead><tr><th>品名</th><th class="num">包数</th><th class="num">小计</th></tr></thead><tbody><tr>
+                <td class="name">鸡胸肉<span class="tag cool">固定周转</span><span class="tag cool">冷冻存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盒 250–300 g · 单价 ¥12 – 22.3
+                  </div>
+                </td>
+                <td class="num">2</td>
+                <td class="num">¥24 – 44.6</td>
+              </tr><tr>
+                <td class="name">牛肉末<span class="tag cool">固定周转</span><span class="tag cool">冷冻存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盒 200–200 g · 单价 ¥17.5 – 31.5
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥17.5 – 31.5</td>
+              </tr><tr>
+                <td class="name">三文鱼排<span class="tag cool">固定周转</span><span class="tag hot">今明两天用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盒 150–200 g · 单价 ¥30.6 – 55.1
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥30.6 – 55.1</td>
+              </tr><tr>
+                <td class="name">西兰花<span class="tag cool">固定周转</span><span class="tag cool">7 天内用完，可先分装冷冻</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    颗 300–350 g · 单价 ¥4.6 – 9.6
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥4.6 – 9.6</td>
+              </tr><tr>
+                <td class="name">菌菇（口蘑 / 香菇）<span class="tag cool">固定周转</span><span class="tag ">7 天内用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盒 150–200 g · 单价 ¥7.3 – 16.6
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥7.3 – 16.6</td>
+              </tr><tr>
+                <td class="name">净菜沙拉<span class="tag cool">固定周转</span><span class="tag hot">今明两天用完</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    袋 150–200 g · 单价 ¥10.6 – 22.8
+                  </div>
+                </td>
+                <td class="num">2</td>
+                <td class="num">¥21.2 – 45.6</td>
+              </tr><tr>
+                <td class="name">无糖酸奶<span class="tag cool">固定周转</span><span class="tag ">冷藏存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    盒 380–420 g · 单价 ¥9.8 – 19.7
+                  </div>
+                </td>
+                <td class="num">4</td>
+                <td class="num">¥39.2 – 78.8</td>
+              </tr><tr>
+                <td class="name">混合坚果<span class="tag cool">固定周转</span><span class="tag ">阴凉存放</span>
+                  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                    袋 140–160 g · 单价 ¥13.8 – 27.5
+                  </div>
+                </td>
+                <td class="num">1</td>
+                <td class="num">¥13.8 – 27.5</td>
+              </tr></tbody></table>
+      </div>
+
+    <div class="total-bar">
+      <span>合计（含损耗前）</span>
+      <b>¥186.1 – 377.2</b>
+    </div>
+    <dl class="kv" style="margin-top:10px">
+      <dt>折算到口成本</dt><dd>¥199.6 – 429.5</dd>
+      <dt>其中固定周转</dt><dd>15 项 · ¥273.9</dd>
+    </dl>
+    
+    <div class="note plain">
+      「折算到口」把损耗摊进去；只看标价会误判「量大价低」。固定周转每周都买，加菜只补差额，不叠加。
+    </div>
+  </section>
+  <section class="card">
+    <h2>必须分装</h2>
+    <p class="sub">保鲜期撑不到下轮采购、又冻得住的才拆。不在这张表里的不用动。</p>
+    <table class="tbl"><thead><tr><th>品名</th><th class="num">件数</th><th class="num">冻住</th></tr></thead><tbody><tr>
+              <td class="name">三文鱼排
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  室温有效 1 天 · 可吃 1 餐 · 建议 1 件分袋
+                </div>
+              </td>
+              <td class="num">1</td>
+              <td class="num">60 天</td>
+            </tr><tr>
+              <td class="name">西兰花
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  室温有效 4 天 · 可吃 2 餐 · 建议 1 件分袋
+                </div>
+              </td>
+              <td class="num">1</td>
+              <td class="num">60 天</td>
+            </tr></tbody></table>
+    <div class="note">拆完分袋压平再冻：一袋一顿，别冻成一大块，解冻次数决定口感。</div>
+  </section>
+  <section class="card">
+    <div class="row-between">
+      <h2>水果</h2>
+      <span class="hint">7 月 · 7 天</span>
+    </div>
+    <p class="sub">每日 250 g 是可食部；毛重要除以可食率。这周目标 1750 g 可食，实得 1750 g，毛重 2390 g（约 4.8 斤）。</p>
+    <table class="tbl"><thead><tr><th>品种</th><th class="num">毛重</th><th class="num">先吃</th></tr></thead><tbody><tr>
+              <td class="name">西瓜
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  1/4 只 · 可食 600 g · 应季
+                </div>
+              </td>
+              <td class="num">1000 g</td>
+              <td class="num">1–2 天</td>
+            </tr><tr>
+              <td class="name">梨
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  2–4 个 · 可食 575 g
+                </div>
+              </td>
+              <td class="num">710 g</td>
+              <td class="num">3–5 天</td>
+            </tr><tr>
+              <td class="name">苹果
+                <div class="meta" style="font-size:11.5px;color:var(--muted)">
+                  3–4 个 · 可食 575 g
+                </div>
+              </td>
+              <td class="num">680 g</td>
+              <td class="num">6–7 天</td>
+            </tr></tbody></table>
+    <div class="total-bar"><span>这一周水果</span><b>¥14.1 – 30.6</b></div>
+  </section>

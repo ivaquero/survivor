@@ -312,16 +312,8 @@ def check():
     return errs
 
 
-def _table(head, cells, right=()):
-    """按显示宽度补空格打表。中日韩字符占两格，不能用 str.ljust。"""
-    rows = [head, *cells]
-    widths = [max(query.width(c[i]) for c in rows) for i in range(len(head))]
-    out = []
-    for k, c in enumerate(rows):
-        out.append("  ".join(query.pad(x, widths[i], right=i in right) for i, x in enumerate(c)))
-        if k == 0:
-            out.append("  ".join("-" * w for w in widths))
-    return out
+# 打表逻辑与 query.width/query.pad 是一套，收进 query.table 免得三处各自漂移。
+_table = query.table
 
 
 def _yuan(pair):

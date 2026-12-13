@@ -1,0 +1,211 @@
+
+  <section class="card">
+    <div class="row-between">
+      <h2>条件</h2>
+      <button class="btn ghost small" data-act="reset-form">恢复默认</button>
+    </div>
+    <p class="sub">没给的按默认走：一人、平底锅 + 汤锅 + 烤箱、三家渠道、日常吃法。不用为了填满而编。</p>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="kcal">目标热量</label>
+        <span class="hint">留空则按日额度倒推（约 701 kcal）</span>
+      </div>
+      <input id="kcal" type="number" inputmode="numeric" min="100" max="3000" step="10"
+        placeholder="自动" value="" data-bind="kcal" />
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="proteinMin">蛋白下限</label>
+        <span class="val" id="val-proteinMin">30 g</span>
+      </div>
+      <input id="proteinMin" type="range" min="20" max="45" step="5"
+        value="30" data-bind="proteinMin" />
+      <p class="sub fine">
+        这是下限，不是目标。701 kcal 的一餐里 35 g 就到 20% 供能的上限了——再往上顶，
+        蛋白会挤掉碳水，而蛋白食物也是钠与钱的大头。
+      </p>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="minutes">最长单菜用时</label>
+        <span class="val" id="val-minutes">25 分</span>
+      </div>
+      <input id="minutes" type="range" min="10" max="45" step="5"
+        value="25" data-bind="minutes" />
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>盐怎么放</label>
+        <span class="hint">按菜量给，不按道</span>
+      </div>
+      <p class="sub fine">
+        100 g 的碟子 0.2 g、220 g 的炒青菜 0.3 g——盐跟着菜量走，不按「每道 0.3 g」发。
+        大盘菜照小碟的盐量会淡，淡了必补——补的那一撮不在账上。这一项不给调，改了就不是这道菜了。
+      </p>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="have-input">冰箱里有什么</label>
+        <span class="hint">调料算常备，不用填</span>
+      </div>
+      <div class="chips" id="have-chips"><span class="hint" style="font-size:12px;color:var(--muted)">没填就按「只用调料也能做的菜」算</span></div>
+      <input id="have-input" type="text" list="ing-list" autocomplete="off"
+        placeholder="输入食材名，回车加入" data-enter="have" style="margin-top:8px" />
+      <datalist id="ing-list"><option value="鸡胸肉"></option><option value="猪里脊 / 梅花肉"></option><option value="牛肉末"></option><option value="三文鱼排"></option><option value="鸡腿（带骨）"></option><option value="猪前腿 / 五花"></option><option value="鸡蛋"></option><option value="北豆腐"></option><option value="无糖酸奶"></option><option value="叶菜（青菜 / 菠菜 / 娃娃菜）"></option><option value="西兰花"></option><option value="番茄"></option><option value="土豆"></option><option value="洋葱"></option><option value="胡萝卜"></option><option value="黄瓜"></option><option value="彩椒"></option><option value="净菜沙拉"></option><option value="菌菇（口蘑 / 香菇）"></option><option value="大米"></option><option value="意面"></option><option value="燕麦片"></option><option value="藜麦"></option><option value="混合坚果"></option><option value="水果（苹果 / 橙 / 香蕉）"></option><option value="果切"></option><option value="柠檬"></option><option value="冷冻披萨（8 寸）"></option><option value="现成饼底 / 面团"></option><option value="墨西哥饼皮"></option><option value="速冻饺子"></option><option value="熟食烤鸡"></option><option value="冷冻烧麦"></option><option value="速冻意面 / 千层面"></option><option value="腌制鸡胸"></option><option value="调味鱼排"></option><option value="半成品小炒包"></option><option value="黄油"></option><option value="冷冻虾仁"></option><option value="抱子甘蓝"></option><option value="皮塔饼"></option><option value="盐（海盐 / 岩盐）"></option><option value="黑胡椒（整粒 + 磨瓶）"></option><option value="橄榄油"></option><option value="米醋或苹果醋"></option><option value="干牛至"></option><option value="干百里香"></option><option value="干罗勒"></option><option value="月桂叶"></option><option value="红椒粉（paprika）"></option><option value="孜然"></option><option value="干辣椒碎"></option><option value="干香菇"></option><option value="蒜"></option><option value="姜"></option><option value="番茄膏（小罐）"></option><option value="第戎芥末（小罐）"></option><option value="玉米淀粉"></option><option value="小苏打"></option><option value="冷冻豌豆"></option><option value="烘焙纸 / 锡纸"></option><option value="冷冻保鲜袋"></option></datalist>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" data-bind="allowSemi"  />
+      允许半成品当蛋白项
+    </label>
+
+    <div class="actions">
+      <button class="btn primary" data-act="compose" >
+        组一餐
+      </button>
+    </div>
+  </section>
+  <section class="card receipt">
+    <div class="row-between">
+      <h2>这一餐</h2>
+      <span class="hint">目标 701 kcal</span>
+    </div>
+    <p class="sub">4 道 · 最长 30 分钟 · 按时做完 · 共 520 g</p>
+
+    
+  <div class="dish">
+    <span class="role">蛋白</span>
+    <div>
+      <div class="name">蒜香虾</div>
+      <div class="meta">1 份 · 煎 中火 2 分钟/面 · 8 分</div>
+      <div class="meta">解冻后彻底擦干</div>
+    </div>
+    <div class="nums">
+      <b>129</b> kcal<br />
+      蛋白 18 g<br />
+      <span class="">钠 245 mg</span>
+    </div>
+  </div>
+  <div class="dish">
+    <span class="role">生菜</span>
+    <div>
+      <div class="name">蒜香菠菜</div>
+      <div class="meta">半把、2 瓣 · 焯 + 拌 — · 8 分</div>
+      <div class="meta">焯后挤干水再拌</div>
+    </div>
+    <div class="nums">
+      <b>57</b> kcal<br />
+      蛋白 4.8 g<br />
+      <span class="">钠 227 mg</span>
+    </div>
+  </div>
+  <div class="dish">
+    <span class="role">熟菜</span>
+    <div>
+      <div class="name">烤抱子甘蓝</div>
+      <div class="meta">1 份 · 烤 200 ℃ 20 分钟 · 25 分</div>
+      <div class="meta">对半切，切面朝下</div>
+    </div>
+    <div class="nums">
+      <b>87</b> kcal<br />
+      蛋白 3.4 g<br />
+      <span class="">钠 105 mg</span>
+    </div>
+  </div>
+  <div class="dish">
+    <span class="role">主食</span>
+    <div>
+      <div class="name">杂粮饭</div>
+      <div class="meta">75 g、25 g · 煮 水米 1:1.2 · 30 分</div>
+      <div class="meta">藜麦先冲洗去皂苷</div>
+    </div>
+    <div class="nums">
+      <b>352</b> kcal<br />
+      蛋白 9.1 g<br />
+      <span class="">钠 85 mg</span>
+    </div>
+  </div>
+
+    <div class="sauce">
+      <b>油醋汁</b>：橄榄油 5 ml + 醋 5 ml + 芥末 2 g + 盐 0.2 g
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k">热量</div><div class="v">671<small> kcal</small></div></div>
+      <div class="metric"><div class="k">蛋白</div><div class="v">35.4<small> g</small></div></div>
+      <div class="metric"><div class="k">钠</div><div class="v">742<small> mg</small></div></div>
+      <div class="metric"><div class="k">脂肪供能</div><div class="v">24<small> %</small></div></div>
+    </div>
+
+    
+  <div class="day">
+    <div class="row-between">
+      <b>今天</b>
+      <span class="hint">已排 1 餐 / 2 · 早餐 470 kcal · 水果 128 kcal · 还剩 1 餐</span>
+    </div>
+    
+    <div class="day-row">
+      <span class="t">钠</span>
+      <span class="bar"><i style="width:53%" data-over="0"></i></span>
+      <span class="n"><b>53%</b><span>剩 950 mg</span></span>
+    </div>
+    
+    <div class="day-row">
+      <span class="t">油</span>
+      <span class="bar"><i style="width:49%" data-over="0"></i></span>
+      <span class="n"><b>49%</b><span>剩 14.2 g</span></span>
+    </div>
+    
+    <div class="day-row">
+      <span class="t">热量</span>
+      <span class="bar"><i style="width:63%" data-over="0"></i></span>
+      <span class="n"><b>63%</b><span>剩 731 kcal</span></span>
+    </div>
+    <p class="sub fine">
+      钠 = 餐 1 742 + 早餐 148 + 预留 160 mg · 下一餐最多 <b>840 mg</b>
+    </p>
+    <p class="sub fine">
+      蔬菜 310 g（两餐 520~900 g）
+      · 蛋白 58.3 g，供能 18%（上限 20%）
+      · 供能比 蛋 21% / 脂 24% / 碳 54%
+    </p>
+    
+  </div>
+    
+  <div class="week">
+    <div class="row-between">
+      <b>这一周</b>
+      <span class="hint">最近 0 天有记录 · 蛋按完整一周基线计</span>
+    </div>
+    <div class="week-grid">
+      <div><span>蛋</span><b>7 枚</b><small>早餐 350 g + 正餐 0 g / 350 g</small></div>
+      <div><span>鱼虾</span><b>0 次</b><small>至少 2 次 · 还差 2 次</small></div>
+      <div><span>畜禽肉</span><b>0 g</b><small>上限 500 g · 剩 500 g</small></div>
+    </div>
+    <p class="sub fine">
+      蛋的 7 枚按完整一周的每日早餐计（7 × 50 g），一周 350 g 用满 350 g 上限，正餐因此不排蛋；与记录了几天无关。 周账只翻最近 7 天，跨天不会把记录清掉；清今天只减今天。
+    </p>
+  </div>
+
+    <div class="judge">判断：蛋白供能 21% 超 20%（35.4 g / 671 kcal）——把蛋白下限往下调 5 g，比加一份菜有效</div>
+    <div class="note">没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效</div>
+    
+    
+
+    <div class="actions">
+      <button class="btn primary" data-act="log-meal" >我吃了，记下这一餐</button>
+      <button class="btn" data-act="to-purchase">把这餐加进采购</button>
+      <button class="btn ghost" data-act="copy-meal">复制成文本</button>
+      
+    </div>
+    <p class="sub limits">
+      偏差 -4% · 这一餐可用钠 840 mg（一餐上限 840）· 
+      盐密度 0.15% · 蔬菜目标 260~450 g · 
+      蛋白下限 30 g。同样的条件只会得到同一组菜，想换就改条件。
+    </p>
+  </section>

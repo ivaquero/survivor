@@ -1,0 +1,385 @@
+
+  <section class="card">
+    <h2>换算器</h2>
+    <p class="sub">这些常数只在 <code>scripts/rules.py</code> 里写一次，界面上不自己乘。</p>
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-head"><label for="cv-salt">盐（g）</label></div>
+        <input id="cv-salt" type="number" inputmode="decimal" step="0.1" placeholder="1.0" />
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="cv-oil">油（ml）</label></div>
+        <input id="cv-oil" type="number" inputmode="decimal" step="1" placeholder="10" />
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="cv-kj">能量（kJ）</label></div>
+        <input id="cv-kj" type="number" inputmode="decimal" step="10" placeholder="1200" />
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="cv-c">烤箱（℃）</label></div>
+        <input id="cv-c" type="number" inputmode="numeric" step="5" placeholder="200" />
+      </div>
+    </div>
+    <div id="conv-out" style="margin-top:4px"><p class="sub" style="margin:6px 0 0">填入任意一项即可换算：盐→钠、油→热量、kJ→kcal、烤箱温度。</p></div>
+    <p class="sub" style="margin:10px 0 0;font-size:11.5px">
+      ℉ 是精确换算；烤箱刻度盘取整档，实际设哪个见下面那张对照表。
+    </p>
+  </section>
+  <section class="card">
+    <h2>盐预算与餐盘锚点</h2>
+    <p class="sub">WHO 上限每天 5 g 盐（2000 mg 钠）。盐按菜量 0.15% 给，取到 0.1 g——不按「每道 0.3 g」发。</p>
+    <dl class="kv">
+      <dt>每天</dt><dd>5 g / 2000 mg</dd>
+      <dt>每 100 g 菜</dt><dd>约 0.15 g 盐（取到 0.1 g）</dd>
+      <dt>100 g 一碟</dt><dd>0.2 g / 80 mg</dd><dt>150 g 一碟</dt><dd>0.2 g / 80 mg</dd><dt>200 g 一碟</dt><dd>0.3 g / 120 mg</dd><dt>300 g 一碟</dt><dd>0.5 g / 200 mg</dd><dt>400 g 一碟</dt><dd>0.6 g / 240 mg</dd>
+      <dt>一餐四道合计</dt><dd>≤ 840 mg（含食材自带钠）</dd>
+      <dt>撒盐预留</dt><dd>每天 160 mg，进日账</dd>
+    </dl>
+    <div class="note plain">
+      每 100 g 菜约 0.15 g 盐，取到 0.1 g：100 g 的拍黄瓜 0.2 g、220 g 的炒青菜 0.3 g、355 g 的烤盘 0.5 g。同样一勺盐摊在大盘菜上会淡——淡了可以补，咸了补不回来
+    </div>
+    <h4>餐盘模型一餐 = 521 kcal</h4>
+    <dl class="kv" style="margin-top:6px">
+      <dt>蛋白 125 g</dt><dd>166 kcal</dd><dt>蔬菜 200 g</dt><dd>68 kcal</dd><dt>主食（生米） 70 g</dt><dd>242 kcal</dd>
+      <dt>油 5 ml</dt><dd>44 kcal</dd>
+    </dl>
+    <div class="note plain">
+      锚点 521 是餐盘模型，不是排餐目标。库里每份菜比它大，硬拿它当目标，每餐都会判超标。三个旋钮：主食 +10 g 生米 +35 kcal；油 −5 ml -44 kcal；蛋白 150 g → 100 g（鸡胸） -67 kcal。
+    </div>
+  </section>
+  <section class="card">
+    <h2>钠密度</h2>
+    <p class="sub">按每 100 g 计。密度高不等于吃得多：鸡精每 100 g 两万毫克，一次只放 1 g（200 mg）；生抽一次 5 ml（360 mg）。</p>
+    <div class="bar-row">
+          <span>食盐</span>
+          <span class="bar"><i style="width:100%"></i></span>
+          <span class="n">40000</span>
+        </div><div class="bar-row">
+          <span>鸡精</span>
+          <span class="bar"><i style="width:100%"></i></span>
+          <span class="n">20000</span>
+        </div><div class="bar-row">
+          <span>生抽</span>
+          <span class="bar"><i style="width:30%"></i></span>
+          <span class="n">5000–6000</span>
+        </div><div class="bar-row">
+          <span>豆瓣酱</span>
+          <span class="bar"><i style="width:24%"></i></span>
+          <span class="n">4800</span>
+        </div><div class="bar-row">
+          <span>味噌</span>
+          <span class="bar"><i style="width:24%"></i></span>
+          <span class="n">4800</span>
+        </div><div class="bar-row">
+          <span>老抽</span>
+          <span class="bar"><i style="width:23%"></i></span>
+          <span class="n">4500</span>
+        </div><div class="bar-row">
+          <span>蚝油</span>
+          <span class="bar"><i style="width:22%"></i></span>
+          <span class="n">4400</span>
+        </div><div class="bar-row">
+          <span>帕玛森芝士碎</span>
+          <span class="bar"><i style="width:6%"></i></span>
+          <span class="n">1200</span>
+        </div>
+    <div class="note">单位 mg/100 g。食盐是基准项，条形按满格截断。</div>
+  </section>
+  <section class="card">
+    <h2>烤箱与披萨钠账</h2>
+    <p class="sub">英国与欧洲大陆的租房烤箱默认 fan，北美多为上下火；华氏取刻度盘整数档。</p>
+    <table class="tbl"><thead><tr><th>用途</th><th class="num">上下火</th><th class="num">风扇</th><th class="num">℉</th></tr></thead><tbody><tr>
+              <td class="name">烤肉、烤根茎</td>
+              <td class="num">200 ℃</td>
+              <td class="num">180 ℃</td>
+              <td class="num">400</td>
+            </tr><tr>
+              <td class="name">烤鱼、烤蔬菜</td>
+              <td class="num">190 ℃</td>
+              <td class="num">170 ℃</td>
+              <td class="num">375</td>
+            </tr><tr>
+              <td class="name">低温复热</td>
+              <td class="num">160 ℃</td>
+              <td class="num">140 ℃</td>
+              <td class="num">325</td>
+            </tr><tr>
+              <td class="name">上色收尾</td>
+              <td class="num">220 ℃</td>
+              <td class="num">200 ℃</td>
+              <td class="num">425</td>
+            </tr></tbody></table>
+    <div class="note warn">
+      一张 300 g 冷冻披萨整张 1500–2100 mg 钠（3.8–5.3 g 盐），
+      占日上限 75–105%；切半后 750–1050 mg。
+    </div>
+  </section>
+  <section class="card">
+    <h2>出国厨房对照</h2>
+    <p class="sub">能在海外主超买到的，就不在亚超买。亚超的东西贵、周转慢、且大部分是钠糖重灾区。</p>
+    <div class="chips" style="margin-bottom:10px"><span class="tag cool">食材 2/18 需亚超</span><span class="tag cool">调料 2/12 需亚超，弃用 4</span><span class="tag cool">半成品 1/10 需亚超</span></div>
+
+    <details class="week">
+      <summary><div class="w-title">食材对照</div><span class="hint" style="font-size:11px">18 项</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="w-body">
+        <table class="tbl"><thead><tr><th>中文</th><th>当地叫法 / 替代</th></tr></thead><tbody><tr>
+                <td class="name">鸡胸肉</td>
+                <td>chicken breast fillet
+                  <div class="meta" style="font-size:11px;color:var(--muted)">更厚，需要拍平</div>
+                </td>
+              </tr><tr>
+                <td class="name">鸡腿</td>
+                <td>chicken thigh（bone-in / boneless）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">带骨更便宜，风味更好</div>
+                </td>
+              </tr><tr>
+                <td class="name">猪里脊</td>
+                <td>pork loin / pork tenderloin
+                  <div class="meta" style="font-size:11px;color:var(--muted)">后者更嫩更细</div>
+                </td>
+              </tr><tr>
+                <td class="name">猪排</td>
+                <td>pork chop
+                  <div class="meta" style="font-size:11px;color:var(--muted)">直接对应第 3 周的训练</div>
+                </td>
+              </tr><tr>
+                <td class="name">牛肉末</td>
+                <td>ground beef（5% / 15% fat）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">低脂款适合番茄酱</div>
+                </td>
+              </tr><tr>
+                <td class="name">三文鱼</td>
+                <td>salmon fillet
+                  <div class="meta" style="font-size:11px;color:var(--muted)">常见带皮，正好练皮朝下</div>
+                </td>
+              </tr><tr>
+                <td class="name">鳕鱼 / 鲈鱼</td>
+                <td>cod / sea bass fillet
+                  <div class="meta" style="font-size:11px;color:var(--muted)">无刺，适合锡纸烤</div>
+                </td>
+              </tr><tr>
+                <td class="name">叶菜（青菜、菠菜）</td>
+                <td>spinach、kale、Swiss chard
+                  <div class="meta" style="font-size:11px;color:var(--muted)">口感不同但处理法通用</div>
+                </td>
+              </tr><tr>
+                <td class="name">西兰花</td>
+                <td>broccoli
+                  <div class="meta" style="font-size:11px;color:var(--muted)">完全对应</div>
+                </td>
+              </tr><tr>
+                <td class="name">娃娃菜</td>
+                <td>baby bok choy（亚超）或 romaine 心<span class="tag hot">亚超</span>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">蒸的替代品很多</div>
+                </td>
+              </tr><tr>
+                <td class="name">黄瓜</td>
+                <td>cucumber
+                  <div class="meta" style="font-size:11px;color:var(--muted)">注意欧洲多为短黄瓜，水分更高</div>
+                </td>
+              </tr><tr>
+                <td class="name">菌菇</td>
+                <td>cremini / button mushroom
+                  <div class="meta" style="font-size:11px;color:var(--muted)">干煸效果更好</div>
+                </td>
+              </tr><tr>
+                <td class="name">土豆</td>
+                <td>potato（floury / waxy 两类）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">烤用 floury，煮用 waxy</div>
+                </td>
+              </tr><tr>
+                <td class="name">番茄</td>
+                <td>tomato + canned diced tomatoes
+                  <div class="meta" style="font-size:11px;color:var(--muted)">淡季用罐头，选无盐款</div>
+                </td>
+              </tr><tr>
+                <td class="name">豆腐</td>
+                <td>firm / extra-firm tofu（亚超）<span class="tag hot">亚超</span>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">需压水</div>
+                </td>
+              </tr><tr>
+                <td class="name">大米</td>
+                <td>jasmine / basmati
+                  <div class="meta" style="font-size:11px;color:var(--muted)">水米比略有差异，jasmine 更接近国内口感</div>
+                </td>
+              </tr><tr>
+                <td class="name">面粉</td>
+                <td>plain flour / all-purpose flour
+                  
+                </td>
+              </tr><tr>
+                <td class="name">淀粉</td>
+                <td>cornstarch
+                  <div class="meta" style="font-size:11px;color:var(--muted)">勾芡、嫩肉通用</div>
+                </td>
+              </tr></tbody></table>
+      </div>
+    </details>
+
+    <details class="week">
+      <summary><div class="w-title">调料对照</div><span class="hint" style="font-size:11px">12 项</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="w-body">
+        <table class="tbl"><thead><tr><th>中文</th><th>替代 / 换算</th></tr></thead><tbody><tr>
+                <td class="name">生抽</td>
+                <td>light soy sauce（亚超）或直接弃用
+                  <div class="meta" style="font-size:11px;color:var(--muted)">10 ml ≈ 1.5–1.8 g 盐</div>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">钠的主要来源，本计划不备</div>
+                </td>
+              </tr><tr>
+                <td class="name">老抽</td>
+                <td>dark soy sauce
+                  <div class="meta" style="font-size:11px;color:var(--muted)">只上色，不必备</div>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">颜色改由高温煎褐变提供</div>
+                </td>
+              </tr><tr>
+                <td class="name">蚝油</td>
+                <td>oyster sauce
+                  <div class="meta" style="font-size:11px;color:var(--muted)">钠高，建议不用</div>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">鲜味改由洋葱泥 + 帕玛森提供</div>
+                </td>
+              </tr><tr>
+                <td class="name">豆瓣酱</td>
+                <td>红椒粉 + 蒜 + chili flakes
+                  <div class="meta" style="font-size:11px;color:var(--muted)">风味不同，但辣度与香气可替代</div>
+                  
+                </td>
+              </tr><tr>
+                <td class="name">米醋</td>
+                <td>rice vinegar / apple cider vinegar
+                  <div class="meta" style="font-size:11px;color:var(--muted)">1:1</div>
+                  
+                </td>
+              </tr><tr>
+                <td class="name">陈醋</td>
+                <td>balsamic（风味差异大，慎用）
+                  
+                  <div class="meta" style="font-size:11px;color:var(--muted)">甜度更高，用量减半</div>
+                </td>
+              </tr><tr>
+                <td class="name">花椒</td>
+                <td>Sichuan peppercorn（亚超）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">非必需</div>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">optional</div>
+                </td>
+              </tr><tr>
+                <td class="name">鸡精</td>
+                <td>干香菇 + 番茄 + 帕玛森
+                  
+                  <div class="meta" style="font-size:11px;color:var(--muted)">见 01 的鲜味阶梯</div>
+                </td>
+              </tr><tr>
+                <td class="name">白糖</td>
+                <td>不替代，直接去掉
+                  
+                  <div class="meta" style="font-size:11px;color:var(--muted)">甜味只从洋葱、胡萝卜、南瓜、番茄、玉米里取</div>
+                </td>
+              </tr><tr>
+                <td class="name">淀粉</td>
+                <td>cornstarch
+                  <div class="meta" style="font-size:11px;color:var(--muted)">1:1</div>
+                  
+                </td>
+              </tr><tr>
+                <td class="name">料酒</td>
+                <td>dry white wine / 米酒
+                  <div class="meta" style="font-size:11px;color:var(--muted)">1:1，或直接省略</div>
+                  <div class="meta" style="font-size:11px;color:var(--muted)">optional</div>
+                </td>
+              </tr><tr>
+                <td class="name">橄榄油</td>
+                <td>olive oil（欧洲极便宜）
+                  
+                  <div class="meta" style="font-size:11px;color:var(--muted)">日常用普通款，出锅淋用 extra virgin</div>
+                </td>
+              </tr></tbody></table>
+      </div>
+    </details>
+
+    <details class="week">
+      <summary><div class="w-title">半成品</div><span class="hint" style="font-size:11px">10 项</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="w-body">
+        <table class="tbl"><thead><tr><th>中文</th><th>对照</th></tr></thead><tbody><tr>
+                <td class="name">冷冻披萨</td>
+                <td>frozen pizza
+                  <div class="meta" style="font-size:11px;color:var(--muted)">更便宜，钠也更高，一律按 2 餐算</div>
+                </td>
+              </tr><tr>
+                <td class="name">现成饼底</td>
+                <td>pizza dough（冷藏柜）/ pita / naan
+                  <div class="meta" style="font-size:11px;color:var(--muted)">Trader Joe&#39;s、Tesco 冷藏柜常备</div>
+                </td>
+              </tr><tr>
+                <td class="name">墨西哥饼皮</td>
+                <td>tortilla（flour / corn）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">极便宜，是替代饼底的首选</div>
+                </td>
+              </tr><tr>
+                <td class="name">速冻饺子</td>
+                <td>frozen dumplings（亚超）
+                  <div class="meta" style="font-size:11px;color:var(--muted)">贵，作为偶发而非日常</div>
+                </td>
+              </tr><tr>
+                <td class="name">熟食烤鸡</td>
+                <td>rotisserie chicken
+                  <div class="meta" style="font-size:11px;color:var(--muted)">海外半成品之王：一只约 5 美元 / 5 英镑，可拆 3–4 餐</div>
+                </td>
+              </tr><tr>
+                <td class="name">意面酱</td>
+                <td>jarred pasta sauce
+                  <div class="meta" style="font-size:11px;color:var(--muted)">必选 no-salt-added / low-sodium 款</div>
+                </td>
+              </tr><tr>
+                <td class="name">净菜沙拉包</td>
+                <td>salad kit
+                  <div class="meta" style="font-size:11px;color:var(--muted)">酱包只用 1/3</div>
+                </td>
+              </tr><tr>
+                <td class="name">半成品小炒包</td>
+                <td>frozen stir-fry mix
+                  <div class="meta" style="font-size:11px;color:var(--muted)">只有菜，无酱，比国内版本更干净</div>
+                </td>
+              </tr><tr>
+                <td class="name">速冻蔬菜</td>
+                <td>frozen peas / mixed veg
+                  <div class="meta" style="font-size:11px;color:var(--muted)">单人的稳定蔬菜来源，不受季节影响</div>
+                </td>
+              </tr><tr>
+                <td class="name">罐头</td>
+                <td>canned beans / tuna / tomatoes
+                  <div class="meta" style="font-size:11px;color:var(--muted)">选水浸 / 无盐款，pantry 的核心</div>
+                </td>
+              </tr></tbody></table>
+      </div>
+    </details>
+
+    <details class="week">
+             <summary><div class="w-title">灶具物理约束</div><span class="hint" style="font-size:11px">6 条</span><span class="chev" aria-hidden="true">▾</span></summary>
+             <div class="w-body">
+               <div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">电陶炉升温慢、降温也慢</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：无法「锅气」，但蓄热好，适合炖</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：预热时间给足 3–5 分钟</div>
+                   </div><div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">电磁炉只认铁磁锅</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：铝锅、部分不锈钢锅不能用</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：买锅前确认 induction-ready</div>
+                   </div><div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">烟感器敏感</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：煎到冒烟会响</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：控温在中火，用烤箱替代高温煎</div>
+                   </div><div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">开放式厨房</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：油烟会附着在沙发和衣物上</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：蒸、煮、烤优先；煎完立刻开窗</div>
+                   </div><div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">租房不能改设备</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：缺烤箱、缺抽油烟机的情况常见</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：一台空气炸锅可以覆盖 80% 的烤制需求</div>
+                   </div><div style="margin-bottom:10px">
+                     <div class="w-title" style="font-size:13px">水池小、无沥水架</div>
+                     <div style="font-size:12px;color:var(--muted)">影响：洗菜效率低</div>
+                     <div style="font-size:12px;color:var(--accent)">对策：用滤网 + 大碗替代</div>
+                   </div>
+             </div>
+           </details>
+  </section>

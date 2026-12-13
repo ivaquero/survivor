@@ -501,12 +501,6 @@ select {
   gap: 10px;
 }
 
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
 .check {
   display: flex;
   align-items: center;
@@ -1025,12 +1019,6 @@ select {
   font-family: var(--serif);
   font-size: 14px;
   font-weight: 600;
-}
-
-.week .w-no {
-  font-family: var(--num);
-  font-size: 11.5px;
-  color: var(--muted);
 }
 
 /* 展开箭头：不用「▾」字符——它在不同字体下会掉进一个方框里，看着像下拉框 */
@@ -1616,10 +1604,6 @@ select {
 
   .metric:nth-child(n + 3) {
     border-top: 1px dotted var(--line-strong);
-  }
-
-  .grid-3 {
-    grid-template-columns: 1fr 1fr;
   }
 
   .dish {

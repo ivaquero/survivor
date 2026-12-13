@@ -1,5 +1,5 @@
 import { patch, state } from "../store.js";
-import { empty, esc, money, money1, pair, skeleton, toast, urgencyTag } from "../ui.js";
+import { empty, esc, money, money1, pair, skeleton, table, toast, urgencyTag } from "../ui.js";
 
 export const label = "采购";
 
@@ -241,10 +241,8 @@ function basketCards(ctx) {
       return `
       <div class="ch-group">
         <div class="ch-head"><span>${esc(g.name)}</span><span>${money(ch.subtotal)}</span></div>
-        <table class="tbl">
-          <thead><tr><th>品名</th><th class="num">包数</th><th class="num">小计</th></tr></thead>
-          <tbody>
-          ${g.rows
+        ${table(
+          g.rows
             .map((r) => {
               const sh = shelfMap.get(r.id);
               const tags = [
@@ -261,9 +259,9 @@ function basketCards(ctx) {
                 <td class="num">${money(r.subtotal)}</td>
               </tr>`;
             })
-            .join("")}
-          </tbody>
-        </table>
+            .join(""),
+          ["品名", ["包数", "num"], ["小计", "num"]]
+        )}
       </div>`;
     })
     .join("");
@@ -311,12 +309,10 @@ function splitCard(ctx) {
   <section class="card">
     <h2>必须分装</h2>
     <p class="sub">保鲜期撑不到下轮采购、又冻得住的才拆。不在这张表里的不用动。</p>
-    <table class="tbl">
-      <thead><tr><th>品名</th><th class="num">件数</th><th class="num">冻住</th></tr></thead>
-      <tbody>
-        ${s.rows
-          .map(
-            (r) => `<tr>
+    ${table(
+      s.rows
+        .map(
+          (r) => `<tr>
               <td class="name">${esc(r.name)}
                 <div class="meta" style="font-size:11.5px;color:var(--muted)">
                   室温有效 ${r.effectiveDays} 天 · 可吃 ${pair(r.meals, " 餐")} · 建议 ${r.units} 件分袋
@@ -325,10 +321,10 @@ function splitCard(ctx) {
               <td class="num">${r.units}</td>
               <td class="num">${r.freezerDays ?? "—"} 天</td>
             </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
+        )
+        .join(""),
+      ["品名", ["件数", "num"], ["冻住", "num"]]
+    )}
     <div class="note">拆完分袋压平再冻：一袋一顿，别冻成一大块，解冻次数决定口感。</div>
   </section>`;
 }
@@ -343,12 +339,10 @@ function fruitCard(ctx) {
       <span class="hint">${f.month} 月 · ${f.days} 天</span>
     </div>
     <p class="sub">每日 ${f.dailyG} g 是可食部；毛重要除以可食率。这周目标 ${f.targetEdibleG} g 可食，实得 ${f.totalEdibleG} g，毛重 ${f.totalGrossG} g（约 ${f.jin} 斤）。</p>
-    <table class="tbl">
-      <thead><tr><th>品种</th><th class="num">毛重</th><th class="num">先吃</th></tr></thead>
-      <tbody>
-        ${f.rows
-          .map(
-            (r) => `<tr>
+    ${table(
+      f.rows
+        .map(
+          (r) => `<tr>
               <td class="name">${esc(r.name)}
                 <div class="meta" style="font-size:11.5px;color:var(--muted)">
                   ${esc(r.pieces)} · 可食 ${r.edibleG} g${r.season ? " · 应季" : ""}
@@ -357,10 +351,10 @@ function fruitCard(ctx) {
               <td class="num">${r.grossG} g</td>
               <td class="num">${pair(r.window, " 天")}</td>
             </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
+        )
+        .join(""),
+      ["品种", ["毛重", "num"], ["先吃", "num"]]
+    )}
     <div class="total-bar"><span>这一周水果</span><b>${money(f.costCNY)}</b></div>
   </section>`;
 }

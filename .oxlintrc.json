@@ -13,5 +13,11 @@
     "prefer-const": "warn",
     "no-underscore-dangle": ["error", { "allow": ["__API_BASE__"] }]
   },
-  "ignorePatterns": ["node_modules/**", "survivor/**"]
+  "ignorePatterns": ["node_modules/**", "survivor/**"],
+  "overrides": [
+    {
+      "files": ["tests/**/*.js"],
+      "env": { "node": true, "browser": false }
+    }
+  ]
 }
