@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 sys.path.insert(0, str(ROOT / "survivor" / "scripts"))
 
+import api  # noqa: E402 — 校验层与容量常量都在 api 里
 import compose  # noqa: E402 — 路径调整之后才能导入
 import geo  # noqa: E402
 import query  # noqa: E402
@@ -123,6 +124,160 @@ class ForecastShapeTest(unittest.TestCase):
         self.feed({"time": [None, "", "2026"], "weather_code": [0, 0, 0]})
         with self.assertRaises(geo.PlaceError):
             geo.forecast(0.0, 0.0)
+
+
+class RoundingConventionTest(unittest.TestCase):
+    """V5：全仓只有 `rules._r` 一种取整口径——四舍五入远离零，不是银行家舍入。
+
+    `round(66.5)` 给 66、`round(5.25, 1)` 给 5.2，而界面上「还差 5.2 g 盐」与
+    「5.3 g」是两回事：预算类的 .5 平局被系统性压低，长期就会少放盐却以为按住了。
+    口径统一后这些平局点必须落在远离零的一侧，且整数入参不能被浮点化（`521` 一旦
+    变成 `521.0`，`/api/reference` 的逐字段基线就会整体改写）。
+    """
+
+    def test_ties_go_away_from_zero(self) -> None:
+        for value, want in ((66.5, 67), (67.5, 68), (-2.5, -3), (52.5, 53), (0.5, 1)):
+            with self.subTest(value=value):
+                self.assertEqual(rules._r(value), want)
+
+    def test_ndigits_ties(self) -> None:
+        self.assertEqual(rules._r(5.25, 1), 5.3)  # round() 给 5.2
+        self.assertEqual(rules._r(0.15, 1), 0.2)
+
+    def test_integral_result_stays_int(self) -> None:
+        for value in (521, 521.0, 521.4, 521.6):
+            with self.subTest(value=value):
+                got = rules._r(value)
+                self.assertIsInstance(got, int)
+                self.assertIn(got, (521, 522))
+
+
+class EnergyRatioNullTest(unittest.TestCase):
+    """V6：键存在但值为 null 的宏量元素不能把供能比算成崩。"""
+
+    def test_null_macros_read_as_zero(self) -> None:
+        # 当前数据没有 null，所以这条不防现有 bug，防的是 gen.py 之后写空值时
+        # 从「界面少一个数」升级成 500。
+        e = rules.energy_ratio({"kcal": 500, "proteinG": None, "fatG": 10, "carbG": None})
+        self.assertEqual(e, {"protein": 0.0, "fat": 0.18, "carb": 0.0})
+
+    def test_zero_kcal_short_circuits(self) -> None:
+        self.assertEqual(rules.energy_ratio({"kcal": 0}), {"protein": 0.0, "fat": 0.0, "carb": 0.0})
+        self.assertEqual(rules.energy_ratio({}), {"protein": 0.0, "fat": 0.0, "carb": 0.0})
+
+
+class PackSizeTest(unittest.TestCase):
+    """V7：`pack.netG` 的规格中值按元素数取均值，不写死除以 2。
+
+    41 项目前全是两元素区间，所以这个坑现在不响。但单规格包装天然会写成
+    `[200]` 或裸 `200`，一旦如此，`/2` 会把 200 g 一盒读成 100 g——采购量直接
+    翻倍，而成品里看不出任何异常。
+    """
+
+    @staticmethod
+    def buy(net_g):
+        recipes = {
+            "items": [
+                {
+                    "id": "r1",
+                    "nutrition": {"servings": 1},
+                    "ingredients": [{"id": "i1", "g": 300}],
+                }
+            ]
+        }
+        ingredients = {
+            "items": [{"id": "i1", "pack": {"netG": net_g, "unit": "盒"}}],
+            "pantry": [],
+        }
+        return rules.purchase_of(["r1"], recipes, ingredients)[0]
+
+    def test_two_element_range(self) -> None:
+        row = self.buy([150, 250])  # 中值 200 → ceil(300/200) = 2
+        self.assertEqual(row["units"], 2)
+
+    def test_single_element_pack(self) -> None:
+        self.assertEqual(self.buy([200])["units"], 2)  # 旧实现会算成 3
+
+    def test_scalar_pack(self) -> None:
+        self.assertEqual(self.buy(200)["units"], 2)
+
+    def test_non_positive_rejected(self) -> None:
+        for net in ([0], [0, 0], -200, []):
+            with self.subTest(net=net), self.assertRaises(KeyError) as cm:
+                self.buy(net)
+            self.assertIn("netG", str(cm.exception))
+
+
+class IntParamTest(unittest.TestCase):
+    """V8：整数参数不接受小数，也不接受 bool / 非有限值。"""
+
+    def test_fractional_rejected(self) -> None:
+        for value in (25.9, 25.1, -0.5):
+            with self.subTest(value=value), self.assertRaises(api.ApiError) as cm:
+                api._int(value, name="minutes")
+            self.assertIn("minutes", str(cm.exception))
+
+    def test_integral_float_still_accepted(self) -> None:
+        # 有些序列化器会把整数写成 25.0，这不是调用方的错
+        self.assertEqual(api._int(25.0, name="minutes"), 25)
+        self.assertEqual(api._int(25, name="minutes"), 25)
+
+    def test_absent_uses_default(self) -> None:
+        self.assertIsNone(api._int(None, name="minutes"))
+        self.assertEqual(api._int(None, 30, name="minutes"), 30)
+        self.assertEqual(api._int("", 30, name="minutes"), 30)
+
+    def test_bool_and_non_finite_rejected(self) -> None:
+        for value in (True, False, math.nan, math.inf):
+            with self.subTest(value=value), self.assertRaises(api.ApiError):
+                api._int(value, name="proteinMin")
+
+
+class InputVolumeCapTest(unittest.TestCase):
+    """V9：日账与周账的容量上限，取值对齐前端已有事实而非新发明。
+
+    `store.js` 写入时本就 `.slice(0, 2)`、`lastSevenDays()` 只保 7 天，所以超过
+    这个规模的账，前端自己就产不出来——它只可能来自伪造请求，而每一项都要重算
+    一餐合计。上限是「前端能表达的最大账」，不是性能参数，因此正常数据不会被裁。
+    """
+
+    def setUp(self) -> None:
+        self.ids = [r["id"] for r in query.load("recipes.json")["items"][:4]]
+
+    def test_day_meal_cap_matches_rules(self) -> None:
+        self.assertEqual(api.MAX_MEALS_PER_DAY, rules.MEALS_PER_DAY)
+
+    def test_extra_meal_rejected(self) -> None:
+        meals = [self.ids] * (api.MAX_MEALS_PER_DAY + 1)
+        with self.assertRaises(api.ApiError) as cm:
+            api._meals_from_ids(meals, "dayMeals")
+        self.assertIn("dayMeals", str(cm.exception))
+
+    def test_dish_cap_rejected(self) -> None:
+        too_many = self.ids * (api.MAX_DISHES_PER_MEAL // 4 + 1)
+        self.assertGreater(len(too_many), api.MAX_DISHES_PER_MEAL)
+        with self.assertRaises(api.ApiError) as cm:
+            api._meals_from_ids([too_many], "dayMeals")
+        self.assertIn("道菜", str(cm.exception))
+
+    def test_week_day_cap_rejected(self) -> None:
+        raw = {f"2026-12-{d:02d}": [] for d in range(1, api.MAX_WEEK_DAYS + 2)}
+        with self.assertRaises(api.ApiError) as cm:
+            api._week_meals({"weekMeals": raw})
+        self.assertIn(str(api.MAX_WEEK_DAYS), str(cm.exception))
+
+    def test_realistic_week_accepted(self) -> None:
+        # 满打满算：7 天 × 2 餐 × 4 道，必须原样收下，不裁不报错
+        raw = {f"2026-12-{d:02d}": [self.ids, self.ids] for d in range(1, 8)}
+        out = api._week_meals({"weekMeals": raw})
+        self.assertEqual(len(out), 7)
+        self.assertEqual([len(day) for day in out], [2] * 7)
+
+    def test_absent_week_meals_is_empty(self) -> None:
+        # 「没提供」与「提供了空账」都合法，但形状必须齐：给了 null 才算没提供
+        self.assertEqual(api._week_meals({}), [])
+        with self.assertRaises(api.ApiError):
+            api._week_meals({"weekMeals": []})
 
 
 if __name__ == "__main__":

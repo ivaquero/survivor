@@ -118,9 +118,17 @@ PLATE_OIL_ML = 5
 MAIN_DISH_PROTEIN_G = 20.0
 
 
-def _r(x):
-    """四舍五入到整数。Python 的 round() 是银行家舍入，66.5 会变成 66。"""
-    return math.floor(abs(x) + 0.5) * (1 if x >= 0 else -1)
+def _r(x, nd=0):
+    """四舍五入（远离零）。Python 的 round() 是银行家舍入，66.5 会变成 66。
+
+    取整口径必须只有一个：本文件既有 `_r` 又有 `round`，同一个 .5 在两条路径上
+    会差 1——实测 `pizza_account()` 默认参数算出 5.25，`round(…, 1)` 给 5.2，
+    而按这里的语义应是 5.3。展示层的取整一律走本函数。
+    """
+    m = 10**nd
+    v = math.floor(abs(x) * m + 0.5) / m
+    v = v if x >= 0 else -v
+    return int(v) if nd == 0 else v
 
 
 def salt_to_sodium(salt_g):
@@ -169,7 +177,7 @@ def estimate(items, kcal_by_id, oil_ml=0):
     rules.meal_anchor() 用它算总量，逐项拆分只是为了说明「热量从哪来」。
     """
     total = sum(kcal_of(g, kcal_by_id[i]) for i, g in items)
-    return round(total + oil_kcal(oil_ml))
+    return _r(total + oil_kcal(oil_ml))
 
 
 def meal_anchor(kcal_by_id):
@@ -183,14 +191,14 @@ def meal_anchor(kcal_by_id):
     for iid, grams, role in PLATE:
         k = kcal_of(grams, kcal_by_id[iid])
         total += k
-        parts.append({"id": iid, "role": role, "grams": grams, "kcal": round(k)})
+        parts.append({"id": iid, "role": role, "grams": grams, "kcal": _r(k)})
     oil = oil_kcal(PLATE_OIL_ML)
     total += oil
     return {
-        "kcal": round(total),
+        "kcal": _r(total),
         "parts": parts,
         "oilMl": PLATE_OIL_ML,
-        "oilKcal": round(oil),
+        "oilKcal": _r(oil),
     }
 
 
@@ -268,7 +276,12 @@ def purchase_of(recipe_ids, recipes, ingredients, baseline=None):
     rows = []
     for iid, grams in sorted(need.items(), key=lambda kv: (-kv[1], kv[0])):
         pack = item[iid]["pack"]
-        mid = sum(pack["netG"]) / 2
+        # netG 通常是 [下界, 上界]，但固定规格包装会写成单值或 [x]。按元素个数取均值，
+        # 不写死 / 2：否则 200 g 一盒会被读成 100 g，采购量直接翻倍，而且毫不报错。
+        sizes = pack["netG"] if isinstance(pack["netG"], list) else [pack["netG"]]
+        mid = sum(sizes) / len(sizes) if sizes else 0
+        if not mid > 0:
+            raise KeyError(f"{iid} 的 pack.netG 必须是正数区间，现在是 {pack['netG']!r}")
         row = {
             "item": iid,
             "needG": _r(grams),
@@ -308,17 +321,17 @@ def salt_budget():
     day_mg = salt_to_sodium(DAILY_SALT_G)
     return {
         "dailyG": DAILY_SALT_G,
-        "dailyMg": round(day_mg),
+        "dailyMg": _r(day_mg),
         "dishG": DISH_SALT_G,
-        "dishMg": round(salt_to_sodium(DISH_SALT_G)),
+        "dishMg": _r(salt_to_sodium(DISH_SALT_G)),
         "heavyDishG": DISH_SALT_G_HEAVY,
-        "heavyDishMg": round(salt_to_sodium(DISH_SALT_G_HEAVY)),
+        "heavyDishMg": _r(salt_to_sodium(DISH_SALT_G_HEAVY)),
         "spoonG": SALT_SPOON_G,
         "spoonNote": (
             "盐按菜量给：2 g 平勺大约分四道 200 g 的菜；"
             "生抽 5 ml 折 0.9 g 盐，用它就少放盐——两者同计，别叠着放"
         ),
-        "densityPct": round(SALT_DENSITY * 100, 2),
+        "densityPct": _r(SALT_DENSITY * 100, 2),
         "densityNote": (
             f"每 100 g 菜约 {SALT_DENSITY * 100:.2f} g 盐，取到 0.1 g："
             "100 g 的拍黄瓜 0.2 g、220 g 的炒青菜 0.3 g、355 g 的烤盘 0.5 g。"
@@ -328,7 +341,7 @@ def salt_budget():
             {
                 "servingG": g,
                 "saltG": salt_dose(g),
-                "saltMg": round(salt_to_sodium(salt_dose(g))),
+                "saltMg": _r(salt_to_sodium(salt_dose(g))),
             }
             for g in (100, 150, 200, 300, 400)
         ],
@@ -338,13 +351,13 @@ def salt_budget():
             f"（{meal_sodium_cap()} mg）；两餐 {MEAL_SODIUM_SHARE * 2:.0%}"
             f" + 早餐 + 撒盐预留 {TABLE_SALT_G_PER_DAY} g 正好一日"
         ),
-        "tableSaltMg": round(salt_to_sodium(TABLE_SALT_G_PER_DAY)),
+        "tableSaltMg": _r(salt_to_sodium(TABLE_SALT_G_PER_DAY)),
     }
 
 
 def meal_sodium_cap():
     """一餐四道菜的钠合计上限。这是「餐」的额度，不是「天」的额度。"""
-    return round(salt_to_sodium(DAILY_SALT_G) * MEAL_SODIUM_SHARE)
+    return _r(salt_to_sodium(DAILY_SALT_G) * MEAL_SODIUM_SHARE)
 
 
 def energy_ratio(nutrition):
@@ -356,9 +369,11 @@ def energy_ratio(nutrition):
     if k <= 0:
         return {"protein": 0.0, "fat": 0.0, "carb": 0.0}
     return {
-        "protein": nutrition.get("proteinG", 0) * 4 / k,
-        "fat": nutrition.get("fatG", 0) * 9 / k,
-        "carb": nutrition.get("carbG", 0) * 4 / k,
+        # 用 `or 0` 而不是 `.get(k, 0)`：键存在但值为 null 时后者会原样返回 None，
+        # 然后在乘法处炸掉。上面那行 kcal 已经是 `or 0`，三个宏量元素跟着同一口径。
+        "protein": (nutrition.get("proteinG") or 0) * 4 / k,
+        "fat": (nutrition.get("fatG") or 0) * 9 / k,
+        "carb": (nutrition.get("carbG") or 0) * 4 / k,
     }
 
 
@@ -374,7 +389,7 @@ def fruit_daily_kcal():
         d = _load("fruit.json")
         grams = sum(d["dailyBasisG"]) / 2
         vals = [v["kcalPer100g"] for v in d["varieties"] if v.get("kcalPer100g")]
-        _FRUIT_KCAL = round(grams * (sum(vals) / len(vals)) / 100) if vals else 0
+        _FRUIT_KCAL = _r(grams * (sum(vals) / len(vals)) / 100) if vals else 0
         _FRUIT_STAMP = stamp
     return _FRUIT_KCAL
 
@@ -412,16 +427,16 @@ def breakfast():
                     "id": iid,
                     "text": text,
                     "grams": grams,
-                    "kcal": round(n["kcalPer100g"] * part),
+                    "kcal": _r(n["kcalPer100g"] * part),
                 }
             )
         _BREAKFAST = {
             "rows": rows,
-            "kcal": round(k),
-            "proteinG": round(p, 1),
-            "fatG": round(f, 1),
-            "carbG": round(c, 1),
-            "sodiumMg": round(na),
+            "kcal": _r(k),
+            "proteinG": _r(p, 1),
+            "fatG": _r(f, 1),
+            "carbG": _r(c, 1),
+            "sodiumMg": _r(na),
         }
         _BREAKFAST_STAMP = stamp
     return _BREAKFAST
@@ -456,8 +471,8 @@ def day_budget(meals, fruit_kcal=None, morning=None):
     if fruit_kcal is None:
         fruit_kcal = fruit_daily_kcal()
     bf = morning if morning is not None else breakfast()
-    reserve = round(salt_to_sodium(TABLE_SALT_G_PER_DAY))
-    na_limit = round(salt_to_sodium(DAILY_SALT_G))
+    reserve = _r(salt_to_sodium(TABLE_SALT_G_PER_DAY))
+    na_limit = _r(salt_to_sodium(DAILY_SALT_G))
 
     na_meal = sum(m.get("sodiumMg", 0) for m in meals)
     na_used = na_meal + bf["sodiumMg"] + reserve
@@ -475,24 +490,24 @@ def day_budget(meals, fruit_kcal=None, morning=None):
 
     def part(used, limit):
         return {
-            "used": round(used, 1),
+            "used": _r(used, 1),
             "limit": limit,
-            "pct": round(used / limit * 100) if limit else 0,
-            "left": round(max(0.0, limit - used), 1),
+            "pct": _r(used / limit * 100) if limit else 0,
+            "left": _r(max(0.0, limit - used), 1),
         }
 
     sodium = part(na_used, na_limit)
     sodium |= {
-        "meal": {"used": round(na_meal), "pct": round(na_meal / na_limit * 100)},
-        "meals": [round(m.get("sodiumMg", 0)) for m in meals],
+        "meal": {"used": _r(na_meal), "pct": _r(na_meal / na_limit * 100)},
+        "meals": [_r(m.get("sodiumMg", 0)) for m in meals],
         "breakfast": bf["sodiumMg"],
         "reserve": reserve,
-        "nextMealCap": round(min(max(0.0, na_limit - na_used), meal_sodium_cap())),
+        "nextMealCap": _r(min(max(0.0, na_limit - na_used), meal_sodium_cap())),
     }
     # 蔬菜不是一个「额度」，给区间而不是给上限：指南 300~500 g 是下限性质，
     # 两蔬菜格的公式把一天推到 520~900。写成百分比会让人以为 840 g 是「超标」。
     veg_part = {
-        "used": round(veg),
+        "used": _r(veg),
         "reference": VEG_DAILY_G,
         "range": [VEG_PER_MEAL_G[0] * MEALS_PER_DAY, VEG_PER_MEAL_G[1] * MEALS_PER_DAY],
     }
@@ -504,14 +519,14 @@ def day_budget(meals, fruit_kcal=None, morning=None):
         # 蛋白只有下限就变成「越多越好」：40 g 的下限在 701 kcal 里就是 23% 供能。
         # 这里给的是日口径的供能占比，与一餐的判据分开看。
         "protein": {
-            "used": round(protein, 1),
-            "energyPct": round(protein * 4 / kcal * 100) if kcal else 0,
-            "limitEnergyPct": round(PROTEIN_ENERGY_MAX * 100),
+            "used": _r(protein, 1),
+            "energyPct": _r(protein * 4 / kcal * 100) if kcal else 0,
+            "limitEnergyPct": _r(PROTEIN_ENERGY_MAX * 100),
         },
         "mealCount": len(meals),
         "mealsLeft": max(0, MEALS_PER_DAY - len(meals)),
         "usedMainIds": sorted(used_main),
-        "fruitKcal": round(fruit_kcal),
+        "fruitKcal": _r(fruit_kcal),
         "breakfastKcal": bf["kcal"],
         "breakfast": bf,
         "reserveMg": reserve,
@@ -560,8 +575,8 @@ def week_budget(days):
             "breakfastG": egg_bf_g,
             "mealG": egg_meal_g,
             "limitG": WEEK_EGG_MAX_G,
-            "pct": round(egg_used_g / WEEK_EGG_MAX_G * 100),
-            "approxCount": round(egg_used_g / BREAKFAST_EGG_G),
+            "pct": _r(egg_used_g / WEEK_EGG_MAX_G * 100),
+            "approxCount": _r(egg_used_g / BREAKFAST_EGG_G),
         },
         "fish": {
             "times": fish_times,
@@ -569,10 +584,10 @@ def week_budget(days):
             "met": fish_times >= WEEK_FISH_MIN_TIMES,
         },
         "meat": {
-            "usedG": round(meat_g),
+            "usedG": _r(meat_g),
             "limitG": WEEK_MEAT_MAX_G,
-            "pct": round(meat_g / WEEK_MEAT_MAX_G * 100),
-            "leftG": round(max(0, WEEK_MEAT_MAX_G - meat_g)),
+            "pct": _r(meat_g / WEEK_MEAT_MAX_G * 100),
+            "leftG": _r(max(0, WEEK_MEAT_MAX_G - meat_g)),
         },
         "soy": {"times": soy_times},
     }
@@ -587,15 +602,15 @@ def pizza_account(grams=300, na_per_100g=(500, 700)):
     total = (grams * lo / 100, grams * hi / 100)
     return {
         "grams": grams,
-        "sodiumMg": [round(total[0]), round(total[1])],
+        "sodiumMg": [_r(total[0]), _r(total[1])],
         "saltG": [
-            round(sodium_to_salt(total[0]), 1),
-            round(sodium_to_salt(total[1]), 1),
+            _r(sodium_to_salt(total[0]), 1),
+            _r(sodium_to_salt(total[1]), 1),
         ],
-        "halfSodiumMg": [round(total[0] / 2), round(total[1] / 2)],
+        "halfSodiumMg": [_r(total[0] / 2), _r(total[1] / 2)],
         "shareOfDailyLimit": [
-            round(total[0] / salt_to_sodium(DAILY_SALT_G) * 100),
-            round(total[1] / salt_to_sodium(DAILY_SALT_G) * 100),
+            _r(total[0] / salt_to_sodium(DAILY_SALT_G) * 100),
+            _r(total[1] / salt_to_sodium(DAILY_SALT_G) * 100),
         ],
     }
 

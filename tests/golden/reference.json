@@ -515,7 +515,7 @@
   ],
   "saltG": [
    3.8,
-   5.2
+   5.3
   ],
   "shareOfDailyLimit": [
    75,
@@ -675,7 +675,7 @@
    }
   },
   {
-   "barPct": 22,
+   "barPct": 23,
    "dishDose": {
     "approx": "半汤匙，只上色（表：10 ml → 1.4 g）",
     "unit": "ml",

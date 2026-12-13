@@ -30,23 +30,24 @@ scipy / numpy 只在真正调用时才导入。
 
 from __future__ import annotations
 
-import os
-
 import compose
 import rules
 
 # 目标权重相对层级：over > 偏差 > 钠 > 蛋白 id > 蔬菜 id(小) > 蔬菜 id(大) > 主食顺序。
 # 主食不进原 key，但同 key 时原实现按 pools 顺序取第一个，这里用极小权重复现。
-_SOLVER_ENV = "SURVIVOR_SOLVER"
-
-
-def enabled() -> bool:
-    """是否把 MILP 设为默认求解器（环境变量 `SURVIVOR_SOLVER=milp`）。"""
-    return os.environ.get(_SOLVER_ENV, "").strip().lower() == "milp"
+#
+# 求解器开关（环境变量 `SURVIVOR_SOLVER`）只在 `compose.solve()` 里读一次：本模块
+# 是否被导入本身就是它的结果，所以这里不再重复定义判定，免得两处口径各自漂移。
 
 
 def _dish_stats(r, veg_set):
-    """一道菜参与筛选所需的整数标量，按 `compose.totals()` 的口径预聚合。"""
+    """一道菜参与筛选所需的整数标量，按 `compose.totals()` 的口径预聚合。
+
+    这里的 `round(x * 10)` 是**定标**，不是展示取整：整数规划要把克数变成整数系数，
+    所以它刻意不同于 `rules._r` 那套界面口径，也不该被顺手改成 `rules._r`——那等于
+    改约束矩阵。`compose._dish_stats` 保留全精度浮点，两个后端因此存在十亿分之一
+    量级的表示差异，是否仍可接受由 `test_milp.py` 的 2880 组参数逐一对齐来守。
+    """
     n = r["nutrition"]
     return {
         "kcal": n["kcal"],
@@ -230,37 +231,3 @@ def compose_milp(
             dishes = [protein[pi], veg[vi], veg[vj], staple[si]]
             return dishes, relax, compose.totals(dishes, veg_set=veg_set)
     return None, "impossible", {}
-
-
-def solve(
-    target_kcal,
-    protein_min,
-    sodium_meal_cap,
-    max_minutes,
-    have=None,
-    allow_semi=False,
-    oil_cap_ml=None,
-    exclude_ids=None,
-):
-    """统一入口：默认走枚举，设 `SURVIVOR_SOLVER=milp` 走 MILP。两者结果等价。"""
-    if not enabled():
-        return compose.compose(
-            target_kcal,
-            protein_min,
-            sodium_meal_cap,
-            max_minutes,
-            have,
-            allow_semi,
-            oil_cap_ml,
-            exclude_ids,
-        )
-    return compose_milp(
-        target_kcal,
-        protein_min,
-        sodium_meal_cap,
-        max_minutes,
-        have,
-        allow_semi,
-        oil_cap_ml,
-        exclude_ids,
-    )

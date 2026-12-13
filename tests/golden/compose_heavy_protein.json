@@ -37,11 +37,11 @@
   "fruitKcal": 128,
   "kcal": {
    "barPct": 67,
-   "left": 664,
+   "left": 664.0,
    "limit": 2000,
    "over": false,
    "pct": 67,
-   "used": 1336
+   "used": 1336.0
   },
   "mealCount": 1,
   "mealsLeft": 1,
@@ -62,7 +62,7 @@
   "sodium": {
    "barPct": 38,
    "breakfast": 148,
-   "left": 1240,
+   "left": 1240.0,
    "limit": 2000,
    "meal": {
     "pct": 23,
@@ -75,7 +75,7 @@
    "over": false,
    "pct": 38,
    "reserve": 160,
-   "used": 760
+   "used": 760.0
   },
   "usedMainIds": [
    "chicken-breast",

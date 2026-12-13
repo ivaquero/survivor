@@ -94,13 +94,16 @@ def pools(allow_semi=False):
     return protein, veg, staple
 
 
-def default_target(allow_semi=False):
+def default_target():
     """一顿正餐的目标热量：从日额度倒推（`rules.meal_kcal_target()`）。
 
     以前这里是「蛋白中位 + 2 × 蔬菜中位 + 主食中位」= 776，回答的是「从库里随便
     抓四道菜是多少」，不是「这一顿该吃多少」。两个数各自成立却对不上账：
     776×2 + 早餐 470 + 水果 128 = 2150，照目标吃一天是 108%，而没有任何一条判据
     守日热量。保留 `library_median()` 只为说明「库里的份量比目标略大」。
+
+    不收 `allow_semi`：目标热量来自日额度，与允不允许半成品无关。以前挂着这个形参
+    却完全不读，调用方传了还以为有效果。
     """
     return rules.meal_kcal_target()
 
@@ -384,32 +387,24 @@ def solve(
      两个后端接口与返回值完全一致（`test_milp.py` 用 2880 组参数守着）。
      MILP 慢 5~11 倍但组合数增长时不敏感；枚举是当前默认。导入 compose_milp
     只在启用时发生，默认路径不加载 scipy。
+
+    后四个参数**按关键字转发**，不按位置：两个后端的可选项挨在一起且都有默认值，
+    按位置传时把 `have` 与 `allow_semi` 的次序写错不会报错，只会静默换义——
+    「有存货」变成「允许半成品」，出来的菜单看着完全正常。
     """
     import os
 
+    opts = {
+        "have": have,
+        "allow_semi": allow_semi,
+        "oil_cap_ml": oil_cap_ml,
+        "exclude_ids": exclude_ids,
+    }
     if os.environ.get("SURVIVOR_SOLVER", "").strip().lower() != "milp":
-        return compose(
-            target_kcal,
-            protein_min,
-            sodium_meal_cap,
-            max_minutes,
-            have,
-            allow_semi,
-            oil_cap_ml,
-            exclude_ids,
-        )
+        return compose(target_kcal, protein_min, sodium_meal_cap, max_minutes, **opts)
     from compose_milp import compose_milp
 
-    return compose_milp(
-        target_kcal,
-        protein_min,
-        sodium_meal_cap,
-        max_minutes,
-        have,
-        allow_semi,
-        oil_cap_ml,
-        exclude_ids,
-    )
+    return compose_milp(target_kcal, protein_min, sodium_meal_cap, max_minutes, **opts)
 
 
 def pick_sauce(dishes):
@@ -645,7 +640,8 @@ def main(argv=None):
         print(e)
         return 2
 
-    target = a.kcal or default_target(a.allow_semi)
+    # `is None` 而不是 `or`：`--kcal 0` 走 or 会被静默换成倒推值，用户以为设了 0。
+    target = a.kcal if a.kcal is not None else default_target()
     dishes, relax, t = compose(target, a.protein, meal_cap, a.minutes, have, a.allow_semi)
     if not dishes:
         print(f"凑不出一餐：{diagnose(have, a.allow_semi)}")

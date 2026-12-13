@@ -36,6 +36,18 @@ WEATHERS = ("heat", "rainstorm", "coldwave")
 LOCATIONS = ("tier1", "tier2", "origin")
 CHANNELS = ("hemaxian", "taoxiaopang", "xianfeng")
 
+# 日账与周账由客户端提供，每一项都要重算一餐的合计（`meal.totals` + `pick_sauce`），
+# 不设上限就等于让调用方决定一次请求要枚举多少道菜。下面三个数不拍脑袋，全部对齐
+# 前端与规则里已有的事实：
+#   · 一天几餐——`rules.MEALS_PER_DAY`，且 `store.js` 写入时本就 `.slice(0, 2)`，
+#     第三餐在前端就已经不存在了，收到 >2 只可能是伪造或越界的调用。
+#   · 一餐几道——`compose()` 恒为 4 道（`[蛋白, 蔬菜, 蔬菜, 主食]`，实测 50 组参数
+#     的菜品数集合是 {4}）。这里取 8 是给手工记账和 CLI 留一倍余量，不是放给任意长度。
+#   · 周账几天——`store.js` 的 `lastSevenDays()` 只保 7 天，第 8 天的键不会存在。
+MAX_MEALS_PER_DAY = rules.MEALS_PER_DAY
+MAX_DISHES_PER_MEAL = 8
+MAX_WEEK_DAYS = 7
+
 
 class ApiError(Exception):
     """参数或数据问题，翻译成 4xx 给前端。"""
@@ -59,6 +71,10 @@ def _int(val: Any, default=None, name="参数", lo=None, hi=None):
     # int(float("inf")) 抛的是 OverflowError——不拦就漏成 500。
     if isinstance(val, float) and not math.isfinite(val):
         raise ApiError(f"{name} 必须是有限整数，收到 {val!r}")
+    # 小数一律拒收而不是悄悄截断：`minutes: 25.9` 读成 25，调用方以为自己设了
+    # 25.9 分钟，实际约束已经变了——差的那 0.9 分钟在结果里看不出来源。
+    if isinstance(val, float) and not val.is_integer():
+        raise ApiError(f"{name} 必须是整数，收到 {val!r}")
     try:
         n = int(val)
     except (TypeError, ValueError, OverflowError):
@@ -300,6 +316,11 @@ def _meals_from_ids(raw, label: str, rec=None) -> list[dict]:
     """
     if not isinstance(raw, list):
         raise ApiError(f"{label} 必须是数组，每项是一餐的菜 id 列表")
+    if len(raw) > MAX_MEALS_PER_DAY:
+        raise ApiError(
+            f"{label} 最多 {MAX_MEALS_PER_DAY} 餐（一天只算 {MAX_MEALS_PER_DAY} 餐的额度），"
+            f"收到 {len(raw)} 项：把多余的餐并掉或只提交当天真正记下的餐"
+        )
     if rec is None:
         rec = {r["id"]: r for r in query_mod.load("recipes.json")["items"]}
     out: list[dict] = []
@@ -308,6 +329,8 @@ def _meals_from_ids(raw, label: str, rec=None) -> list[dict]:
         # 是解析不出，整批报错——静默跳过会让「今天还剩多少」凭空多出一餐。
         if not isinstance(ids, list):
             raise ApiError(f"{label} 第 {i} 餐必须是菜 id 数组，收到 {ids!r}")
+        if len(ids) > MAX_DISHES_PER_MEAL:
+            raise ApiError(f"{label} 第 {i} 餐最多 {MAX_DISHES_PER_MEAL} 道菜，收到 {len(ids)}")
         if not ids:
             continue
         missing = [x for x in ids if x not in rec]
@@ -345,6 +368,11 @@ def _week_meals(payload: dict, rec=None) -> list[list[dict]]:
         return []
     if not isinstance(raw, dict):
         raise ApiError("weekMeals 必须是对象：日期 → 当天各餐的菜 id 列表")
+    if len(raw) > MAX_WEEK_DAYS:
+        raise ApiError(
+            f"weekMeals 只保留最近 {MAX_WEEK_DAYS} 天（与前端 lastSevenDays 一致），收到 {len(raw)} 天："
+            "先按日期裁掉更早的记录再提交"
+        )
     return [_meals_from_ids(v, f"weekMeals[{k}]", rec) for k, v in raw.items()]
 
 
@@ -404,7 +432,7 @@ def compose_meal(payload: dict) -> dict:
     lefts = max(1, budget["mealsLeft"])
     meal_cap = budget["sodium"]["nextMealCap"]
     oil_cap_ml = budget["oil"]["left"] / rules.OIL_FAT_PER_ML
-    target = max(0, kcal or round(budget["kcal"]["left"] / lefts))
+    target = max(0, kcal if kcal is not None else rules._r(budget["kcal"]["left"] / lefts))
 
     if meal_cap < 300:
         return {
@@ -485,9 +513,9 @@ def compose_meal(payload: dict) -> dict:
         # 只算「这一餐」时，两餐制的第二餐在模型里没有位置，晚餐后仍显示午餐的数。
         "day": today,
         "energy": {
-            "proteinPct": round(energy["protein"] * 100),
-            "fatPct": round(energy["fat"] * 100),
-            "carbPct": round(energy["carb"] * 100),
+            "proteinPct": rules._r(energy["protein"] * 100),
+            "fatPct": rules._r(energy["fat"] * 100),
+            "carbPct": rules._r(energy["carb"] * 100),
         },
         # 展示用的百分比也由后端给，前端只格式化——避免界面自己再乘一遍。
         # 只留前端真读的三个：其余算出来没人看，却各是一次除法与取整，
@@ -495,7 +523,7 @@ def compose_meal(payload: dict) -> dict:
         "derived": {
             # 目标热量的剩余可能被已吃的餐吃到 0（或负），此时「偏差百分之几」
             # 没有定义。回 0 而不是除法崩成 500——前端只拿它染色条。
-            "kcalDeviationPct": round((totals["kcal"] - target) / target * 100) if target else 0,
+            "kcalDeviationPct": rules._r((totals["kcal"] - target) / target * 100) if target else 0,
             "sodiumDayPct": today["sodium"]["pct"],
             "sodiumNextMealCap": today["sodium"]["nextMealCap"],
         },
@@ -504,7 +532,7 @@ def compose_meal(payload: dict) -> dict:
             # 这一餐实际可用的钠上限：取「今天剩的」与「一餐上限」的较小值
             "sodiumMealCap": meal_cap,
             "sodiumMealCapFull": rules.meal_sodium_cap(),
-            "saltDensityPct": round(rules.SALT_DENSITY * 100, 2),
+            "saltDensityPct": rules._r(rules.SALT_DENSITY * 100, 2),
             "vegRange": list(rules.VEG_PER_MEAL_G),
         },
         # 开了半成品却没选上时，把「为什么」一起带回去——否则开关看起来是坏的。
@@ -641,12 +669,12 @@ def reference(_params: dict | None = None) -> dict:
                 "dishSodiumMg": x.get("dishSodiumMg"),
                 "note": x.get("note", ""),
                 # 条形宽度也在后端算好，前端只画不算；食盐按满格截断
-                "barPct": min(100, round(x["sodiumMgPer100g"][1] / top * 100)),
+                "barPct": min(100, rules._r(x["sodiumMgPer100g"][1] / top * 100)),
             }
             for x in rank
         ],
         "asian": [
-            {**row, "sharePct": round(row["asianStore"] / row["total"] * 100)} for row in asian
+            {**row, "sharePct": rules._r(row["asianStore"] / row["total"] * 100)} for row in asian
         ],
         "overseas": {
             "sourcingPrinciple": ov.get("sourcingPrinciple", ""),
@@ -696,20 +724,20 @@ def convert(params: dict) -> dict:
     salt = _num(params.get("saltG"), None, "盐（g）", 0, 100)
     if salt is not None:
         out["saltG"] = salt
-        out["sodiumMg"] = round(rules.salt_to_sodium(salt))
+        out["sodiumMg"] = rules._r(rules.salt_to_sodium(salt))
     sodium = _num(params.get("sodiumMg"), None, "钠（mg）", 0, 40000)
     if sodium is not None:
-        out["sodiumMgFromMg"] = round(sodium)
-        out["saltGFromMg"] = round(rules.sodium_to_salt(sodium), 2)
+        out["sodiumMgFromMg"] = rules._r(sodium)
+        out["saltGFromMg"] = rules._r(rules.sodium_to_salt(sodium), 2)
     oil = _num(params.get("oilMl"), None, "油（ml）", 0, 500)
     if oil is not None:
         out["oilMl"] = oil
-        out["oilKcal"] = round(rules.oil_kcal(oil))
-        out["oilFatG"] = round(oil * rules.OIL_FAT_PER_ML, 1)
+        out["oilKcal"] = rules._r(rules.oil_kcal(oil))
+        out["oilFatG"] = rules._r(oil * rules.OIL_FAT_PER_ML, 1)
     kj = _num(params.get("kj"), None, "能量（kJ）", 0, 20000)
     if kj is not None:
         out["kj"] = kj
-        out["kcal"] = round(rules.kj_to_kcal(kj))
+        out["kcal"] = rules._r(rules.kj_to_kcal(kj))
     c = _num(params.get("celsius"), None, "温度（℃）", 0, 400)
     if c is not None:
         fan = _truthy(params.get("fan"), True)
@@ -718,5 +746,5 @@ def convert(params: dict) -> dict:
         # 两个数都要跟着 fan 走：原来这里写死 fan=True，上下火烤箱 200 ℃
         # 会被报成风扇设定 180 ℃，只有华氏那一项跟着变——同一行里两套口径。
         out["fanC"] = rules.oven_setting(c, fan=fan)
-        out["fahrenheit"] = round(rules.oven_setting(c, fan=fan) * 9 / 5 + 32)
+        out["fahrenheit"] = rules._r(rules.oven_setting(c, fan=fan) * 9 / 5 + 32)
     return out

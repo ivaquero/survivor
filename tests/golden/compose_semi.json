@@ -37,11 +37,11 @@
   "fruitKcal": 128,
   "kcal": {
    "barPct": 63,
-   "left": 731,
+   "left": 731.0,
    "limit": 2000,
    "over": false,
    "pct": 63,
-   "used": 1269
+   "used": 1269.0
   },
   "mealCount": 1,
   "mealsLeft": 1,
@@ -60,9 +60,9 @@
   },
   "reserveMg": 160,
   "sodium": {
-   "barPct": 52,
+   "barPct": 53,
    "breakfast": 148,
-   "left": 950,
+   "left": 950.0,
    "limit": 2000,
    "meal": {
     "pct": 37,
@@ -73,9 +73,9 @@
    ],
    "nextMealCap": 840,
    "over": false,
-   "pct": 52,
+   "pct": 53,
    "reserve": 160,
-   "used": 1050
+   "used": 1050.0
   },
   "usedMainIds": [
    "eggs",
@@ -92,7 +92,7 @@
  },
  "derived": {
   "kcalDeviationPct": -4,
-  "sodiumDayPct": 52,
+  "sodiumDayPct": 53,
   "sodiumNextMealCap": 840
  },
  "dishes": [
