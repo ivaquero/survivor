@@ -114,9 +114,6 @@ PLATE = (
 )
 PLATE_OIL_ML = 5
 
-# 一道菜算「主菜」的蛋白下限：100 g 生蛋白约含 20 g 蛋白
-MAIN_DISH_PROTEIN_G = 20.0
-
 
 def _r(x, nd=0):
     """四舍五入（远离零）。Python 的 round() 是银行家舍入，66.5 会变成 66。
@@ -169,15 +166,6 @@ def kcal_of(grams, per_100g):
 def oil_kcal(ml):
     """用油体积 → 热量。5 ml 约 44 kcal，这是最容易估漏的一项。"""
     return ml * OIL_KCAL_PER_ML
-
-
-def estimate(items, kcal_by_id, oil_ml=0):
-    """把若干样东西加成一餐。items 是 [(食材 id, 克数), ...]，油另计。
-
-    rules.meal_anchor() 用它算总量，逐项拆分只是为了说明「热量从哪来」。
-    """
-    total = sum(kcal_of(g, kcal_by_id[i]) for i, g in items)
-    return _r(total + oil_kcal(oil_ml))
 
 
 def meal_anchor(kcal_by_id):

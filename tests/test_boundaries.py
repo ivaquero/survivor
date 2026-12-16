@@ -71,11 +71,11 @@ class JudgeTest(unittest.TestCase):
         cls.totals = compose.totals(cls.dishes)
 
     def test_zero_target_does_not_divide(self) -> None:
-        text = compose.judge(self.totals, self.dishes, 0, 0, 840)
+        text = compose.judge(self.totals, self.dishes, 0, 0)
         self.assertNotIn("热量偏", text)
 
     def test_normal_target_still_reports(self) -> None:
-        text = compose.judge(self.totals, self.dishes, 1, 30, 840)
+        text = compose.judge(self.totals, self.dishes, 1, 30)
         self.assertIn("热量偏", text)
 
 
@@ -231,6 +231,78 @@ class IntParamTest(unittest.TestCase):
         for value in (True, False, math.nan, math.inf):
             with self.subTest(value=value), self.assertRaises(api.ApiError):
                 api._int(value, name="proteinMin")
+
+
+class TokenShapeTest(unittest.TestCase):
+    """列表型入参形状不对时必须是 400，不能漏成 500 或静默改变语义。
+
+    `_tokens` 直接 `for x in raw`：整数不可迭代 → TypeError → 500；字典可迭代，
+    会被当成键列表悄悄收下——`have={"eggs": 1}` 变成「冰箱里有鸡蛋」，结果看着
+    正常，判据已经被改了。
+    """
+
+    def test_scalar_rejected(self) -> None:
+        for value in (5, 1.5, True):
+            with self.subTest(value=value), self.assertRaises(api.ApiError):
+                api._tokens(value, "have")
+
+    def test_mapping_rejected(self) -> None:
+        with self.assertRaises(api.ApiError) as cm:
+            api._tokens({"eggs": 1}, "have")
+        self.assertIn("have", str(cm.exception))
+
+    def test_nested_item_rejected(self) -> None:
+        with self.assertRaises(api.ApiError):
+            api._tokens(["鸡蛋", ["西兰花"]], "have")
+
+    def test_plain_list_still_works(self) -> None:
+        self.assertEqual(api._tokens([" 鸡蛋 ", "", "西兰花"]), ["鸡蛋", "西兰花"])
+
+    def test_csv_string_still_works(self) -> None:
+        self.assertEqual(api._tokens("鸡蛋,西兰花"), ["鸡蛋", "西兰花"])
+
+
+class MealIdShapeTest(unittest.TestCase):
+    """dayMeals 里的菜 id 必须是文本：列表 / 对象做字典键会抛 TypeError → 500。"""
+
+    def test_unhashable_id_rejected(self) -> None:
+        for bad in ([["x"]], [{"x": 1}]):
+            with self.subTest(bad=bad), self.assertRaises(api.ApiError) as cm:
+                api._meals_from_ids([[bad]], "dayMeals")
+            self.assertIn("必须是文本", str(cm.exception))
+
+    def test_string_id_still_reachable(self) -> None:
+        rid = query.load("recipes.json")["items"][0]["id"]
+        out = api._meals_from_ids([[rid]], "dayMeals")
+        self.assertEqual(len(out), 1)
+
+
+class ForecastDateTest(unittest.TestCase):
+    """外部预报的日期要能切成月份：长度够但不是 ISO 日期会 500。"""
+
+    def setUp(self) -> None:
+        self._get = geo._get
+
+    def tearDown(self) -> None:
+        geo._get = self._get
+
+    def test_non_iso_date_raises_place_error(self) -> None:
+        geo._get = lambda *a, **k: {
+            "daily": {"time": ["abcdefghij"], "weather_code": [0]},
+            "current": {},
+            "timezone": "UTC",
+        }
+        with self.assertRaises(geo.PlaceError):
+            geo.forecast(0.0, 0.0)
+
+    def test_iso_date_still_parses(self) -> None:
+        geo._get = lambda *a, **k: {
+            "daily": {"time": ["2026-12-16"], "weather_code": [0]},
+            "current": {},
+            "timezone": "UTC",
+        }
+        fc = geo.forecast(0.0, 0.0)
+        self.assertEqual(fc["days"][0]["date"], "2026-12-16")
 
 
 class InputVolumeCapTest(unittest.TestCase):

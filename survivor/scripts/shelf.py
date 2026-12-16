@@ -36,7 +36,6 @@ TEMP_OF_METHOD = {
 }
 RISKS = ("high", "medium", "low")
 
-TEMP_LABEL = {"room": "常温", "fridge": "冷藏", "freezer": "冷冻"}
 METHOD_LABEL = {"room": "常温", "cool-dry": "阴凉", "fridge": "冷藏", "freeze": "冷冻"}
 
 

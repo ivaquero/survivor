@@ -107,13 +107,25 @@ def _num(val: Any, default=None, name="参数", lo=None, hi=None):
     return n
 
 
-def _tokens(raw: Any) -> list[str]:
-    """把 ['鸡蛋','西兰花'] 或 '鸡蛋,西兰花' 统一成去空白的列表。"""
-    if not raw:
+def _tokens(raw: Any, label: str = "参数") -> list[str]:
+    """把 ['鸡蛋','西兰花'] 或 '鸡蛋,西兰花' 统一成去空白的列表。
+
+    形状不对就报错：字典会被当成键列表（静默选错菜），整数会抛 TypeError → 500。
+    """
+    if raw is None or raw == "":
         return []
     if isinstance(raw, str):
         raw = raw.split(",")
-    return [str(x).strip() for x in raw if str(x).strip()]
+    if not isinstance(raw, list):
+        raise ApiError(f"{label} 必须是文本或数组，收到 {raw!r}")
+    out: list[str] = []
+    for x in raw:
+        if isinstance(x, (dict, list)):
+            raise ApiError(f"{label} 的每一项必须是文本，收到 {x!r}")
+        text = str(x).strip()
+        if text:
+            out.append(text)
+    return out
 
 
 def _items(raw: Any, kind: str, label: str) -> list[str]:
@@ -122,7 +134,7 @@ def _items(raw: Any, kind: str, label: str) -> list[str]:
     `scripts/` 的原文提示是给命令行看的（叫你跑 `--list`），网页上没这条命令，
     所以只取前半句，后半句换成界面里的说法。
     """
-    tokens = _tokens(raw)
+    tokens = _tokens(raw, label)
     if not tokens:
         return []
     try:
@@ -237,7 +249,7 @@ def query_recipes(params: dict) -> dict:
     kcal_max = _int(params.get("kcalMax"), None, "热量上限", 0, 5000)
     protein_min = _num(params.get("proteinMin"), None, "蛋白下限", 0, 300)
     sodium_max = _int(params.get("sodiumMax"), None, "钠上限", 0, 40000)
-    groups = _tokens(params.get("group")) or None
+    groups = _tokens(params.get("group"), "group") or None
     line = params.get("line") or None
     if line not in (None, "raw", "semi"):
         raise ApiError("line 只能是 raw 或 semi")
@@ -333,6 +345,11 @@ def _meals_from_ids(raw, label: str, rec=None) -> list[dict]:
             raise ApiError(f"{label} 第 {i} 餐最多 {MAX_DISHES_PER_MEAL} 道菜，收到 {len(ids)}")
         if not ids:
             continue
+        # 菜 id 必须可哈希：列表 / 对象做字典键会抛 TypeError → 500。
+        # 形状不对和「查不到」是两种错，分开报，别让解析错误漏成服务端异常。
+        bad = [x for x in ids if not isinstance(x, str)]
+        if bad:
+            raise ApiError(f"{label} 第 {i} 餐的菜 id 必须是文本，收到 {bad[0]!r}")
         missing = [x for x in ids if x not in rec]
         if missing:
             raise ApiError(f"{label} 第 {i} 餐有查不到的菜：{'、'.join(map(str, missing))}")
@@ -473,13 +490,7 @@ def compose_meal(payload: dict) -> dict:
         reason = meal.diagnose(have or None, allow_semi).replace("--sodium-max ", "单菜钠上限")
         return {"ok": False, "reason": reason, "targetKcal": target}
 
-    note = {
-        "": "",
-        "strict": "",
-        "time": "库里没有能按时做完的组合，已放宽用时，实际最长一道超了",
-        "energy": "没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
-        "veg": "两格蔬菜的克数凑不到区间内，已放宽——买菜与备菜的量会偏多或偏少",
-    }.get(relax, "")
+    note = meal.RELAX_NOTE.get(relax, "")
 
     sauce = meal.pick_sauce(dishes)
     # 酱汁由菜决定，选组合时还不知道是哪一种，所以出结果后并进合计再算日账。
@@ -504,7 +515,7 @@ def compose_meal(payload: dict) -> dict:
         "relax": relax,
         "targetKcal": target,
         "note": note,
-        "judge": meal.judge(totals, dishes, target, protein_min, meal_cap, today),
+        "judge": meal.judge(totals, dishes, target, protein_min, today),
         "sauce": sauce,
         # 「按标签估」的身份跟着配料走，不跟着菜谱的 line 走：生鲜线上也能用到调味
         # 鱼排这类半成品主料，按 line 判会把它当生鲜菜，误差提示就没了。

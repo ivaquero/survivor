@@ -506,13 +506,13 @@ def render(dishes, t, target_kcal, protein_min, sodium_meal_cap, note, sauce=Non
             f"  注意：{'、'.join(label)} 的钠与热量按包装标示估，品牌间可达 2 倍；"
             "以实物标签为准，半份上桌就折半"
         )
-    lines.append(f"  {judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day)}")
+    lines.append(f"  {judge(t, dishes, target_kcal, protein_min, day)}")
     if note:
         lines.append(f"  注意：{note}")
     return "\n".join(lines)
 
 
-def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
+def judge(t, dishes, target_kcal, protein_min, day=None):
     """按 menu.md 的判据给一句处理方式，不写通用建议。
 
     判据分两层：这一餐自身（热量、蛋白供能、脂肪与碳水供能、蔬菜克数）与它在
@@ -600,6 +600,17 @@ def judge(t, dishes, target_kcal, protein_min, sodium_meal_cap, day=None):
     return "判断：" + "；".join(parts)
 
 
+# 放宽说明的单一真源：命令行与接口都从这里取。以前两边各写一份，CLI 漏说
+# 「蛋白供能比」也被放宽，还把蔬菜区间写死成 260~500 g，而判据一直是 (260, 450)。
+# 《判据》与《说明》必须同源，否则用户照着修也修不对。
+RELAX_NOTE = {
+    "strict": "",
+    "time": "库里没有能按时做完的组合，已放宽用时，实际最长一道超了",
+    "energy": "没有蛋白、脂肪、碳水都落在判据内的组合，已放宽供能比——把最肥的那道换成鸡胸、虾或豆腐更有效",
+    "veg": "两格蔬菜的克数凑不到区间内，已放宽——买菜与备菜的量会偏多或偏少",
+}
+
+
 def diagnose(have, allow_semi):
     """凑不出一餐时指出是哪个池空了，比一句「放宽条件」有用。"""
     protein, veg, staple = pools(allow_semi)
@@ -613,9 +624,10 @@ def diagnose(have, allow_semi):
         # 一格空说「这一格」，两格以上说「这几格」——「主食这几格」是明显的语病
         which = "这一格" if len(empty) == 1 else "这几格"
         return f"{'、'.join(empty)}{which}凑不出来——冰箱里的食材不够，先换一格或去采购"
+    veg_lo, veg_hi = rules.VEG_PER_MEAL_G
     return (
         "三格都有菜，但组合过不了判据：先放宽用时，再看两格蔬菜的克数"
-        "（260~500 g）有没有解；仍不行就是钠或蛋白卡住了——"
+        f"（{veg_lo}~{veg_hi} g）有没有解；仍不行就是钠或蛋白卡住了——"
         "一餐钠上限 840 mg，库里最咸的一道单独就接近它"
     )
 
@@ -650,15 +662,7 @@ def main(argv=None):
     # 否则日油账会少掉那 5 ml。
     sauce = pick_sauce(dishes)
     t = totals(dishes, sauce)
-    note = {
-        "strict": "",
-        "time": "库里没有能按时做完的组合，已放宽用时，实际最长一道超了",
-        "energy": (
-            "没有脂肪与碳水都落在判据内的组合，已放宽供能比——"
-            "把最肥的那道换成鸡胸、虾或豆腐，比继续减油有效"
-        ),
-        "veg": "两格蔬菜的克数凑不到 260~450 g 的区间，已放宽——买菜与备菜的量会偏多或偏少",
-    }[relax]
+    note = RELAX_NOTE[relax]
     if a.json:
         print(
             json.dumps(

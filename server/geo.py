@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -186,6 +187,9 @@ def forecast(lat: float, lon: float) -> dict:
     precips = series("precipitation_sum")
     # 日期是唯一的必需项：`resolve()` 要用它取月份与「今天」。数值缺项按 None
     # 处理，`classify()` 本来就让缺项的那天不进温度判据。
+    # `resolve()` 会用 date[5:7] 取月份：只查长度会把 "abcdefghij" 也放进来，
+    # int("fg") → ValueError → 500。这里就按 ISO 日期卡住，坏日期当作没有该天。
+    iso = re.compile(r"\d{4}-\d{2}-\d{2}")
     days = [
         {
             "date": date,
@@ -195,7 +199,7 @@ def forecast(lat: float, lon: float) -> dict:
             "precip": at(precips, i),
         }
         for i, date in enumerate(times)
-        if isinstance(date, str) and len(date) >= 10
+        if isinstance(date, str) and iso.fullmatch(date)
     ]
     if not days:
         raise PlaceError("预报里没有逐日数据")
